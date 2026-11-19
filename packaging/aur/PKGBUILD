@@ -1,0 +1,66 @@
+# Maintainer: Alnyz <https://github.com/Alnyz>
+
+pkgname=dynamic-island-git
+_pkgname=dynamic-island
+pkgver=r118.5d38570
+pkgrel=1
+pkgdesc='Music, alerts and quick tools in a notch at the top of the screen, for KDE Plasma 6 on Wayland'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Alnyz/dynamic-island'
+license=('MIT')
+depends=(
+  'dbus'
+  'glibc'
+  'kcalendarcore'
+  'kconfig'
+  'kglobalaccel'
+  'kguiaddons'
+  'kidletime'
+  'kirigami'
+  'kwindowsystem'
+  'layer-shell-qt'
+  'libgcc'
+  'libstdc++'
+  'plasma-pa'         # the volume meter and mixer (org.kde.plasma.private.volume)
+  'plasma-workspace'  # the music player list (org.kde.plasma.private.mpris)
+  'qt6-base'
+  'qt6-declarative'
+)
+makedepends=(
+  'cmake'
+  'git'
+  'ninja'
+  'qt6-shadertools'
+)
+optdepends=(
+  'wireplumber: the volume quick button (wpctl)'
+  'networkmanager: the Wi-Fi quick button (nmcli)'
+  'bluez-utils: the Bluetooth quick button (bluetoothctl)'
+  'spectacle: the screenshot quick button'
+)
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+source=("git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+  printf 'r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+  cmake -S "$_pkgname" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+check() {
+  # The interface tests run in a hidden window; skip them with makepkg --nocheck.
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$_pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
