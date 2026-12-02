@@ -4,7 +4,7 @@ A notch at the top of the screen for KDE Plasma 6 on Wayland. It shows what's pl
 
 I wanted something like the Dynamic Island on macOS for my Arch setup, inspired by Notchy. I built it with Claude as a coding assistant: Claude wrote most of the code, and I decided what it should do and tried it out on my laptop as it grew.
 
-It runs on my machine (CachyOS, Plasma 6, Wayland). It hasn't been tested anywhere else yet.
+It runs on my machine (CachyOS, Plasma 6, Wayland).
 
 Here's a 16-second demo, recorded on my laptop with demo data:
 
