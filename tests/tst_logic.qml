@@ -97,9 +97,11 @@ TestCase {
             { client: null, properties: { "application.name": "OBS" }, virtualStream: false },
             { client: { name: "plasmashell" }, properties: {}, virtualStream: false },
             { client: { name: "Discord" }, properties: {}, virtualStream: false },
-            { client: { name: "Peak" }, properties: {}, virtualStream: true }
+            { client: { name: "Peak" }, properties: {}, virtualStream: true },
+            { client: { name: "WEBRTC VoiceEngine" }, properties: { "application.process.binary": "Vesktop" }, virtualStream: false },
+            { client: { name: "WEBRTC VoiceEngine", properties: { "application.process.binary": "Signal" } }, properties: {}, virtualStream: false }
         ]
-        compare(L.recordingApps(streams), ["Discord", "OBS"])
+        compare(L.recordingApps(streams), ["Discord", "OBS", "Vesktop", "Signal"])
     }
 
     function test_privacy_text() {

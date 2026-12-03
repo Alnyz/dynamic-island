@@ -143,7 +143,7 @@ Item {
                 id: row
                 required property var modelData
                 required property int index
-                readonly property string appName: (modelData.client && modelData.client.name) || modelData.properties["application.name"] || "App"
+                readonly property string appName: L.streamAppName(modelData) || "App"
                 width: parent.width
                 height: 40
                 spacing: 12
