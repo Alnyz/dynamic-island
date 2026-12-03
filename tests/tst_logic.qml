@@ -845,4 +845,67 @@ TestCase {
         compare(L.pickCover(undefined, "CG5", "Dancin'"), "")
         compare(L.pickCover([{ artistName: "CG5", trackName: "Dancin'", artworkUrl100: art }], "", "Dancin'"), "")
     }
+
+    // Kota Tangerang, Kemenag schedule (bimasislam via api.myquran.com, city 1107), fetched 2026-12-03.
+    function test_prayer_times_kemenag_tangerang_data() {
+        return [
+            { tag: "jan", day: [2026, 0, 15], want: ["04:28", "12:06", "15:30", "18:19", "19:33"] },
+            { tag: "apr", day: [2026, 3, 15], want: ["04:39", "11:57", "15:15", "17:56", "19:05"] },
+            { tag: "jul", day: [2026, 6, 15], want: ["04:45", "12:03", "15:24", "17:57", "19:10"] },
+            { tag: "oct", day: [2026, 9, 15], want: ["04:17", "11:43", "14:48", "17:50", "18:59"] }
+        ]
+    }
+    function test_prayer_times_kemenag_tangerang(data) {
+        const day = Date.UTC(data.day[0], data.day[1], data.day[2]) - 7 * 3600000
+        const t = L.prayerTimes(day, -6.17806, 106.63, 420, "kemenag", [0, 0, 0, 0, 0])
+        compare(t.map(p => p.key), ["subuh", "dzuhur", "ashar", "maghrib", "isya"])
+        for (let i = 0; i < 5; ++i) {
+            const got = new Date(t[i].ms + 7 * 3600000)
+            const mins = got.getUTCHours() * 60 + got.getUTCMinutes()
+            const hm = data.want[i].split(":").map(Number)
+            verify(Math.abs(mins - (hm[0] * 60 + hm[1])) <= 2, t[i].key + " " + mins + " vs " + data.want[i])
+        }
+    }
+
+    function test_prayer_names_follow_method() {
+        const day = Date.UTC(2026, 0, 15) - 7 * 3600000
+        compare(L.prayerTimes(day, -6.18, 106.63, 420, "kemenag", [0, 0, 0, 0, 0]).map(p => p.name), ["Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya"])
+        compare(L.prayerTimes(day, 21.42, 39.83, 180, "mwl", [0, 0, 0, 0, 0]).map(p => p.name), ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"])
+    }
+
+    function test_prayer_adjust_moves_one_time() {
+        const day = Date.UTC(2026, 0, 15) - 7 * 3600000
+        const a = L.prayerTimes(day, -6.18, 106.63, 420, "kemenag", [0, 0, 0, 0, 0])
+        const b = L.prayerTimes(day, -6.18, 106.63, 420, "kemenag", [0, 0, 0, 2, 0])
+        compare(b[3].ms - a[3].ms, 120000)
+        compare(b[0].ms, a[0].ms)
+    }
+
+    function test_umm_alqura_isha_is_90_minutes_after_maghrib() {
+        const day = Date.UTC(2026, 0, 15) - 3 * 3600000
+        const t = L.prayerTimes(day, 21.42, 39.83, 180, "umm", [0, 0, 0, 0, 0])
+        compare(t[4].ms - t[3].ms, 90 * 60000)
+    }
+
+    function test_prayer_times_without_location() {
+        compare(L.prayerTimes(Date.UTC(2026, 0, 15), NaN, NaN, 420, "kemenag", [0, 0, 0, 0, 0]), [])
+        compare(L.prayerTimes(Date.UTC(2026, 0, 15), 0, 0, 420, "kemenag", [0, 0, 0, 0, 0]), [])
+    }
+
+    function test_prayer_method_for_country() {
+        compare(L.prayerMethodFor("ID"), "kemenag")
+        compare(L.prayerMethodFor("my"), "jakim")
+        compare(L.prayerMethodFor("SA"), "umm")
+        compare(L.prayerMethodFor("CA"), "isna")
+        compare(L.prayerMethodFor("FR"), "mwl")
+        compare(L.prayerMethodFor(""), "mwl")
+    }
+
+    function test_next_prayer_rolls_to_tomorrow() {
+        const today = [{ key: "isya", name: "Isya", ms: 1000 }]
+        const tomorrow = [{ key: "subuh", name: "Subuh", ms: 5000 }]
+        compare(L.nextPrayer(today, tomorrow, 500).key, "isya")
+        compare(L.nextPrayer(today, tomorrow, 1000).key, "subuh")
+        compare(L.nextPrayer([], [], 0), null)
+    }
 }
