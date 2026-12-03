@@ -1457,6 +1457,8 @@ Item {
             timer: island.timer
             weather: island.weather
             calendar: island.calendar
+            prayers: island.prayers
+            now: island.now
             showQuickButtons: island.systemControls
             quickHidden: island.quickHidden
             showTime: island.panelTime

@@ -47,6 +47,7 @@ Window {
         id: settingsWindow
         prefs: prefs
         calendar: calendarSource
+        prayerPlace: root.prayerPlace
         appConfig: AppConfig
         blur: blurSettings
         onTourRequested: {

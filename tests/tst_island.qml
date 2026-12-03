@@ -1227,6 +1227,26 @@ Item {
             compare(island.open, false)
         }
 
+        function test_home_prayer_line() {
+            const { island } = make(null)
+            const at = (h, m) => new Date(2026, 0, 15, h, m).getTime()
+            const today = [{ key: "subuh", name: "Subuh", ms: at(4, 28) }, { key: "dzuhur", name: "Dzuhur", ms: at(12, 6) },
+                           { key: "ashar", name: "Ashar", ms: at(15, 30) }, { key: "maghrib", name: "Maghrib", ms: at(18, 19) },
+                           { key: "isya", name: "Isya", ms: at(19, 33) }]
+            island.now = () => new Date(2026, 0, 15, 15, 18)
+            island.prayers = { day: n => n === 0 ? today : [], next: nowMs => today.find(p => p.ms > nowMs) || null }
+            island.open = true
+            tryCompare(island, "height", island.size.h)
+            const line = findChild(island, "prayerLine")
+            tryCompare(line, "visible", true)
+            compare(line.times.map(p => p.name + " " + p.time), ["Subuh 04:28", "Dzuhur 12:06", "Ashar 15:30", "Maghrib 18:19", "Isya 19:33"])
+            compare(line.nextKey, "ashar")
+            island.prayers = { day: n => [], next: nowMs => null }
+            tryCompare(findChild(island, "prayerNoPlace"), "visible", true)
+            island.prayers = null
+            tryCompare(findChild(island, "prayerLine"), "visible", false)
+        }
+
         function test_peek_shows_current_activity() {
             const { island, timer } = make(null, true)
             mouseMove(island, 10, 10)
