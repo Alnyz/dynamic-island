@@ -1227,6 +1227,9 @@ Item {
             tryCompare(line, "visible", true)
             compare(line.times.map(p => p.name + " " + p.time), ["Subuh 04:28", "Dzuhur 12:06", "Ashar 15:30", "Maghrib 18:19", "Isya 19:33"])
             compare(line.nextKey, "ashar")
+            // Under the timer, right of Up next.
+            const up = findChild(island, "upNext")
+            verify(line.mapToItem(island, 0, 0).x >= up.mapToItem(island, up.width, 0).x)
             island.prayers = { day: n => [], next: nowMs => null }
             tryCompare(findChild(island, "prayerNoPlace"), "visible", true)
             island.prayers = null

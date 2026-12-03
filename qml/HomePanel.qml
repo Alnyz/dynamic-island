@@ -421,12 +421,6 @@ Item {
                     weather: panel.weather
                     onForecastRequested: url => panel.linkRequested(url)
                 }
-                PrayerCard {
-                    objectName: "prayerLine"
-                    width: parent.width
-                    prayers: panel.prayers
-                    now: panel.now
-                }
                 UpNext {
                     id: upNext
                     objectName: "upNext"
@@ -443,12 +437,22 @@ Item {
                 }
             }
 
-            Loader {
+            Column {
                 width: 200
-                active: panel.timer !== null
-                sourceComponent: TimerCard {
+                spacing: 22
+                Loader {
                     width: 200
-                    timer: panel.timer
+                    active: panel.timer !== null
+                    sourceComponent: TimerCard {
+                        width: 200
+                        timer: panel.timer
+                    }
+                }
+                PrayerCard {
+                    objectName: "prayerLine"
+                    width: 200
+                    prayers: panel.prayers
+                    now: panel.now
                 }
             }
         }
