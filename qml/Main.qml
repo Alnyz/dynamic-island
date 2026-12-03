@@ -268,7 +268,11 @@ Window {
             ? { latitude: prefs.weather.latitude, longitude: prefs.weather.longitude, city: prefs.weather.city, country: prefs.weather.country }
             : null
         fahrenheit: prefs.weather.fahrenheit
-        onLocated: (lat, lon, countryCode) => prefs.prayer.lastPlace = JSON.stringify({ lat: lat, lon: lon, country: countryCode })
+        onLocated: (lat, lon, countryCode) => {
+            prefs.prayer.lastPlace = JSON.stringify({ lat: lat, lon: lon, country: countryCode })
+            if (prefs.weather.city && !prefs.weather.country && countryCode)
+                prefs.weather.country = countryCode
+        }
     }
 
     // Today's and tomorrow's prayers for the place and method in Settings.

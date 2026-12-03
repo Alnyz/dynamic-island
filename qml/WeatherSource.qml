@@ -90,7 +90,16 @@ QtObject {
             longitude = lon
             ok = true
             retry.stop()
-            located(lat, lon, country)
+            if (country || !override || !override.city) {
+                located(lat, lon, country)
+                return
+            }
+            // A city picked before countries were kept: look its country up once.
+            fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(override.city), function(err2, found) {
+                const hit = !err2 && found && found.results && found.results.length ? found.results[0] : null
+                country = hit && hit.country_code ? hit.country_code : ""
+                located(lat, lon, country)
+            })
         })
     }
 
