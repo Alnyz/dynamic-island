@@ -171,9 +171,15 @@ Window {
             return
         const next = queuedAlerts[0]
         queuedAlerts = queuedAlerts.slice(1)
+        // A prayer alert that waited past its call to prayer shows only briefly.
+        if (next.alert.kind === "prayer" && !SoundPlayer.playing)
+            next.ms = Math.min(next.ms, 5000)
         // A dropped one changes nothing that would flush the rest, so move on now.
-        if (!root.alert(next.alert, next.ms))
+        if (!root.alert(next.alert, next.ms)) {
+            if (next.alert.kind === "prayer")
+                SoundPlayer.stop()
             flushAlerts()
+        }
     }
     Connections {
         target: island
@@ -291,7 +297,8 @@ Window {
             if (!due)
                 return
             root.firedPrayers = root.firedPrayers.concat([L.dayKeyOf(due.ms) + due.key]).slice(-10)
-            if (SystemStatus.dndActive(fullScreen.active))
+            // No sound without an alert to stop it: skipped together under do not disturb or a full-screen app.
+            if (SystemStatus.dndActive(fullScreen.active) || (fullScreen.active && !prefs.fullScreen.prayer))
                 return
             const withSound = prefs.prayer.adzan && SoundPlayer.play("adzan.ogg")
             const d = new Date(due.ms)
@@ -317,6 +324,8 @@ Window {
                 island.alert = null
         }
     }
+    readonly property bool adzanWanted: prefs.prayer.enabled && prefs.prayer.adzan
+    onAdzanWantedChanged: if (!adzanWanted) SoundPlayer.stop()
 
     // Where prayer times are for: the weather's place, or the last one known when offline.
     readonly property var prayerPlace: {

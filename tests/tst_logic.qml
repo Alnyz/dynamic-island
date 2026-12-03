@@ -932,6 +932,14 @@ TestCase {
         verify(!L.fullScreenAllowed({ kind: "prayer" }, { prayer: false }))
     }
 
+    function test_prayer_times_skip_what_the_sun_never_reaches() {
+        // London, midsummer: the sun never gets 18° below the horizon, so MWL has no Fajr or Isha.
+        const day = Date.UTC(2026, 5, 21) - 60 * 60000
+        const t = L.prayerTimes(day, 51.5, -0.12, 60, "mwl", [0, 0, 0, 0, 0])
+        verify(t.every(p => !isNaN(p.ms)))
+        compare(t.map(p => p.key), ["dzuhur", "ashar", "maghrib"])
+    }
+
     function test_prayer_method_for_country() {
         compare(L.prayerMethodFor("ID"), "kemenag")
         compare(L.prayerMethodFor("my"), "jakim")

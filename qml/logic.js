@@ -469,7 +469,7 @@ function prayerTimes(dayMs, lat, lon, tzMinutes, methodKey, adjust) {
     return hours.map((h, i) => {
         const mins = Math.ceil(Math.round((h + shift) * 60 * 1000) / 1000 + method.margins[i] + (Number(adjust && adjust[i]) || 0))
         return { key: PRAYER_KEYS[i], name: names[i], ms: dayMs + mins * 60000 }
-    })
+    }).filter(p => !isNaN(p.ms)) // Far from the equator in summer the sun may never reach the Subuh or Isya angle.
 }
 
 function dayKeyOf(ms) {

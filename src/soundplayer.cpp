@@ -31,7 +31,8 @@ bool SoundPlayer::play(const QString &fileName)
     });
     process->start(QStringLiteral("pw-play"), {path});
     Q_EMIT playingChanged();
-    return true;
+    // False when pw-play couldn't start at all: errorOccurred has already run.
+    return m_process != nullptr;
 }
 
 void SoundPlayer::stop()
