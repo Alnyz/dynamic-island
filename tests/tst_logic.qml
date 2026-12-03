@@ -892,6 +892,29 @@ TestCase {
         compare(L.prayerTimes(Date.UTC(2026, 0, 15), 0, 0, 420, "kemenag", [0, 0, 0, 0, 0]), [])
     }
 
+    function test_glance_prayer_within_30_minutes() {
+        const now = new Date(2026, 0, 15, 15, 18)
+        const at = (h, m) => ({ key: "ashar", name: "Ashar", ms: new Date(2026, 0, 15, h, m).getTime() })
+        const base = { now: now, show: { time: true, prayer: true }, battery: -1, temperature: NaN, devices: [] }
+        const g = (over) => L.idleGlance(Object.assign({}, base, over))
+        compare(g({ prayer: at(15, 30) }).kind, "prayer")
+        compare(g({ prayer: at(15, 30) }).title, "Ashar")
+        compare(g({ prayer: at(15, 30) }).detail, "in 12 min")
+        compare(g({ prayer: at(15, 18) }).detail, "now")
+        compare(g({ prayer: at(16, 0) }).kind, "clock")
+        compare(g({ prayer: at(15, 30), show: { time: true, prayer: false } }).kind, "clock")
+        compare(g({ prayer: null }).kind, "clock")
+    }
+
+    function test_glance_meeting_beats_prayer_and_prayer_beats_low_battery() {
+        const now = new Date(2026, 0, 15, 15, 18)
+        const prayer = { key: "ashar", name: "Ashar", ms: new Date(2026, 0, 15, 15, 23).getTime() }
+        const meeting = { title: "Standup", start: new Date(2026, 0, 15, 15, 28), end: new Date(2026, 0, 15, 15, 45), allDay: false }
+        const show = { events: true, battery: true, time: true, prayer: true }
+        compare(L.idleGlance({ now: now, show: show, event: meeting, prayer: prayer, battery: 80, charging: false, temperature: NaN, devices: [] }).kind, "event")
+        compare(L.idleGlance({ now: now, show: show, event: null, prayer: prayer, battery: 10, charging: false, temperature: NaN, devices: [] }).kind, "prayer")
+    }
+
     function test_prayer_method_for_country() {
         compare(L.prayerMethodFor("ID"), "kemenag")
         compare(L.prayerMethodFor("my"), "jakim")

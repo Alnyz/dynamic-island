@@ -253,6 +253,19 @@ Window {
             prefs.prayer.lastPlace = JSON.stringify({ lat: latitude, lon: longitude, country: country })
     }
 
+    // Today's and tomorrow's prayers for the place and method in Settings.
+    QtObject {
+        id: prayerTimes
+        readonly property string method: prefs.prayer.method === "auto" ? L.prayerMethodFor(root.prayerPlace.country) : prefs.prayer.method
+        function day(offset) {
+            const now = new Date()
+            const ms = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset).getTime()
+            return L.prayerTimes(ms, root.prayerPlace.lat, root.prayerPlace.lon, -new Date(ms).getTimezoneOffset(),
+                                 method, L.toList(prefs.prayer.adjust).map(Number))
+        }
+        function next(nowMs) { return L.nextPrayer(day(0), day(1), nowMs) }
+    }
+
     // Where prayer times are for: the weather's place, or the last one known when offline.
     readonly property var prayerPlace: {
         if (!isNaN(weatherSource.latitude))
@@ -410,7 +423,8 @@ Window {
         batteryState: SystemStatus.batteryState
         batteryMinutes: SystemStatus.batteryMinutes
         idleMode: prefs.idle.mode
-        glances: ({ events: prefs.idle.events, battery: prefs.idle.battery, time: prefs.idle.time, weather: prefs.idle.weather, updates: prefs.idle.updates, todo: prefs.idle.todo, meetings: prefs.show.meetings })
+        glances: ({ events: prefs.idle.events, battery: prefs.idle.battery, time: prefs.idle.time, weather: prefs.idle.weather, updates: prefs.idle.updates, todo: prefs.idle.todo, meetings: prefs.show.meetings, prayer: prefs.prayer.enabled })
+        prayers: prefs.prayer.enabled ? prayerTimes : null
         updates: updatesWatcher.count
         updatePackages: updatesWatcher.packages
         btDevices: btWatcher.devices
