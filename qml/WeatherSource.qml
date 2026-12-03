@@ -38,6 +38,8 @@ QtObject {
     property real longitude: NaN
     // ISO country code of the place, "" until known.
     property string country: ""
+    // Sent once a forecast loads, with the whole place set (the properties change one by one).
+    signal located(real lat, real lon, string countryCode)
     readonly property string forecastUrl: isNaN(latitude) ? "" : W.forecastUrl(latitude, longitude)
     // [{hour: "17", temperature: 31}, ...] for the next 5 hours.
     property var hours: []
@@ -88,6 +90,7 @@ QtObject {
             longitude = lon
             ok = true
             retry.stop()
+            located(lat, lon, country)
         })
     }
 

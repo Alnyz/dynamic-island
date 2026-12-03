@@ -133,6 +133,15 @@ TestCase {
         compare(b.country, "MY")
     }
 
+    function test_located_carries_the_whole_place() {
+        geo = { city: "Bandung", country_code: "ID", latitude: "-6.9", longitude: "107.6" }
+        const a = createTemporaryObject(sourceComp, tc)
+        let got = null
+        a.located.connect((lat, lon, cc) => got = [lat, lon, cc])
+        a.refresh()
+        compare(got, [-6.9, 107.6, "ID"])
+    }
+
     function test_fahrenheit_asks_for_fahrenheit() {
         const source = createTemporaryObject(sourceComp, tc, { fahrenheit: true })
         source.refresh()
