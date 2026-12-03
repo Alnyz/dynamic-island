@@ -106,6 +106,8 @@ QtObject {
         property string lastPlace: ""
         // file: URL of the user's own call to prayer, "" for the built-in one; kept on reset.
         property string adzanFile: ""
+        // Subuh's own call (it adds "as-salatu khayrun minan naum"); "" uses adzanFile.
+        property string adzanSubuhFile: ""
     }
 
     property Settings quickButtons: Settings {

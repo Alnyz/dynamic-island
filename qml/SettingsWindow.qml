@@ -967,7 +967,7 @@ QQC.ApplicationWindow {
                         }
                         QQC.Button {
                             text: "Use my own…"
-                            onClicked: adzanDialog.open()
+                            onClicked: adzanDialog.openFor("adzanFile")
                         }
                         QQC.Button {
                             objectName: "adzanBuiltIn"
@@ -976,11 +976,37 @@ QQC.ApplicationWindow {
                             onClicked: win.prefs.prayer.adzanFile = ""
                         }
                     }
+                    RowLayout {
+                        Kirigami.FormData.label: "Subuh:"
+                        enabled: parent.on && win.prefs.prayer.adzan
+                        QQC.Label {
+                            objectName: "adzanSubuhFileName"
+                            text: win.prefs.prayer.adzanSubuhFile ? L.lastSegment(win.prefs.prayer.adzanSubuhFile) : "Same as the others"
+                            elide: Text.ElideMiddle
+                            Layout.maximumWidth: 220
+                        }
+                        QQC.Button {
+                            text: "Choose…"
+                            onClicked: adzanDialog.openFor("adzanSubuhFile")
+                        }
+                        QQC.Button {
+                            objectName: "adzanSubuhBuiltIn"
+                            visible: win.prefs.prayer.adzanSubuhFile !== ""
+                            text: "Use the same"
+                            onClicked: win.prefs.prayer.adzanSubuhFile = ""
+                        }
+                    }
                     FileDialog {
                         id: adzanDialog
-                        title: "Choose a call to prayer"
+                        // The prefs.prayer key the chosen file goes to.
+                        property string key: "adzanFile"
+                        function openFor(k) {
+                            key = k
+                            open()
+                        }
+                        title: key === "adzanSubuhFile" ? "Choose the call to prayer for Subuh" : "Choose a call to prayer"
                         nameFilters: ["Audio (*.mp3 *.ogg *.oga *.opus *.flac *.wav)"]
-                        onAccepted: win.prefs.prayer.adzanFile = selectedFile.toString()
+                        onAccepted: win.prefs.prayer[key] = selectedFile.toString()
                     }
                 }
             }

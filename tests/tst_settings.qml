@@ -238,6 +238,11 @@ TestCase {
         verify(builtIn.visible)
         mouseClick(builtIn)
         compare(prefs.prayer.adzanFile, "")
+        compare(findChild(win.contentItem, "adzanSubuhFileName").text, "Same as the others")
+        prefs.prayer.adzanSubuhFile = "file:///home/me/Music/subuh.opus"
+        compare(findChild(win.contentItem, "adzanSubuhFileName").text, "subuh.opus")
+        mouseClick(findChild(win.contentItem, "adzanSubuhBuiltIn"))
+        compare(prefs.prayer.adzanSubuhFile, "")
         prefs.prayer.enabled = false
         prefs.prayer.adzan = false
     }

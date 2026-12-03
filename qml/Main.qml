@@ -309,7 +309,8 @@ Window {
             // No sound without an alert to stop it: skipped together under do not disturb or a full-screen app.
             if (SystemStatus.dndActive(fullScreen.active) || (fullScreen.active && !prefs.fullScreen.prayer))
                 return
-            root.ownAdzanPlaying = prefs.prayer.adzan && !!prefs.prayer.adzanFile && SoundPlayer.play(prefs.prayer.adzanFile)
+            const own = L.adzanFor(due.key, prefs.prayer.adzanFile, prefs.prayer.adzanSubuhFile)
+            root.ownAdzanPlaying = prefs.prayer.adzan && !!own && SoundPlayer.play(own)
             const withSound = prefs.prayer.adzan && (root.ownAdzanPlaying || SoundPlayer.play("adzan.ogg"))
             const d = new Date(due.ms)
             root.urgentAlert({ kind: "prayer", name: due.name, time: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") },

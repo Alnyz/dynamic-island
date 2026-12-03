@@ -935,6 +935,14 @@ TestCase {
         compare(t.map(p => p.key), ["dzuhur", "ashar", "maghrib"])
     }
 
+    function test_adzan_for_subuh() {
+        compare(L.adzanFor("subuh", "file:///a.opus", "file:///s.opus"), "file:///s.opus")
+        compare(L.adzanFor("subuh", "file:///a.opus", ""), "file:///a.opus")
+        compare(L.adzanFor("maghrib", "file:///a.opus", "file:///s.opus"), "file:///a.opus")
+        compare(L.adzanFor("subuh", "", "file:///s.opus"), "file:///s.opus")
+        compare(L.adzanFor("dzuhur", "", "file:///s.opus"), "")
+    }
+
     function test_prayer_method_for_country() {
         compare(L.prayerMethodFor("ID"), "kemenag")
         compare(L.prayerMethodFor("my"), "jakim")

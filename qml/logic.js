@@ -489,6 +489,11 @@ function prayerReminder(p, nowMs, fired) {
     return fired.includes(id) ? null : { id: id, minutes: mins, name: p.name }
 }
 
+// The user's recording for this prayer: Subuh has its own when one is chosen, "" for the built-in one.
+function adzanFor(key, file, subuhFile) {
+    return key === "subuh" && subuhFile ? subuhFile : file
+}
+
 // The first prayer still ahead at nowMs, looking into tomorrow after the last one.
 function nextPrayer(today, tomorrow, nowMs) {
     return today.concat(tomorrow).find(p => p.ms > nowMs) || null
