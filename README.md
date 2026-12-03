@@ -38,7 +38,7 @@ https://github.com/user-attachments/assets/41d47ead-64d6-4dfa-99cd-7c2cd56dae01
 
 ### Panel tabs
 
-- Home: music, the month calendar (click a day to see its events; public holidays in orange, festivals with an orange dot), weather for the next few hours (click it for the full forecast on weather.com), upcoming events with a Join button for Meet, Zoom and Teams links, and the timer.
+- Home: prayer times for the day when turned on (the next one highlighted), music, the month calendar (click a day to see its events; public holidays in orange, festivals with an orange dot), weather for the next few hours (click it for the full forecast on weather.com), upcoming events with a Join button for Meet, Zoom and Teams links, and the timer.
 - Music: cover with a soft colour glow, seeking, shuffle, repeat and player volume. With more than one player open, chips pick which one the island follows. The level bars, seek bars and a thin edge on the pill take the cover's main colour (Settings → Look). The lyrics button shows synced lyrics from LRCLIB; click a line to jump to it.
 - Timer: drag the minute tape or pick a preset, or start a Pomodoro (25 minutes of focus, 5 minute breaks, a long one every fourth). The pill's countdown turns red while focusing and green on a break.
 - Sound mixer: output and input devices, mic level, and per-app volume.
@@ -100,6 +100,8 @@ For calendar events, paste a calendar's secret iCal address (Google Calendar →
 Browsers often leave out the cover of a song you skip to. When one is missing, the island looks the song up on the iTunes Search API, sending only the artist and title. Turn this off in Settings → Behaviour.
 
 Lyrics come from [BetterLyrics](https://lyrics-api.boidu.dev), [lrc.red](https://lrc.red) and QQ Music (through BetterLyrics), which time each word, and from [LRCLIB](https://lrclib.net) when none of them has the song. They are asked only while the lyrics view or the pill's lyric line is shown; the artist, title, album and length are sent. Turn lyrics or any one source off in Settings → Behaviour, where the pill's line can be turned off on its own.
+
+Prayer times are off by default; turn them on in Settings → Prayer times. They're worked out on your computer from the place the weather uses, with no extra service. The method follows your country (Kemenag in Indonesia, JAKIM in Malaysia, MUIS in Singapore, Umm al-Qura in Saudi Arabia, and so on, Muslim World League elsewhere), or pick one yourself, and each prayer can be moved a few minutes to match your mosque. A short reminder pops up every 5 minutes from half an hour before each prayer, and an alert comes at its time. The call to prayer is a second switch, also off by default; while it plays the alert stays, and clicking it stops the sound. The built-in recording is [Beautiful adhan](https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg) by Adam-synagda (CC0), with the voice lightly brought forward; "Use my own…" plays an MP3, OGG, Opus, FLAC or WAV file of your choice instead, and Subuh can have its own.
 
 Weather comes from [Open-Meteo](https://open-meteo.com). The location is found from your IP address through geojs.io, or you can set a city in Settings. When the IP lookup has no city name, the place is named from its coordinates through BigDataCloud.
 

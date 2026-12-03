@@ -144,6 +144,8 @@ Item {
     property bool animateOnHoverOnly: true
     // Nobody is using the computer, so nobody is watching the animation.
     property bool userIdle: false
+    // { day(offset), next(nowMs) } for the Home tab's prayer times, or null while they're off.
+    property var prayers: null
     property int glanceTick: 0
     readonly property var glance: {
         // Read only so refreshGlance() re-evaluates this binding.
@@ -486,6 +488,10 @@ Item {
                     island.notificationAction(island.alert.serverId, "default", island.alert.desktopEntry || "", island.alert.origin || "")
                 else
                     island.notificationClicked(island.alert.desktopEntry || "", island.alert.origin || "")
+                island.alert = null
+                return
+            }
+            if (island.mode === "alert" && island.alert.kind === "prayer") {
                 island.alert = null
                 return
             }
@@ -1448,6 +1454,8 @@ Item {
             timer: island.timer
             weather: island.weather
             calendar: island.calendar
+            prayers: island.prayers
+            now: island.now
             showQuickButtons: island.systemControls
             quickHidden: island.quickHidden
             showTime: island.panelTime

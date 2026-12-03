@@ -23,7 +23,8 @@ TestCase {
         if (failing)
             done("network down", null)
         else
-            done(null, url.indexOf("geojs") >= 0 ? geo : url.indexOf("bigdatacloud") >= 0 ? place : forecast)
+            done(null, url.indexOf("geojs") >= 0 ? geo : url.indexOf("bigdatacloud") >= 0 ? place
+                     : url.indexOf("geocoding") >= 0 ? { results: [{ name: "Tangerang", country_code: "ID" }] } : forecast)
     }
 
     Component {
@@ -123,6 +124,35 @@ TestCase {
         verify(requested[0].indexOf("latitude=-7.25") >= 0)
     }
 
+    function test_country_from_ip_or_override() {
+        geo = { city: "Bandung", country_code: "ID", latitude: "-6.9", longitude: "107.6" }
+        const a = createTemporaryObject(sourceComp, tc)
+        a.refresh()
+        compare(a.country, "ID")
+        const b = createTemporaryObject(sourceComp, tc, { override: { latitude: 3.1, longitude: 101.7, city: "Kuala Lumpur", country: "MY" } })
+        b.refresh()
+        compare(b.country, "MY")
+    }
+
+    function test_located_carries_the_whole_place() {
+        geo = { city: "Bandung", country_code: "ID", latitude: "-6.9", longitude: "107.6" }
+        const a = createTemporaryObject(sourceComp, tc)
+        let got = null
+        a.located.connect((lat, lon, cc) => got = [lat, lon, cc])
+        a.refresh()
+        compare(got, [-6.9, 107.6, "ID"])
+    }
+
+    function test_country_looked_up_for_a_city_set_without_one() {
+        const a = createTemporaryObject(sourceComp, tc, { override: { latitude: -6.18, longitude: 106.63, city: "Tangerang", country: "" } })
+        let got = null
+        a.located.connect((lat, lon, cc) => got = cc)
+        a.refresh()
+        compare(a.country, "ID")
+        compare(got, "ID")
+        verify(requested.some(u => u.indexOf("geocoding-api.open-meteo.com") >= 0 && u.indexOf("Tangerang") >= 0))
+    }
+
     function test_fahrenheit_asks_for_fahrenheit() {
         const source = createTemporaryObject(sourceComp, tc, { fahrenheit: true })
         source.refresh()
@@ -133,7 +163,7 @@ TestCase {
         const source = createTemporaryObject(sourceComp, tc)
         source.refresh()
         const before = requested.length
-        source.override = { latitude: 1, longitude: 2, city: "X" }
+        source.override = { latitude: 1, longitude: 2, city: "X", country: "ID" }
         compare(source.city, "X")
         source.fahrenheit = true
         compare(requested.length, before + 2)

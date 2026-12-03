@@ -43,6 +43,7 @@ Item {
     property var timer: null
     property var weather: null
     property var calendar: null
+    property var prayers: null
     property string tab: "home"
     // Esc closes the panel. A focused search box handles its own Esc first.
     signal closeRequested()
@@ -419,6 +420,12 @@ Item {
                     width: parent.width
                     weather: panel.weather
                     onForecastRequested: url => panel.linkRequested(url)
+                }
+                PrayerCard {
+                    objectName: "prayerLine"
+                    width: parent.width
+                    prayers: panel.prayers
+                    now: panel.now
                 }
                 UpNext {
                     id: upNext

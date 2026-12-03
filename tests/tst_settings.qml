@@ -104,7 +104,7 @@ TestCase {
         const row = findChild(win.contentItem, "searchResult" + win.results.indexOf(hit))
         verify(row)
         mouseClick(row)
-        compare(win.page, 8)
+        compare(win.page, 9)
         compare(win.query, "")
     }
 
@@ -203,5 +203,47 @@ TestCase {
         prefs.calendar.holidays = "usa"
         compare(findChild(win.contentItem, "observances").enabled, true)
         prefs.calendar.holidays = "auto"
+    }
+
+    function test_prayer_settings() {
+        const { prefs, win } = make()
+        win.prayerPlace = { lat: -6.18, lon: 106.63, country: "ID" }
+        win.page = 6
+        const on = findChild(win.contentItem, "prayerEnabled")
+        verify(!on.checked)
+        verify(!findChild(win.contentItem, "prayerMethod").enabled)
+        verify(!findChild(win.contentItem, "prayerAdzan").enabled)
+        verify(!findChild(win.contentItem, "prayerAdjust-maghrib").enabled)
+        mouseClick(on)
+        verify(prefs.prayer.enabled)
+        verify(findChild(win.contentItem, "prayerMethod").enabled)
+        verify(findChild(win.contentItem, "prayerAdzan").enabled)
+        compare(findChild(win.contentItem, "prayerMethod").currentText, "Automatic (Kemenag (Indonesia))")
+        findChild(win.contentItem, "prayerAdjust-maghrib").value = 2
+        compare(L.toList(prefs.prayer.adjust).map(Number), [0, 0, 0, 2, 0])
+        prefs.prayer.enabled = false
+        prefs.prayer.adjust = [0, 0, 0, 0, 0]
+    }
+
+    function test_own_adzan_recording() {
+        const { prefs, win } = make()
+        win.page = 6
+        prefs.prayer.enabled = true
+        prefs.prayer.adzan = true
+        const builtIn = findChild(win.contentItem, "adzanBuiltIn")
+        compare(findChild(win.contentItem, "adzanFileName").text, "Built-in recording")
+        verify(!builtIn.visible)
+        prefs.prayer.adzanFile = "file:///home/me/Music/Makkah%20adhan.mp3"
+        compare(findChild(win.contentItem, "adzanFileName").text, "Makkah adhan.mp3")
+        verify(builtIn.visible)
+        mouseClick(builtIn)
+        compare(prefs.prayer.adzanFile, "")
+        compare(findChild(win.contentItem, "adzanSubuhFileName").text, "Same as the others")
+        prefs.prayer.adzanSubuhFile = "file:///home/me/Music/subuh.opus"
+        compare(findChild(win.contentItem, "adzanSubuhFileName").text, "subuh.opus")
+        mouseClick(findChild(win.contentItem, "adzanSubuhBuiltIn"))
+        compare(prefs.prayer.adzanSubuhFile, "")
+        prefs.prayer.enabled = false
+        prefs.prayer.adzan = false
     }
 }

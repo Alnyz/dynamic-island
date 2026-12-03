@@ -39,6 +39,26 @@ TestCase {
         compare(L.toList(p.fullScreen.urgent), [])
     }
 
+    function test_prayer_defaults_off() {
+        const p = createTemporaryObject(prefsComp, tc, { location: tc.file + "-prayer" })
+        compare(p.prayer.enabled, false)
+        compare(p.prayer.adzan, false)
+        compare(p.prayer.method, "auto")
+        compare(L.toList(p.prayer.adjust).map(Number), [0, 0, 0, 0, 0])
+        compare(p.prayer.lastPlace, "")
+        verify(p.fullScreen.prayer)
+        compare(p.weather.country, "")
+    }
+
+    function test_reset_keeps_last_place() {
+        const p = createTemporaryObject(prefsComp, tc, { location: tc.file + "-prayer-reset" })
+        p.prayer.enabled = true
+        p.prayer.lastPlace = '{"lat":1,"lon":2,"country":"ID"}'
+        p.reset()
+        compare(p.prayer.enabled, false)
+        compare(p.prayer.lastPlace, '{"lat":1,"lon":2,"country":"ID"}')
+    }
+
     function test_reset_keeps_calendars() {
         const p = createTemporaryObject(prefsComp, tc)
         p.calendar.icsUrls = ["https://a.example/x.ics"]

@@ -4,7 +4,7 @@ import "weather.js" as W
 QtObject {
     id: source
 
-    // {latitude, longitude, city} from the config file, or null to locate by IP.
+    // {latitude, longitude, city, country} from the config file, or null to locate by IP.
     property var override: null
     property bool fahrenheit: false
     property bool autoRefresh: true
@@ -36,6 +36,10 @@ QtObject {
     // Where the forecast is for, for the link to a full forecast; NaN until known.
     property real latitude: NaN
     property real longitude: NaN
+    // ISO country code of the place, "" until known.
+    property string country: ""
+    // Sent once a forecast loads, with the whole place set (the properties change one by one).
+    signal located(real lat, real lon, string countryCode)
     readonly property string forecastUrl: isNaN(latitude) ? "" : W.forecastUrl(latitude, longitude)
     // [{hour: "17", temperature: 31}, ...] for the next 5 hours.
     property var hours: []
@@ -46,7 +50,7 @@ QtObject {
 
     function refresh() {
         if (override) {
-            loadForecast(override.latitude, override.longitude, override.city)
+            loadForecast(override.latitude, override.longitude, override.city, override.country || "")
             return
         }
         fetch("https://get.geojs.io/v1/ip/geo.json", function(err, geo) {
@@ -54,19 +58,19 @@ QtObject {
                 failed()
                 return
             }
-            const lat = Number(geo.latitude), lon = Number(geo.longitude)
+            const lat = Number(geo.latitude), lon = Number(geo.longitude), cc = geo.country_code || ""
             if (geo.city) {
-                loadForecast(lat, lon, geo.city)
+                loadForecast(lat, lon, geo.city, cc)
                 return
             }
             // Some IP ranges come without a city; name the place from its coordinates instead.
             fetch(W.placeUrl(lat, lon), function(err2, place) {
-                loadForecast(lat, lon, W.placeName(err2 ? null : place, geo))
+                loadForecast(lat, lon, W.placeName(err2 ? null : place, geo), cc)
             })
         })
     }
 
-    function loadForecast(lat, lon, place) {
+    function loadForecast(lat, lon, place, countryCode) {
         const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
                   + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1&hourly=temperature_2m&forecast_hours=6"
                   + (fahrenheit ? "&temperature_unit=fahrenheit" : "")
@@ -81,10 +85,21 @@ QtObject {
             low = Math.round(data.daily.temperature_2m_min[0])
             hours = W.nextHours(data.hourly, 5)
             city = place
+            country = countryCode || ""
             latitude = lat
             longitude = lon
             ok = true
             retry.stop()
+            if (country || !override || !override.city) {
+                located(lat, lon, country)
+                return
+            }
+            // A city picked before countries were kept: look its country up once.
+            fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(override.city), function(err2, found) {
+                const hit = !err2 && found && found.results && found.results.length ? found.results[0] : null
+                country = hit && hit.country_code ? hit.country_code : ""
+                located(lat, lon, country)
+            })
         })
     }
 

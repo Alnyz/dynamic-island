@@ -399,6 +399,106 @@ function idleGlance(o) {
     return { kind: "clock", time: time, showTime: showTime, showWeather: showWeather, showBattery: showBattery, updates: updates }
 }
 
+// Prayer methods: the sun's angle below the horizon for Subuh and Isya, and the minutes each
+// authority adds as a safety margin. Umm al-Qura puts Isya a fixed 90 minutes after Maghrib.
+var PRAYER_METHODS = {
+    kemenag: { name: "Kemenag (Indonesia)", fajr: 20, isha: 18, margins: [2, 3, 2, 3, 2], localNames: true },
+    jakim: { name: "JAKIM (Malaysia)", fajr: 20, isha: 18, margins: [2, 2, 2, 2, 2], localNames: true },
+    muis: { name: "MUIS (Singapore)", fajr: 20, isha: 18, margins: [2, 2, 2, 2, 2], localNames: true },
+    mwl: { name: "Muslim World League", fajr: 18, isha: 17, margins: [0, 0, 0, 0, 0], localNames: false },
+    umm: { name: "Umm al-Qura", fajr: 18.5, ishaMinutes: 90, margins: [0, 0, 0, 0, 0], localNames: false },
+    egypt: { name: "Egyptian", fajr: 19.5, isha: 17.5, margins: [0, 0, 0, 0, 0], localNames: false },
+    isna: { name: "ISNA", fajr: 15, isha: 15, margins: [0, 0, 0, 0, 0], localNames: false },
+    karachi: { name: "Karachi", fajr: 18, isha: 18, margins: [0, 0, 0, 0, 0], localNames: false }
+}
+var PRAYER_KEYS = ["subuh", "dzuhur", "ashar", "maghrib", "isya"]
+var PRAYER_LOCAL_NAMES = ["Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya"]
+var PRAYER_NAMES = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
+var PRAYER_COUNTRIES = { ID: "kemenag", MY: "jakim", SG: "muis", SA: "umm", EG: "egypt", PK: "karachi", US: "isna", CA: "isna" }
+
+function prayerMethodFor(countryCode) {
+    return PRAYER_COUNTRIES[String(countryCode || "").toUpperCase()] || "mwl"
+}
+
+function rad(d) { return d * Math.PI / 180 }
+function deg(r) { return r * 180 / Math.PI }
+
+// The sun's declination and the equation of time at Julian day jd (PrayTimes.org's formulas).
+function sunAt(jd) {
+    const D = jd - 2451545
+    const g = (357.529 + 0.98560028 * D) % 360
+    const q = (280.459 + 0.98564736 * D) % 360
+    const lng = (q + 1.915 * Math.sin(rad(g)) + 0.020 * Math.sin(rad(2 * g))) % 360
+    const e = 23.439 - 0.00000036 * D
+    let ra = deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(lng)), Math.cos(rad(lng)))) / 15
+    ra = ((ra % 24) + 24) % 24
+    let eqt = q / 15 - ra
+    eqt -= 24 * Math.round(eqt / 24)
+    return { decl: deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(lng)))), eqt: eqt }
+}
+
+// The five prayers on the local day starting at dayMs (local midnight, epoch ms), at lat/lon,
+// tzMinutes ahead of UTC. adjust: the user's minutes per prayer. Times round up to the minute.
+function prayerTimes(dayMs, lat, lon, tzMinutes, methodKey, adjust) {
+    if (isNaN(lat) || isNaN(lon) || (lat === 0 && lon === 0))
+        return []
+    const method = PRAYER_METHODS[methodKey] || PRAYER_METHODS.mwl
+    const local = new Date(dayMs + tzMinutes * 60000)
+    const y = local.getUTCFullYear(), m = local.getUTCMonth() + 1, d = local.getUTCDate()
+    const jd = 367 * y - Math.floor(7 * (y + Math.floor((m + 9) / 12)) / 4) + Math.floor(275 * m / 9) + d + 1721013.5 - lon / 360
+    function hourAngle(altitude, guess) {
+        const s = sunAt(jd + guess / 24)
+        return deg(Math.acos((-Math.sin(rad(altitude)) - Math.sin(rad(s.decl)) * Math.sin(rad(lat)))
+                             / (Math.cos(rad(s.decl)) * Math.cos(rad(lat))))) / 15
+    }
+    function asrAngle(guess) {
+        const s = sunAt(jd + guess / 24)
+        return -deg(Math.atan(1 / (1 + Math.tan(rad(Math.abs(lat - s.decl))))))
+    }
+    const noon = 12 - sunAt(jd + 0.5).eqt
+    const maghrib = noon + hourAngle(0.833, 18)
+    const hours = [noon - hourAngle(method.fajr, 5), noon, noon + hourAngle(asrAngle(15), 15), maghrib,
+                   method.ishaMinutes ? maghrib + method.ishaMinutes / 60 : noon + hourAngle(method.isha, 20)]
+    const names = method.localNames ? PRAYER_LOCAL_NAMES : PRAYER_NAMES
+    const shift = tzMinutes / 60 - lon / 15
+    return hours.map((h, i) => {
+        const mins = Math.ceil(Math.round((h + shift) * 60 * 1000) / 1000 + method.margins[i] + (Number(adjust && adjust[i]) || 0))
+        return { key: PRAYER_KEYS[i], name: names[i], ms: dayMs + mins * 60000 }
+    }).filter(p => !isNaN(p.ms)) // Far from the equator in summer the sun may never reach the Subuh or Isya angle.
+}
+
+function dayKeyOf(ms) {
+    const d = new Date(ms)
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")
+}
+
+// The prayer whose minute is now, unless already alerted (fired holds dayKeyOf(ms) + key).
+// Only within its first minute, so a laptop waking up later doesn't get a stale alert.
+function prayerDue(times, nowMs, fired) {
+    return times.find(p => p.ms <= nowMs && nowMs < p.ms + 60000 && !fired.includes(dayKeyOf(p.ms) + p.key)) || null
+}
+
+// A short reminder at 30, 25, ... 5 minutes before prayer p, each step once (fired holds the ids).
+function prayerReminder(p, nowMs, fired) {
+    if (!p)
+        return null
+    const mins = Math.ceil((p.ms - nowMs) / 60000)
+    if (mins < 5 || mins > 30 || mins % 5 !== 0)
+        return null
+    const id = dayKeyOf(p.ms) + p.key + "-" + mins
+    return fired.includes(id) ? null : { id: id, minutes: mins, name: p.name }
+}
+
+// The user's recording for this prayer: Subuh has its own when one is chosen, "" for the built-in one.
+function adzanFor(key, file, subuhFile) {
+    return key === "subuh" && subuhFile ? subuhFile : file
+}
+
+// The first prayer still ahead at nowMs, looking into tomorrow after the last one.
+function nextPrayer(today, tomorrow, nowMs) {
+    return today.concat(tomorrow).find(p => p.ms > nowMs) || null
+}
+
 // "Ryzen HD Audio Controller Speaker" → "Speaker": the port name when the device name ends with it.
 function deviceLabel(description, portDescription) {
     return portDescription && description.endsWith(portDescription) ? portDescription : description
@@ -891,7 +991,7 @@ function alertSize(kind, barHeight, radius, a) {
 }
 
 // Whether an alert may come in front of a full-screen app.
-// f: { levels, jobs, privacy, devices, power, allNotifications, urgent: [keys] }
+// f: { levels, jobs, privacy, devices, power, prayer, allNotifications, urgent: [keys] }
 function fullScreenAllowed(a, f) {
     switch (a.kind) {
     case "volume":
@@ -902,6 +1002,8 @@ function fullScreenAllowed(a, f) {
     case "privacy": return !!f.privacy
     case "device": return !!f.devices
     case "power": return !!f.power
+    case "prayer":
+    case "prayerSoon": return !!f.prayer
     case "notification": return !!f.allNotifications || a.urgency === 2 || toList(f.urgent).includes(notifKey(a))
     default: return true
     }
