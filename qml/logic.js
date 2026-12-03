@@ -472,6 +472,17 @@ function prayerTimes(dayMs, lat, lon, tzMinutes, methodKey, adjust) {
     })
 }
 
+function dayKeyOf(ms) {
+    const d = new Date(ms)
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")
+}
+
+// The prayer whose minute is now, unless already alerted (fired holds dayKeyOf(ms) + key).
+// Only within its first minute, so a laptop waking up later doesn't get a stale alert.
+function prayerDue(times, nowMs, fired) {
+    return times.find(p => p.ms <= nowMs && nowMs < p.ms + 60000 && !fired.includes(dayKeyOf(p.ms) + p.key)) || null
+}
+
 // The first prayer still ahead at nowMs, looking into tomorrow after the last one.
 function nextPrayer(today, tomorrow, nowMs) {
     return today.concat(tomorrow).find(p => p.ms > nowMs) || null
@@ -969,7 +980,7 @@ function alertSize(kind, barHeight, radius, a) {
 }
 
 // Whether an alert may come in front of a full-screen app.
-// f: { levels, jobs, privacy, devices, power, allNotifications, urgent: [keys] }
+// f: { levels, jobs, privacy, devices, power, prayer, allNotifications, urgent: [keys] }
 function fullScreenAllowed(a, f) {
     switch (a.kind) {
     case "volume":
@@ -980,6 +991,7 @@ function fullScreenAllowed(a, f) {
     case "privacy": return !!f.privacy
     case "device": return !!f.devices
     case "power": return !!f.power
+    case "prayer": return !!f.prayer
     case "notification": return !!f.allNotifications || a.urgency === 2 || toList(f.urgent).includes(notifKey(a))
     default: return true
     }

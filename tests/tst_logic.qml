@@ -915,6 +915,23 @@ TestCase {
         compare(L.idleGlance({ now: now, show: show, event: null, prayer: prayer, battery: 10, charging: false, temperature: NaN, devices: [] }).kind, "prayer")
     }
 
+    function test_prayer_due_only_within_the_minute_and_once() {
+        const ms = new Date(2026, 0, 15, 17, 58).getTime()
+        const t = [{ key: "maghrib", name: "Maghrib", ms: ms }]
+        compare(L.prayerDue(t, ms - 1, []), null)
+        compare(L.prayerDue(t, ms, []).key, "maghrib")
+        compare(L.prayerDue(t, ms + 59999, []).key, "maghrib")
+        // Woke up later: no stale alert.
+        compare(L.prayerDue(t, ms + 60000, []), null)
+        compare(L.dayKeyOf(ms), "2026-01-15")
+        compare(L.prayerDue(t, ms + 20000, ["2026-01-15maghrib"]), null)
+    }
+
+    function test_prayer_alert_full_screen() {
+        verify(L.fullScreenAllowed({ kind: "prayer" }, { prayer: true }))
+        verify(!L.fullScreenAllowed({ kind: "prayer" }, { prayer: false }))
+    }
+
     function test_prayer_method_for_country() {
         compare(L.prayerMethodFor("ID"), "kemenag")
         compare(L.prayerMethodFor("my"), "jakim")

@@ -257,6 +257,37 @@ Item {
     }
 
     Row {
+        objectName: "prayerAlert"
+        visible: view.a.kind === "prayer"
+        anchors.centerIn: parent
+        spacing: 8
+        Kirigami.Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 16
+            height: 16
+            source: "qrc:/data/prayer.svg"
+            color: palette.accent
+            isMask: true
+        }
+        Text {
+            objectName: "prayerAlertName"
+            anchors.verticalCenter: parent.verticalCenter
+            text: view.a.name || ""
+            color: palette.windowText
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+        }
+        Text {
+            objectName: "prayerAlertTime"
+            anchors.verticalCenter: parent.verticalCenter
+            text: view.a.time || ""
+            color: palette.placeholderText
+            font.pixelSize: 12
+            font.features: { "tnum": 1 }
+        }
+    }
+
+    Row {
         objectName: "numLockAlert"
         visible: view.a.kind === "numlock"
         anchors.centerIn: parent

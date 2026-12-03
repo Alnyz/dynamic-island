@@ -139,9 +139,16 @@ Window {
     }
 
     function alert(a, ms) {
+        // The prayer alert keeps the pill while it shows: others wait, and level boxes would be stale by then.
+        if (island.alert && island.alert.kind === "prayer" && a.kind !== "prayer") {
+            if (["volume", "brightness", "capslock", "numlock"].includes(a.kind))
+                return false
+            queuedAlerts = queuedAlerts.concat([{ alert: a, ms: ms }])
+            return true
+        }
         const f = prefs.fullScreen
         if (fullScreen.active && !L.fullScreenAllowed(a, { levels: f.levels, jobs: f.jobs, privacy: f.privacy, devices: f.devices, power: f.power,
-                                                            allNotifications: f.allNotifications, urgent: L.toList(f.urgent) }))
+                                                            allNotifications: f.allNotifications, urgent: L.toList(f.urgent), prayer: f.prayer }))
             return false
         island.showAlert(a, ms)
         return true
@@ -151,6 +158,11 @@ Window {
     property var queuedAlerts: []
     function queueAlert(a, ms) {
         queuedAlerts = queuedAlerts.concat([{ alert: a, ms: ms }])
+        flushAlerts()
+    }
+    // A prayer alert goes ahead of any waiting ones.
+    function urgentAlert(a, ms) {
+        queuedAlerts = [{ alert: a, ms: ms }].concat(queuedAlerts)
         flushAlerts()
     }
     function flushAlerts() {
@@ -264,6 +276,45 @@ Window {
                                  method, L.toList(prefs.prayer.adjust).map(Number))
         }
         function next(nowMs) { return L.nextPrayer(day(0), day(1), nowMs) }
+    }
+
+    // An alert at each prayer time. With the call to prayer on, the alert stays while it plays;
+    // the sound starts on time even if the alert has to wait for the panel or another alert.
+    property var firedPrayers: []
+    Timer {
+        interval: 15000
+        repeat: true
+        running: prefs.prayer.enabled
+        onTriggered: {
+            const due = L.prayerDue(prayerTimes.day(0), Date.now(), root.firedPrayers)
+            if (!due)
+                return
+            root.firedPrayers = root.firedPrayers.concat([L.dayKeyOf(due.ms) + due.key]).slice(-10)
+            if (SystemStatus.dndActive(fullScreen.active))
+                return
+            const withSound = prefs.prayer.adzan && SoundPlayer.play("adzan.ogg")
+            const d = new Date(due.ms)
+            root.urgentAlert({ kind: "prayer", name: due.name, time: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") },
+                             withSound ? 600000 : 5000)
+        }
+    }
+    // Closing the alert (a click, Meta+N opening the panel) stops the sound; the sound ending closes the alert.
+    property bool prayerAlertShown: false
+    Connections {
+        target: island
+        function onAlertChanged() {
+            const shown = !!island.alert && island.alert.kind === "prayer"
+            if (root.prayerAlertShown && !shown)
+                SoundPlayer.stop()
+            root.prayerAlertShown = shown
+        }
+    }
+    Connections {
+        target: SoundPlayer
+        function onFinished() {
+            if (island.alert && island.alert.kind === "prayer")
+                island.alert = null
+        }
     }
 
     // Where prayer times are for: the weather's place, or the last one known when offline.

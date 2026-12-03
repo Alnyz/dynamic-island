@@ -1610,6 +1610,18 @@ Item {
             compare(island.open, false)
         }
 
+        function test_prayer_alert_click_closes_it() {
+            const { island } = make(null)
+            island.showAlert({ kind: "prayer", name: "Maghrib", time: "17:58" }, 5000)
+            const row = findChild(island, "prayerAlert")
+            tryCompare(row, "visible", true)
+            compare(findChild(island, "prayerAlertName").text, "Maghrib")
+            compare(findChild(island, "prayerAlertTime").text, "17:58")
+            mouseClick(island, island.width / 2, 10)
+            compare(island.alert, null)
+            compare(island.open, false)
+        }
+
         function test_device_alert() {
             const { island } = make(null)
             island.showAlert({ kind: "device", name: "Galaxy Buds2", icon: "audio-headset", connected: true, battery: 82 }, 5000)
