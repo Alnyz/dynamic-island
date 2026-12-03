@@ -104,6 +104,8 @@ QtObject {
         property bool adzan: prefs.defaults.prayer.adzan
         property var adjust: prefs.defaults.prayer.adjust
         property string lastPlace: ""
+        // file: URL of the user's own call to prayer, "" for the built-in one; kept on reset.
+        property string adzanFile: ""
     }
 
     property Settings quickButtons: Settings {

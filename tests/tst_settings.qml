@@ -224,4 +224,21 @@ TestCase {
         prefs.prayer.enabled = false
         prefs.prayer.adjust = [0, 0, 0, 0, 0]
     }
+
+    function test_own_adzan_recording() {
+        const { prefs, win } = make()
+        win.page = 6
+        prefs.prayer.enabled = true
+        prefs.prayer.adzan = true
+        const builtIn = findChild(win.contentItem, "adzanBuiltIn")
+        compare(findChild(win.contentItem, "adzanFileName").text, "Built-in recording")
+        verify(!builtIn.visible)
+        prefs.prayer.adzanFile = "file:///home/me/Music/Makkah%20adhan.mp3"
+        compare(findChild(win.contentItem, "adzanFileName").text, "Makkah adhan.mp3")
+        verify(builtIn.visible)
+        mouseClick(builtIn)
+        compare(prefs.prayer.adzanFile, "")
+        prefs.prayer.enabled = false
+        prefs.prayer.adzan = false
+    }
 }

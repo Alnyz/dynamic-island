@@ -956,6 +956,32 @@ QQC.ApplicationWindow {
                         checked: win.prefs.prayer.adzan
                         onToggled: win.prefs.prayer.adzan = checked
                     }
+                    RowLayout {
+                        Kirigami.FormData.label: "Recording:"
+                        enabled: parent.on && win.prefs.prayer.adzan
+                        QQC.Label {
+                            objectName: "adzanFileName"
+                            text: win.prefs.prayer.adzanFile ? L.lastSegment(win.prefs.prayer.adzanFile) : "Built-in recording"
+                            elide: Text.ElideMiddle
+                            Layout.maximumWidth: 220
+                        }
+                        QQC.Button {
+                            text: "Use my own…"
+                            onClicked: adzanDialog.open()
+                        }
+                        QQC.Button {
+                            objectName: "adzanBuiltIn"
+                            visible: win.prefs.prayer.adzanFile !== ""
+                            text: "Use built-in"
+                            onClicked: win.prefs.prayer.adzanFile = ""
+                        }
+                    }
+                    FileDialog {
+                        id: adzanDialog
+                        title: "Choose a call to prayer"
+                        nameFilters: ["Audio (*.mp3 *.ogg *.oga *.opus *.flac *.wav)"]
+                        onAccepted: win.prefs.prayer.adzanFile = selectedFile.toString()
+                    }
                 }
             }
             Page {

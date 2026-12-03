@@ -16,16 +16,16 @@ class SoundPlayer : public QObject
 public:
     using QObject::QObject;
 
-    // fileName is looked up in dynamic-island/ under the data folders (~/.local/share, /usr/share).
-    // False when the file isn't installed or something is already playing.
-    Q_INVOKABLE bool play(const QString &fileName);
+    // A file: URL is played as is; a plain name is looked up in dynamic-island/ under the data
+    // folders (~/.local/share, /usr/share). False when the file isn't there or something is playing.
+    Q_INVOKABLE bool play(const QString &file);
     Q_INVOKABLE void stop();
     bool playing() const { return m_process; }
 
 Q_SIGNALS:
     void playingChanged();
-    // The sound reached its end, or pw-play failed; not sent after stop().
-    void finished();
+    // The sound reached its end (ok), or pw-play couldn't play it (not ok); not sent after stop().
+    void finished(bool ok);
 
 private:
     QPointer<QProcess> m_process;

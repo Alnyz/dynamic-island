@@ -29,7 +29,7 @@ target_link_libraries(dynamic-island PRIVATE Qt6::Widgets Qt6::Quick Qt6::DBus Q
 
 include(GNUInstallDirs)
 install(TARGETS dynamic-island)
-# Call to prayer: "Beautiful adhan" by Adam-synagda, Wikimedia Commons, CC0.
+# Call to prayer: "Beautiful adhan" by Adam-synagda, Wikimedia Commons, CC0, EQ and loudness adjusted.
 install(FILES data/adzan.ogg DESTINATION ${CMAKE_INSTALL_DATADIR}/dynamic-island)
 
 enable_testing()

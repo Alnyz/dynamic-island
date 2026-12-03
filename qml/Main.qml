@@ -288,6 +288,8 @@ Window {
     // An alert at each prayer time. With the call to prayer on, the alert stays while it plays;
     // the sound starts on time even if the alert has to wait for the panel or another alert.
     property var firedPrayers: []
+    // The call playing is the user's own file, so a failure falls back to the built-in one once.
+    property bool ownAdzanPlaying: false
     Timer {
         interval: 15000
         repeat: true
@@ -307,7 +309,8 @@ Window {
             // No sound without an alert to stop it: skipped together under do not disturb or a full-screen app.
             if (SystemStatus.dndActive(fullScreen.active) || (fullScreen.active && !prefs.fullScreen.prayer))
                 return
-            const withSound = prefs.prayer.adzan && SoundPlayer.play("adzan.ogg")
+            root.ownAdzanPlaying = prefs.prayer.adzan && !!prefs.prayer.adzanFile && SoundPlayer.play(prefs.prayer.adzanFile)
+            const withSound = prefs.prayer.adzan && (root.ownAdzanPlaying || SoundPlayer.play("adzan.ogg"))
             const d = new Date(due.ms)
             root.urgentAlert({ kind: "prayer", name: due.name, time: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") },
                              withSound ? 600000 : 5000)
@@ -326,7 +329,12 @@ Window {
     }
     Connections {
         target: SoundPlayer
-        function onFinished() {
+        function onFinished(ok) {
+            // The user's own file couldn't be played: the built-in call takes over.
+            const retry = !ok && root.ownAdzanPlaying
+            root.ownAdzanPlaying = false
+            if (retry && island.alert && island.alert.kind === "prayer" && SoundPlayer.play("adzan.ogg"))
+                return
             if (island.alert && island.alert.kind === "prayer")
                 island.alert = null
         }
