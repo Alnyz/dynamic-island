@@ -11,13 +11,14 @@ QtObject {
         style: { look: "notch", accent: "#0a84ff", coverTint: true, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1 },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 },
         behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [] },
-        weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false },
+        weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
+        prayer: { enabled: false, method: "auto", adzan: false, adjust: [0, 0, 0, 0, 0] },
         quickButtons: { hidden: [] },
         panel: { time: true, date: true },
         show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true },
         idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, animateOnHoverOnly: true },
         history: { save: true, days: 7, system: true, apps: true, others: true, off: [] },
-        fullScreen: { levels: true, jobs: true, privacy: true, devices: true, power: true, allNotifications: false, urgent: [] }
+        fullScreen: { levels: true, jobs: true, privacy: true, devices: true, power: true, allNotifications: false, urgent: [], prayer: true }
     })
 
     // look: "notch" (joined to the top edge) or "pill" (floating below it).
@@ -88,6 +89,21 @@ QtObject {
         property real latitude: prefs.defaults.weather.latitude
         property real longitude: prefs.defaults.weather.longitude
         property bool fahrenheit: prefs.defaults.weather.fahrenheit
+        // ISO country code of the city picked in Settings, "" when found by IP.
+        property string country: prefs.defaults.weather.country
+    }
+
+    // Off by default. method is "auto" (picked from the country) or a key of L.PRAYER_METHODS;
+    // adjust holds minutes per prayer. lastPlace is JSON { lat, lon, country } of the last known
+    // location, kept for starts without internet, so reset leaves it alone.
+    property Settings prayer: Settings {
+        location: prefs.location
+        category: "prayer"
+        property bool enabled: prefs.defaults.prayer.enabled
+        property string method: prefs.defaults.prayer.method
+        property bool adzan: prefs.defaults.prayer.adzan
+        property var adjust: prefs.defaults.prayer.adjust
+        property string lastPlace: ""
     }
 
     property Settings quickButtons: Settings {
@@ -149,6 +165,7 @@ QtObject {
         property bool power: prefs.defaults.fullScreen.power
         property bool allNotifications: prefs.defaults.fullScreen.allNotifications
         property var urgent: prefs.defaults.fullScreen.urgent
+        property bool prayer: prefs.defaults.fullScreen.prayer
     }
 
     // The user's own data, so reset leaves it alone. Links are JSON: [{ name, url }].

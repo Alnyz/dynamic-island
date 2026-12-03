@@ -1050,6 +1050,7 @@ QQC.ApplicationWindow {
             }
             win.prefs.weather.latitude = hit.latitude
             win.prefs.weather.longitude = hit.longitude
+            win.prefs.weather.country = hit.country_code || ""
             win.prefs.weather.city = hit.name
             cityStatus.text = "Using " + hit.name + (hit.country ? ", " + hit.country : "")
             cityField.clear()

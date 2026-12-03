@@ -246,9 +246,23 @@ Window {
     WeatherSource {
         id: weatherSource
         override: prefs.weather.city !== ""
-            ? { latitude: prefs.weather.latitude, longitude: prefs.weather.longitude, city: prefs.weather.city }
+            ? { latitude: prefs.weather.latitude, longitude: prefs.weather.longitude, city: prefs.weather.city, country: prefs.weather.country }
             : null
         fahrenheit: prefs.weather.fahrenheit
+        onLatitudeChanged: if (!isNaN(latitude))
+            prefs.prayer.lastPlace = JSON.stringify({ lat: latitude, lon: longitude, country: country })
+    }
+
+    // Where prayer times are for: the weather's place, or the last one known when offline.
+    readonly property var prayerPlace: {
+        if (!isNaN(weatherSource.latitude))
+            return { lat: weatherSource.latitude, lon: weatherSource.longitude, country: weatherSource.country }
+        try {
+            const p = JSON.parse(prefs.prayer.lastPlace)
+            return { lat: Number(p.lat), lon: Number(p.lon), country: p.country || "" }
+        } catch (e) {
+            return { lat: NaN, lon: NaN, country: "" }
+        }
     }
 
     // Public holidays and festivals, from Google's calendar for the chosen country.

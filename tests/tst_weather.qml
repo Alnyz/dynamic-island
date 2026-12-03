@@ -123,6 +123,16 @@ TestCase {
         verify(requested[0].indexOf("latitude=-7.25") >= 0)
     }
 
+    function test_country_from_ip_or_override() {
+        geo = { city: "Bandung", country_code: "ID", latitude: "-6.9", longitude: "107.6" }
+        const a = createTemporaryObject(sourceComp, tc)
+        a.refresh()
+        compare(a.country, "ID")
+        const b = createTemporaryObject(sourceComp, tc, { override: { latitude: 3.1, longitude: 101.7, city: "Kuala Lumpur", country: "MY" } })
+        b.refresh()
+        compare(b.country, "MY")
+    }
+
     function test_fahrenheit_asks_for_fahrenheit() {
         const source = createTemporaryObject(sourceComp, tc, { fahrenheit: true })
         source.refresh()
