@@ -373,7 +373,7 @@ function toList(value) {
 }
 
 // What the idle pill shows, most urgent first: an event starting within 30 minutes,
-// the next prayer within 30 minutes (when prayer times are on), low battery, then the time and weather the user chose, plus the pending update count when there is one.
+// low battery, then the time and weather the user chose, plus the pending update count when there is one.
 function idleGlance(o) {
     const ev = o.event
     if (o.show.events && ev && !ev.allDay) {
@@ -381,11 +381,6 @@ function idleGlance(o) {
         const mins = Math.ceil((start - o.now) / 60000)
         if (new Date(ev.end) > o.now && mins <= 30)
             return { kind: "event", title: ev.title, detail: mins <= 0 ? "now" : "in " + mins + " min", link: ev.link || "" }
-    }
-    if (o.show.prayer && o.prayer) {
-        const mins = Math.ceil((o.prayer.ms - o.now) / 60000)
-        if (mins >= 0 && mins <= 30)
-            return { kind: "prayer", title: o.prayer.name, detail: mins === 0 ? "now" : "in " + mins + " min" }
     }
     if (o.show.battery && o.battery >= 0 && o.battery <= 15 && !o.charging)
         return { kind: "batteryLow", title: o.battery + "%", detail: "plug in" }
@@ -481,6 +476,17 @@ function dayKeyOf(ms) {
 // Only within its first minute, so a laptop waking up later doesn't get a stale alert.
 function prayerDue(times, nowMs, fired) {
     return times.find(p => p.ms <= nowMs && nowMs < p.ms + 60000 && !fired.includes(dayKeyOf(p.ms) + p.key)) || null
+}
+
+// A short reminder at 30, 25, ... 5 minutes before prayer p, each step once (fired holds the ids).
+function prayerReminder(p, nowMs, fired) {
+    if (!p)
+        return null
+    const mins = Math.ceil((p.ms - nowMs) / 60000)
+    if (mins < 5 || mins > 30 || mins % 5 !== 0)
+        return null
+    const id = dayKeyOf(p.ms) + p.key + "-" + mins
+    return fired.includes(id) ? null : { id: id, minutes: mins, name: p.name }
 }
 
 // The first prayer still ahead at nowMs, looking into tomorrow after the last one.
@@ -991,7 +997,8 @@ function fullScreenAllowed(a, f) {
     case "privacy": return !!f.privacy
     case "device": return !!f.devices
     case "power": return !!f.power
-    case "prayer": return !!f.prayer
+    case "prayer":
+    case "prayerSoon": return !!f.prayer
     case "notification": return !!f.allNotifications || a.urgency === 2 || toList(f.urgent).includes(notifKey(a))
     default: return true
     }

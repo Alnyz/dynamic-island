@@ -917,7 +917,7 @@ QQC.ApplicationWindow {
                         onToggled: win.prefs.prayer.enabled = checked
                     }
                     QQC.Label {
-                        text: "Worked out on this computer for the place in Weather. The next prayer shows on the pill 30 minutes before, with an alert at its time."
+                        text: "Worked out on this computer for the place in Weather. A short reminder every 5 minutes from half an hour before each prayer, and an alert at its time."
                         wrapMode: Text.Wrap
                         Layout.maximumWidth: 380
                         opacity: 0.7

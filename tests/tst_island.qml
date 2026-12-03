@@ -423,20 +423,6 @@ Item {
             compare(findChild(island, "historyChip").visible, false)
         }
 
-        function test_prayer_glance() {
-            const { island } = make(null)
-            island.now = () => new Date(2026, 0, 15, 15, 18)
-            island.glances = { time: true, prayer: true }
-            island.prayers = { next: nowMs => ({ key: "ashar", name: "Ashar", ms: new Date(2026, 0, 15, 15, 30).getTime() }) }
-            island.refreshGlance()
-            tryCompare(findChild(island, "glanceTitle"), "text", "Ashar")
-            compare(findChild(island, "glanceDetail").text, "in 12 min")
-            verify(findChild(island, "glanceTitle").visible)
-            island.prayers = null
-            island.refreshGlance()
-            tryCompare(findChild(island, "glanceTime"), "visible", true)
-        }
-
         function test_history_chip_widens_idle() {
             const { island } = make(null)
             island.now = () => new Date(2026, 9, 23, 16, 35)
@@ -1640,6 +1626,14 @@ Item {
             mouseClick(island, island.width / 2, 10)
             compare(island.alert, null)
             compare(island.open, false)
+        }
+
+        function test_prayer_reminder_alert() {
+            const { island } = make(null)
+            island.showAlert({ kind: "prayerSoon", name: "Dzuhur", time: "in 25 min" }, 5000)
+            tryCompare(findChild(island, "prayerAlert"), "visible", true)
+            compare(findChild(island, "prayerAlertName").text, "Dzuhur")
+            compare(findChild(island, "prayerAlertTime").text, "in 25 min")
         }
 
         function test_device_alert() {

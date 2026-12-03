@@ -144,7 +144,7 @@ Item {
     property bool animateOnHoverOnly: true
     // Nobody is using the computer, so nobody is watching the animation.
     property bool userIdle: false
-    // { next(nowMs) } giving the next prayer, or null while prayer times are off.
+    // { day(offset), next(nowMs) } for the Home tab's prayer times, or null while they're off.
     property var prayers: null
     property int glanceTick: 0
     readonly property var glance: {
@@ -155,8 +155,7 @@ Item {
             now: now(), show: glances, event: next.length ? next[0] : null,
             battery: battery, charging: charging,
             temperature: weather ? weather.temperature : NaN, updates: updates, devices: btDevices,
-            todo: todos && todos.nextOpen && todos.nextOpen.id ? todos.nextOpen : null,
-            prayer: prayers ? prayers.next(now().getTime()) : null
+            todo: todos && todos.nextOpen && todos.nextOpen.id ? todos.nextOpen : null
         })
     }
     function refreshGlance() { glanceTick++ }
@@ -294,7 +293,6 @@ Item {
     readonly property var sizes: ({
         idle: { w: (idleMode !== "glances" ? idleWidth
                     : glance.kind === "event" ? Math.max(idleWidth, glance.link ? 290 : 230)
-                    : glance.kind === "prayer" ? Math.max(idleWidth, 230)
                     : glance.kind === "todo" ? Math.max(idleWidth, 250)
                     : glance.kind === "deviceLow" ? Math.max(idleWidth, 230)
                     : glance.kind === "clock" && glance.showBattery && glance.showTime && glance.showWeather ? Math.max(idleWidth, 200) + (glance.updates > 0 ? 44 : 0)
@@ -549,7 +547,7 @@ Item {
             anchors.horizontalCenterOffset: -(island.indicatorWidth + island.historyChipWidth) / 2 - (batteryRing.visible ? 10 : 0)
             spacing: 7
             readonly property string kind: island.glance.kind
-            readonly property color tint: kind === "event" || kind === "prayer" ? palette.accent : kind === "batteryLow" || kind === "deviceLow" ? "#ff6b6b" : palette.windowText
+            readonly property color tint: kind === "event" ? palette.accent : kind === "batteryLow" || kind === "deviceLow" ? "#ff6b6b" : palette.windowText
 
             // The next task: tick the circle to mark it done.
             Rectangle {
@@ -584,7 +582,6 @@ Item {
                 width: 14
                 height: 14
                 source: parent.kind === "event" ? "view-calendar"
-                      : parent.kind === "prayer" ? "qrc:/data/prayer.svg"
                       : parent.kind === "deviceLow" ? island.glance.icon
                       : "battery-010"
                 color: parent.tint

@@ -258,7 +258,7 @@ Item {
 
     Row {
         objectName: "prayerAlert"
-        visible: view.a.kind === "prayer"
+        visible: view.a.kind === "prayer" || view.a.kind === "prayerSoon"
         anchors.centerIn: parent
         spacing: 8
         Kirigami.Icon {

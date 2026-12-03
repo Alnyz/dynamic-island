@@ -293,10 +293,17 @@ Window {
         repeat: true
         running: prefs.prayer.enabled
         onTriggered: {
-            const due = L.prayerDue(prayerTimes.day(0), Date.now(), root.firedPrayers)
+            const now = Date.now()
+            const soon = L.prayerReminder(prayerTimes.next(now), now, root.firedPrayers)
+            if (soon) {
+                root.firedPrayers = root.firedPrayers.concat([soon.id]).slice(-20)
+                if (!island.open && !SystemStatus.dndActive(fullScreen.active))
+                    root.alert({ kind: "prayerSoon", name: soon.name, time: "in " + soon.minutes + " min" }, 5000)
+            }
+            const due = L.prayerDue(prayerTimes.day(0), now, root.firedPrayers)
             if (!due)
                 return
-            root.firedPrayers = root.firedPrayers.concat([L.dayKeyOf(due.ms) + due.key]).slice(-10)
+            root.firedPrayers = root.firedPrayers.concat([L.dayKeyOf(due.ms) + due.key]).slice(-20)
             // No sound without an alert to stop it: skipped together under do not disturb or a full-screen app.
             if (SystemStatus.dndActive(fullScreen.active) || (fullScreen.active && !prefs.fullScreen.prayer))
                 return
@@ -484,7 +491,7 @@ Window {
         batteryState: SystemStatus.batteryState
         batteryMinutes: SystemStatus.batteryMinutes
         idleMode: prefs.idle.mode
-        glances: ({ events: prefs.idle.events, battery: prefs.idle.battery, time: prefs.idle.time, weather: prefs.idle.weather, updates: prefs.idle.updates, todo: prefs.idle.todo, meetings: prefs.show.meetings, prayer: prefs.prayer.enabled })
+        glances: ({ events: prefs.idle.events, battery: prefs.idle.battery, time: prefs.idle.time, weather: prefs.idle.weather, updates: prefs.idle.updates, todo: prefs.idle.todo, meetings: prefs.show.meetings })
         prayers: prefs.prayer.enabled ? prayerTimes : null
         updates: updatesWatcher.count
         updatePackages: updatesWatcher.packages
