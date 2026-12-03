@@ -48,33 +48,43 @@ QtObject {
     onOverrideChanged: refresh()
     onFahrenheitChanged: refresh()
 
+    // Bumped on each refresh; an answer for an older one is dropped. At startup the settings load one
+    // by one, so a request for the city at 0, 0 can still be on its way when the real one is sent.
+    property int request: 0
+
     function refresh() {
+        const id = ++request
         if (override) {
-            loadForecast(override.latitude, override.longitude, override.city, override.country || "")
+            loadForecast(override.latitude, override.longitude, override.city, override.country || "", id)
             return
         }
         fetch("https://get.geojs.io/v1/ip/geo.json", function(err, geo) {
+            if (id !== request)
+                return
             if (err || !geo) {
                 failed()
                 return
             }
             const lat = Number(geo.latitude), lon = Number(geo.longitude), cc = geo.country_code || ""
             if (geo.city) {
-                loadForecast(lat, lon, geo.city, cc)
+                loadForecast(lat, lon, geo.city, cc, id)
                 return
             }
             // Some IP ranges come without a city; name the place from its coordinates instead.
             fetch(W.placeUrl(lat, lon), function(err2, place) {
-                loadForecast(lat, lon, W.placeName(err2 ? null : place, geo), cc)
+                if (id === request)
+                    loadForecast(lat, lon, W.placeName(err2 ? null : place, geo), cc, id)
             })
         })
     }
 
-    function loadForecast(lat, lon, place, countryCode) {
+    function loadForecast(lat, lon, place, countryCode, id) {
         const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
                   + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1&hourly=temperature_2m&forecast_hours=6"
                   + (fahrenheit ? "&temperature_unit=fahrenheit" : "")
         fetch(url, function(err, data) {
+            if (id !== request)
+                return
             if (err || !data || !data.current || !data.daily) {
                 failed()
                 return
@@ -96,6 +106,8 @@ QtObject {
             }
             // A city picked before countries were kept: look its country up once.
             fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(override.city), function(err2, found) {
+                if (id !== request)
+                    return
                 const hit = !err2 && found && found.results && found.results.length ? found.results[0] : null
                 country = hit && hit.country_code ? hit.country_code : ""
                 located(lat, lon, country)

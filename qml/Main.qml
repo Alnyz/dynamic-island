@@ -47,7 +47,7 @@ Window {
         id: settingsWindow
         prefs: prefs
         calendar: calendarSource
-        prayerPlace: root.prayerPlace
+        prayerPlace: prayerTimes.place
         appConfig: AppConfig
         blur: blurSettings
         onTourRequested: {
@@ -275,17 +275,10 @@ Window {
         }
     }
 
-    // Today's and tomorrow's prayers for the place and method in Settings.
-    QtObject {
+    PrayerSource {
         id: prayerTimes
-        readonly property string method: prefs.prayer.method === "auto" ? L.prayerMethodFor(root.prayerPlace.country) : prefs.prayer.method
-        function day(offset) {
-            const now = new Date()
-            const ms = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset).getTime()
-            return L.prayerTimes(ms, root.prayerPlace.lat, root.prayerPlace.lon, -new Date(ms).getTimezoneOffset(),
-                                 method, L.toList(prefs.prayer.adjust).map(Number))
-        }
-        function next(nowMs) { return L.nextPrayer(day(0), day(1), nowMs) }
+        prefs: prefs
+        weather: weatherSource
     }
 
     // An alert at each prayer time. With the call to prayer on, the alert stays while it plays;
@@ -345,18 +338,6 @@ Window {
     }
     readonly property bool adzanWanted: prefs.prayer.enabled && prefs.prayer.adzan
     onAdzanWantedChanged: if (!adzanWanted) SoundPlayer.stop()
-
-    // Where prayer times are for: the weather's place, or the last one known when offline.
-    readonly property var prayerPlace: {
-        if (!isNaN(weatherSource.latitude))
-            return { lat: weatherSource.latitude, lon: weatherSource.longitude, country: weatherSource.country }
-        try {
-            const p = JSON.parse(prefs.prayer.lastPlace)
-            return { lat: Number(p.lat), lon: Number(p.lon), country: p.country || "" }
-        } catch (e) {
-            return { lat: NaN, lon: NaN, country: "" }
-        }
-    }
 
     // Public holidays and festivals, from Google's calendar for the chosen country.
     readonly property string holidayCountry: L.holidayCountry(prefs.calendar.holidays, Qt.locale().name)

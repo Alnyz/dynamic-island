@@ -153,6 +153,18 @@ TestCase {
         verify(requested.some(u => u.indexOf("geocoding-api.open-meteo.com") >= 0 && u.indexOf("Tangerang") >= 0))
     }
 
+    function test_an_older_answer_arriving_late_is_ignored() {
+        const pending = []
+        const a = createTemporaryObject(sourceComp, tc, { fetch: (url, done) => pending.push({ url: url, done: done }) })
+        a.override = { latitude: 0, longitude: 0, city: "Tangerang", country: "ID" }
+        a.override = { latitude: -6.18, longitude: 106.63, city: "Tangerang", country: "ID" }
+        compare(pending.length, 2)
+        pending[1].done(null, forecast)
+        pending[0].done(null, forecast)
+        compare(a.latitude, -6.18)
+        compare(a.longitude, 106.63)
+    }
+
     function test_fahrenheit_asks_for_fahrenheit() {
         const source = createTemporaryObject(sourceComp, tc, { fahrenheit: true })
         source.refresh()
