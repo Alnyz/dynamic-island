@@ -340,7 +340,7 @@ Window {
     onAdzanWantedChanged: if (!adzanWanted) SoundPlayer.stop()
 
     // Public holidays and festivals, from Google's calendar for the chosen country.
-    readonly property string holidayCountry: L.holidayCountry(prefs.calendar.holidays, Qt.locale().name)
+    readonly property string holidayCountry: L.holidayCountry(prefs.calendar.holidays, Qt.locale().name, prayerTimes.place.country)
     CalendarSource {
         id: holidaySource
         urls: root.holidayCountry ? [L.holidayUrl(root.holidayCountry)] : []

@@ -93,7 +93,7 @@ cd build && ctest
 
 Open Settings with the gear button in the panel. It covers the style and accent colour, sizes, behaviour, which alerts to show, the idle pill, calendars, weather, quick buttons and quick links.
 
-Public holidays and festivals come from Google's public holiday calendar for your country, picked from your system language (for example en_IN gives India). Choose another country, turn festivals off, or turn holidays off in Settings → Calendar.
+Public holidays and festivals come from Google's public holiday calendar for your country: the one your weather location is in, or else the one from your system language (for example en_IN gives India). Choose another country, turn festivals off, or turn holidays off in Settings → Calendar.
 
 For calendar events, paste a calendar's secret iCal address (Google Calendar → Settings → your calendar → Integrate calendar → Secret address in iCal format). The address is kept in the config file and never shown or logged.
 

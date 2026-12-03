@@ -753,7 +753,7 @@ QQC.ApplicationWindow {
                         Kirigami.FormData.label: "Holidays and festivals:"
                         textRole: "label"
                         valueRole: "key"
-                        readonly property string autoKey: L.holidayCountry("auto", Qt.locale().name)
+                        readonly property string autoKey: L.holidayCountry("auto", Qt.locale().name, win.prayerPlace ? win.prayerPlace.country : "")
                         model: [{ key: "auto", label: "Automatic" + (autoKey ? " (" + L.holidayLabel(autoKey) + ")" : "") }, { key: "", label: "None" }]
                                .concat(L.HOLIDAY_COUNTRIES.map(c => ({ key: c.key, label: c.label })))
                         currentIndex: Math.max(0, model.findIndex(m => m.key === win.prefs.calendar.holidays))
@@ -762,7 +762,7 @@ QQC.ApplicationWindow {
                     QQC.CheckBox {
                         objectName: "observances"
                         text: "Include festivals and religious days, not only public holidays"
-                        enabled: L.holidayCountry(win.prefs.calendar.holidays, Qt.locale().name) !== ""
+                        enabled: L.holidayCountry(win.prefs.calendar.holidays, Qt.locale().name, win.prayerPlace ? win.prayerPlace.country : "") !== ""
                         checked: win.prefs.calendar.observances
                         onToggled: win.prefs.calendar.observances = checked
                     }

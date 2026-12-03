@@ -736,6 +736,12 @@ TestCase {
         compare(L.holidayCountry("auto", "C"), "")
         compare(L.holidayCountry("", "en_IN"), "")
         compare(L.holidayCountry("usa", "en_IN"), "usa")
+        // Where you are beats the language's country: English (US) in Indonesia gets Indonesia's.
+        compare(L.holidayCountry("auto", "en_US.UTF-8", "ID"), "indonesian")
+        compare(L.holidayCountry("auto", "en_US.UTF-8", "id"), "indonesian")
+        compare(L.holidayCountry("auto", "en_US.UTF-8", ""), "usa")
+        compare(L.holidayCountry("auto", "en_US.UTF-8", "ZZ"), "usa")
+        compare(L.holidayCountry("usa", "en_US", "ID"), "usa")
         compare(L.holidayLabel("indian"), "India")
         compare(L.holidayUrl("indian"), "https://calendar.google.com/calendar/ical/en.indian%23holiday%40group.v.calendar.google.com/public/basic.ics")
         compare(L.holidayUrl(""), "")

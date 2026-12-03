@@ -240,9 +240,13 @@ var HOLIDAY_COUNTRIES = [
 
 // The holiday calendar to show: pref is a country key, "" for none, or "auto" to go by the
 // locale name (like "en_IN").
-function holidayCountry(pref, localeName) {
+// "auto" goes by where you are (countryCode, from the weather's place), then by the system language's country.
+function holidayCountry(pref, localeName, countryCode) {
     if (pref !== "auto")
         return pref || ""
+    const byPlace = HOLIDAY_COUNTRIES.find(x => x.region === String(countryCode || "").toUpperCase())
+    if (byPlace)
+        return byPlace.key
     const region = String(localeName || "").split(/[_.@-]/)[1] || ""
     const c = HOLIDAY_COUNTRIES.find(x => x.region === region.toUpperCase())
     return c ? c.key : ""
