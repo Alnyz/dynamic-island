@@ -6,6 +6,8 @@ import "logic.js" as L
 Item {
     id: tab
 
+    property bool hour12: false
+
     property var notes: []
     property var readNote: id => ""
     property var writeNote: (id, text) => {}
@@ -119,7 +121,7 @@ Item {
                     }
                     Text {
                         width: parent.width
-                        text: L.noteWhen(note.modelData.modified, tab.now()) + (note.modelData.preview ? " · " + note.modelData.preview : "")
+                        text: L.noteWhen(note.modelData.modified, tab.now(), tab.hour12) + (note.modelData.preview ? " · " + note.modelData.preview : "")
                         color: palette.placeholderText
                         font.pixelSize: 12
                         elide: Text.ElideRight

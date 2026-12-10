@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
+import "logic.js" as L
 
 Item {
     id: panel
@@ -44,6 +45,7 @@ Item {
     property var weather: null
     property var calendar: null
     property var prayers: null
+    property bool hour12: false
     property string tab: "home"
     // Esc closes the panel. A focused search box handles its own Esc first.
     signal closeRequested()
@@ -208,7 +210,7 @@ Item {
             objectName: "panelTime"
             visible: panel.showTime
             anchors.baseline: parent.children[1].baseline
-            text: Qt.formatTime(panel.clock, "HH:mm")
+            text: L.clockTime(panel.clock, panel.hour12)
             color: palette.windowText
             font.pixelSize: 15
             font.weight: Font.DemiBold
@@ -433,6 +435,7 @@ Item {
                         monthCalendar.selected = null
                     }
                     showJoin: panel.showJoin
+                    hour12: panel.hour12
                     onLinkRequested: url => panel.linkRequested(url)
                 }
             }
@@ -446,6 +449,7 @@ Item {
                     sourceComponent: TimerCard {
                         width: 200
                         timer: panel.timer
+                        hour12: panel.hour12
                     }
                 }
                 PrayerCard {
@@ -453,6 +457,7 @@ Item {
                     width: 200
                     prayers: panel.prayers
                     now: panel.now
+                    hour12: panel.hour12
                 }
             }
         }
@@ -536,6 +541,7 @@ Item {
             anchors.fill: parent
             active: panel.tab === "notes" && panel.notes !== null
             sourceComponent: NotesTab {
+                hour12: panel.hour12
                 notes: panel.notes.notes
                 readNote: id => panel.notes.read(id)
                 writeNote: (id, text) => panel.notes.write(id, text)
@@ -572,6 +578,7 @@ Item {
             active: panel.tab === "timer" && panel.timer !== null
             sourceComponent: TimerTab {
                 timer: panel.timer
+                hour12: panel.hour12
             }
         }
         Loader {

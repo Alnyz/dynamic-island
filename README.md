@@ -91,7 +91,7 @@ cd build && ctest
 
 ## Settings
 
-Open Settings with the gear button in the panel. It covers the style and accent colour, sizes, behaviour, which alerts to show, the idle pill, calendars, weather, quick buttons and quick links.
+Open Settings with the gear button in the panel. It covers the style and accent colour, sizes, a 12-hour clock, behaviour, which alerts to show, the idle pill, calendars, weather, quick buttons and quick links.
 
 Public holidays and festivals come from Google's public holiday calendar for your country: the one your weather location is in, or else the one from your system language (for example en_IN gives India). Choose another country, turn festivals off, or turn holidays off in Settings → Calendar.
 

@@ -1338,6 +1338,23 @@ Item {
             }
         }
 
+        function test_twelve_hour_clock() {
+            const { island } = make(null)
+            island.now = () => new Date(2026, 9, 23, 16, 35)
+            island.hour12 = true
+            island.refreshGlance()
+            compare(findChild(island, "glanceTime").text, "4:35 PM")
+            mouseMove(island, 10, 10)
+            mouseClick(island, 10, 10)
+            tryCompare(island, "open", true)
+            const panel = findChild(island, "homePanel")
+            panel.now = () => new Date(2026, 9, 23, 9, 5)
+            panel.refreshClock()
+            compare(findChild(island, "panelTime").text, "9:05 AM")
+            island.hour12 = false
+            compare(findChild(island, "panelTime").text, "09:05")
+        }
+
         function test_panel_shows_clock() {
             const { island } = make()
             mouseMove(island, 10, 10)

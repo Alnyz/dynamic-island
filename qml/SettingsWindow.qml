@@ -401,6 +401,13 @@ QQC.ApplicationWindow {
                         checked: win.prefs.panel.date
                         onToggled: win.prefs.panel.date = checked
                     }
+                    QQC.CheckBox {
+                        objectName: "hour12"
+                        Kirigami.FormData.label: "Clock:"
+                        text: "12-hour (3:45 PM)"
+                        checked: win.prefs.panel.hour12
+                        onToggled: win.prefs.panel.hour12 = checked
+                    }
                 }
             }
             Page {
@@ -841,7 +848,7 @@ QQC.ApplicationWindow {
                         QQC.Label {
                             opacity: 0.7
                             text: !win.calendar || !win.calendar.loaded ? ""
-                                : win.calendar.ok ? "Updated " + Qt.formatTime(win.calendar.lastSuccess, "HH:mm")
+                                : win.calendar.ok ? "Updated " + L.clockTime(win.calendar.lastSuccess, win.prefs.panel.hour12)
                                 : "Couldn't reach the calendar"
                         }
                     }

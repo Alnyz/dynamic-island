@@ -4,6 +4,8 @@ import "logic.js" as L
 Item {
     id: tab
 
+    property bool hour12: false
+
     property var timer
     property int setMinutes: 25
     readonly property bool active: timer.running || timer.paused
@@ -40,7 +42,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: !tab.active ? "Drag the tape or scroll to set"
                 : tab.timer.paused ? "Paused"
-                : "Ends at " + Qt.formatTime(new Date(tab.timer.endMs), "HH:mm")
+                : "Ends at " + L.clockTime(new Date(tab.timer.endMs), tab.hour12)
             color: palette.placeholderText
             font.pixelSize: 12
         }

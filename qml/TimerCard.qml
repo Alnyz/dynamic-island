@@ -4,6 +4,8 @@ import "logic.js" as L
 Column {
     id: card
 
+    property bool hour12: false
+
     property var timer
     readonly property bool active: timer.running || timer.paused
     readonly property real leftMs: timer.paused ? timer.pausedRemainingMs : timer.remainingMs
@@ -43,7 +45,7 @@ Column {
 
     Text {
         visible: card.active
-        text: card.timer.paused ? "Paused" : "Ends at " + Qt.formatTime(new Date(card.timer.endMs), "HH:mm")
+        text: card.timer.paused ? "Paused" : "Ends at " + L.clockTime(new Date(card.timer.endMs), card.hour12)
         color: palette.placeholderText
         font.pixelSize: 12
     }

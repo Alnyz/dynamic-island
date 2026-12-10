@@ -965,4 +965,23 @@ TestCase {
         compare(L.nextPrayer(today, tomorrow, 1000).key, "subuh")
         compare(L.nextPrayer([], [], 0), null)
     }
+
+    function test_clock_time() {
+        const at = (h, m) => new Date(2026, 9, 23, h, m)
+        compare(L.clockTime(at(0, 5), false), "00:05")
+        compare(L.clockTime(at(16, 35), false), "16:35")
+        compare(L.clockTime(at(0, 5), true), "12:05 AM")
+        compare(L.clockTime(at(9, 5), true), "9:05 AM")
+        compare(L.clockTime(at(12, 0), true), "12:00 PM")
+        compare(L.clockTime(at(23, 59), true), "11:59 PM")
+    }
+
+    function test_twelve_hour_labels() {
+        const at = new Date(2026, 9, 23, 15, 0).getTime()
+        compare(L.eventWhen({ allDay: false, start: at }, true), "3:00 PM")
+        compare(L.noteWhen(at, at, true), "Today 3:00 PM")
+        const glance = L.idleGlance({ now: new Date(at), show: { time: true }, event: null, battery: -1,
+                                      temperature: NaN, devices: [], todo: null, hour12: true })
+        compare(glance.time, "3:00 PM")
+    }
 }

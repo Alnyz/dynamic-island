@@ -4,6 +4,8 @@ import "logic.js" as L
 Column {
     id: up
 
+    property bool hour12: false
+
     property var calendar: null
     // The holiday calendar (CalendarSource), and whether observances show too.
     property var holidays: null
@@ -80,15 +82,15 @@ Column {
             width: up.width
             spacing: 10
             Text {
-                width: 48
-                text: modelData.holiday ? (modelData.publicHoliday ? "Holiday" : "Festival") : L.eventWhen(modelData)
+                width: up.hour12 ? 58 : 48
+                text: modelData.holiday ? (modelData.publicHoliday ? "Holiday" : "Festival") : L.eventWhen(modelData, up.hour12)
                 color: modelData.holiday ? "#ff9f0a" : palette.placeholderText
                 font.pixelSize: 12
                 font.features: { "tnum": 1 }
                 topPadding: 1
             }
             Column {
-                width: parent.width - 58 - (join.visible ? join.width + 10 : 0)
+                width: parent.width - (up.hour12 ? 68 : 58) - (join.visible ? join.width + 10 : 0)
                 spacing: 2
                 Text {
                     width: parent.width
@@ -133,7 +135,7 @@ Column {
         text: !up.calendar || !up.calendar.configured ? "Add your Google Calendar link to see events here"
             : !up.calendar.loaded ? "Loading events…"
             : !up.calendar.ok && up.calendar.lastSuccess.getTime() > 0
-              ? "Couldn't reach Google Calendar · last updated " + Qt.formatTime(up.calendar.lastSuccess, "HH:mm")
+              ? "Couldn't reach Google Calendar · last updated " + L.clockTime(up.calendar.lastSuccess, up.hour12)
             : !up.calendar.ok ? "Couldn't reach Google Calendar"
             : up.day ? "Nothing on this day"
             : "Nothing else today or tomorrow"

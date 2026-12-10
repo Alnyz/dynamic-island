@@ -1,9 +1,12 @@
 import QtQuick
+import "logic.js" as L
 
 // Today's five prayer times as a list under the timer, the next one in the accent colour;
 // after Isya, tomorrow's.
 Column {
     id: card
+
+    property bool hour12: false
 
     // { day(offset), next(nowMs) } or null while prayer times are off.
     property var prayers: null
@@ -24,7 +27,7 @@ Column {
         const list = next && today.length && next.ms > today[today.length - 1].ms ? prayers.day(1) : today
         return list.map(p => {
             const d = new Date(p.ms)
-            return { key: p.key, name: p.name, time: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") }
+            return { key: p.key, name: p.name, time: L.clockTime(d, card.hour12) }
         })
     }
 
