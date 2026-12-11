@@ -124,6 +124,7 @@ Item {
     readonly property int jobRows: Math.min(jobs.count, 4)
     property bool panelTime: true
     property bool panelDate: true
+    property bool hour12: false
     property var now: () => new Date()
     property int battery: -1
     property bool charging: false
@@ -152,7 +153,7 @@ Item {
         glanceTick
         const next = calendar && calendar.upNext ? calendar.upNext(1) : []
         return L.idleGlance({
-            now: now(), show: glances, event: next.length ? next[0] : null,
+            now: now(), hour12: hour12, show: glances, event: next.length ? next[0] : null,
             battery: battery, charging: charging,
             temperature: weather ? weather.temperature : NaN, updates: updates, devices: btDevices,
             todo: todos && todos.nextOpen && todos.nextOpen.id ? todos.nextOpen : null
@@ -1460,6 +1461,7 @@ Item {
             quickHidden: island.quickHidden
             showTime: island.panelTime
             showDate: island.panelDate
+            hour12: island.hour12
             sound: island.sound
             onSettingsRequested: {
                 island.open = false

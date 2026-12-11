@@ -14,7 +14,7 @@ QtObject {
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
         prayer: { enabled: false, method: "auto", adzan: false, adjust: [0, 0, 0, 0, 0] },
         quickButtons: { hidden: [] },
-        panel: { time: true, date: true },
+        panel: { time: true, date: true, hour12: false },
         show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true },
         idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, animateOnHoverOnly: true },
         history: { save: true, days: 7, system: true, apps: true, others: true, off: [] },
@@ -187,6 +187,8 @@ QtObject {
         // The clock and date at the top of the open panel.
         property bool time: prefs.defaults.panel.time
         property bool date: prefs.defaults.panel.date
+        // Times of day as 3:45 PM instead of 15:45, everywhere on the island.
+        property bool hour12: prefs.defaults.panel.hour12
     }
 
     function reset() {

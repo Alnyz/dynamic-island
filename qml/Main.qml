@@ -309,7 +309,7 @@ Window {
             root.ownAdzanPlaying = prefs.prayer.adzan && !!own && SoundPlayer.play(own)
             const withSound = prefs.prayer.adzan && (root.ownAdzanPlaying || SoundPlayer.play("adzan.ogg"))
             const d = new Date(due.ms)
-            root.urgentAlert({ kind: "prayer", name: due.name, time: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") },
+            root.urgentAlert({ kind: "prayer", name: due.name, time: L.clockTime(d, prefs.panel.hour12) },
                              withSound ? 600000 : 5000)
         }
     }
@@ -479,6 +479,7 @@ Window {
         quickHidden: L.toList(prefs.quickButtons.hidden)
         panelTime: prefs.panel.time
         panelDate: prefs.panel.date
+        hour12: prefs.panel.hour12
         battery: SystemStatus.battery
         charging: SystemStatus.charging
         batteryState: SystemStatus.batteryState

@@ -198,12 +198,19 @@ function monthGrid(year, month0) {
     return cells
 }
 
+// A time of day: "15:45", or "3:45 PM" on the 12-hour clock.
+function clockTime(date, hour12) {
+    const h = date.getHours()
+    const m = String(date.getMinutes()).padStart(2, "0")
+    return hour12 ? (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM") : String(h).padStart(2, "0") + ":" + m
+}
+
 // The left column of Up next: start time, or "All day".
-function eventWhen(ev) {
+function eventWhen(ev, hour12) {
     if (ev.allDay)
         return "All day"
     const start = new Date(ev.start)
-    return String(start.getHours()).padStart(2, "0") + ":" + String(start.getMinutes()).padStart(2, "0")
+    return clockTime(start, hour12)
 }
 
 // The battery ring's tooltip: "82% · Charging · 1 h 20 min until full", "45% · 2 h 5 min left",
@@ -398,7 +405,7 @@ function idleGlance(o) {
     const showBattery = !!o.show.battery && o.battery >= 0
     if (!showTime && !showWeather && !showBattery)
         return { kind: "none" }
-    const time = String(o.now.getHours()).padStart(2, "0") + ":" + String(o.now.getMinutes()).padStart(2, "0")
+    const time = clockTime(o.now, o.hour12)
     const updates = o.show.updates && o.updates > 0 ? o.updates : 0
     return { kind: "clock", time: time, showTime: showTime, showWeather: showWeather, showBattery: showBattery, updates: updates }
 }
@@ -534,10 +541,10 @@ function ago(ms, nowMs) {
     return shortDate(ms)
 }
 
-function noteWhen(ms, nowMs) {
+function noteWhen(ms, nowMs, hour12) {
     if (ms >= dayStart(nowMs)) {
         const d = new Date(ms)
-        return "Today " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0")
+        return "Today " + clockTime(d, hour12)
     }
     return ms >= dayStart(nowMs) - 86400000 ? "Yesterday" : shortDate(ms)
 }
