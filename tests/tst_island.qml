@@ -1590,6 +1590,19 @@ Item {
             verify(findChild(island, "vpnAlert").width < island.width - 20, "vpn fits: " + findChild(island, "vpnAlert").width)
         }
 
+        function test_mic_dot_inside_battery_ring() {
+            const { island } = make(null)
+            island.battery = 82
+            island.refreshGlance()
+            const ring = findChild(island, "batteryRing")
+            tryCompare(ring, "visible", true)
+            island.micApps = ["Brave"]
+            verify(island.micInRing)
+            verify(!findChild(island, "micDot").visible)
+            compare(island.indicatorWidth, 0)
+            verify(ring.tip.endsWith("Microphone: Brave"))
+        }
+
         function test_notification_click_opens_app() {
             const { island } = make(null)
             let opened = ""

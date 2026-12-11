@@ -284,7 +284,9 @@ Item {
         if (panelLoader.item)
             panelLoader.item.tab = "shelf"
     }
-    readonly property bool showIndicators: micApps.length > 0 || cameraApps.length > 0 || shelf.length > 0
+    // With the battery ring showing, the mic dot sits inside it instead of taking its own space.
+    readonly property bool micInRing: micApps.length > 0 && batteryRing.visible
+    readonly property bool showIndicators: (micApps.length > 0 && !micInRing) || cameraApps.length > 0 || shelf.length > 0
     readonly property real indicatorWidth: showIndicators ? indicators.implicitWidth + 10 : 0
     readonly property bool cyclePaused: swipePause.running
     property int wheelAccum: 0
@@ -739,6 +741,7 @@ Item {
             height: 14
             preferredRendererType: Shape.CurveRenderer
             readonly property string tip: L.batteryTooltip(island.battery, island.batteryState, island.batteryMinutes)
+                + (island.micInRing ? "\n" + L.privacyText(island.micApps, []) : "")
             // Point at the ring for the battery's details.
             HoverHandler {
                 id: batteryHover
@@ -765,6 +768,12 @@ Item {
                     sweepAngle: 360 * Math.max(0, Math.min(100, island.battery)) / 100
                     Behavior on sweepAngle { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
                 }
+            }
+            // The mic dot, drawn by the ring itself so both share the exact centre.
+            ShapePath {
+                fillColor: island.micInRing ? "#ff9f0a" : "transparent"
+                strokeColor: "transparent"
+                PathAngleArc { centerX: 7; centerY: 7; radiusX: 2.6; radiusY: 2.6; startAngle: 0; sweepAngle: 360 }
             }
         }
 
@@ -1365,7 +1374,7 @@ Item {
         }
         Rectangle {
             objectName: "micDot"
-            visible: island.micApps.length > 0
+            visible: island.micApps.length > 0 && !island.micInRing
             anchors.verticalCenter: parent.verticalCenter
             width: 7
             height: 7
