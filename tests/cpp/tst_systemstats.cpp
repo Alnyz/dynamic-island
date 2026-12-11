@@ -32,6 +32,49 @@ private Q_SLOTS:
             QVERIFY(!SystemStats::isVirtualNet(n));
     }
 
+    void testAppKey()
+    {
+        QCOMPARE(SystemStats::appKey("0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-org.chromium.Chromium-167131.scope\n", "/usr/lib/brave/brave"), "app:org.chromium.Chromium");
+        QCOMPARE(SystemStats::appKey("0::/user.slice/u/user@1000.service/app.slice/app-org.kde.konsole-3259164.scope/main.scope\n", "/usr/bin/konsole"), "app:org.kde.konsole");
+        QCOMPARE(SystemStats::appKey("0::/user.slice/u/user@1000.service/app.slice/app-org.kde.kdeconnect.daemon@autostart.service\n", "/x"), "app:org.kde.kdeconnect.daemon");
+        QCOMPARE(SystemStats::appKey("0::/user.slice/u/user@1000.service/session.slice/plasma-kwin_wayland.service\n", "/usr/bin/kwin_wayland"), "desktop:plasma-kwin_wayland.service");
+        QCOMPARE(SystemStats::appKey("0::/user.slice/u/user@1000.service/session.slice/wireplumber.service\n", "/usr/bin/wireplumber"), "desktop:sound");
+        QCOMPARE(SystemStats::appKey("0::/user.slice/user-1000.slice/session-2.scope\n", "/usr/bin/python3"), "exe:/usr/bin/python3");
+    }
+    void testDesktopName()
+    {
+        QCOMPARE(SystemStats::desktopName("desktop:plasma-kwin_wayland.service"), "Window manager");
+        QCOMPARE(SystemStats::desktopName("desktop:plasma-plasmashell.service"), "Plasma desktop");
+        QCOMPARE(SystemStats::desktopName("desktop:sound"), "Sound");
+        QCOMPARE(SystemStats::desktopName("desktop:plasma-kded6.service"), "kded6");
+    }
+    void testProcTicks()
+    {
+        QCOMPARE(SystemStats::parseProcTicks("123 (Web Content) S 1 2 3 4 5 6 7 8 9 10 250 50 0 0 20 0"), 300);
+        QCOMPARE(SystemStats::parseProcTicks(""), -1);
+    }
+    void testAppPercent()
+    {
+        QCOMPARE(SystemStats::appPercent(160, 2.0, 8, 100), 10);
+        QCOMPARE(SystemStats::appPercent(-5, 2.0, 8, 100), 0);
+    }
+    void testQuitRefusesDesktop()
+    {
+        SystemStats s;
+        QVERIFY(!s.quitApp("desktop:sound"));
+        QVERIFY(!s.quitApp("app:does.not.exist"));
+    }
+    void testTopApps()
+    {
+        SystemStats s;
+        s.sample();
+        s.sample();
+        const auto apps = s.property("topApps").toList();
+        QVERIFY(apps.size() <= 3);
+        QVERIFY(!apps.isEmpty());
+        QVERIFY(apps.first().toMap().value("cpu").toInt() >= 0);
+    }
+
     void testUptime() { QCOMPARE(SystemStats::parseUptime("273600.52 1000.0\n"), 273600.52); }
 
     void testSampleKeepsThirtyAndResets()

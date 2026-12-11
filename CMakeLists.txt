@@ -53,7 +53,7 @@ target_link_libraries(tst_systemstatus PRIVATE Qt6::Test Qt6::Gui Qt6::DBus Qt6:
 add_test(NAME cpp_systemstatus COMMAND tst_systemstatus)
 qt_add_executable(tst_systemstats tests/cpp/tst_systemstats.cpp src/systemstats.cpp src/systemstats.h src/systemstatus.cpp src/systemstatus.h)
 target_include_directories(tst_systemstats PRIVATE src)
-target_link_libraries(tst_systemstats PRIVATE Qt6::Test Qt6::Gui Qt6::DBus Qt6::Qml KF6::IdleTime)
+target_link_libraries(tst_systemstats PRIVATE Qt6::Test Qt6::Gui Qt6::DBus Qt6::Qml KF6::IdleTime KF6::ConfigCore)
 add_test(NAME cpp_systemstats COMMAND tst_systemstats)
 
 qt_add_executable(tst_calendar tests/cpp/tst_calendar.cpp src/calendarsource.cpp src/calendarsource.h)

@@ -1,9 +1,11 @@
 #pragma once
 
 #include <QElapsedTimer>
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QString>
+#include <QVariantList>
 #include <qqmlintegration.h>
 
 // Whole-system numbers for the System tab. Reads nothing until QML calls sample(); the tab owns the timer.
@@ -38,6 +40,8 @@ class SystemStats : public QObject
     Q_PROPERTY(double rxRate MEMBER m_rxRate NOTIFY changed)
     Q_PROPERTY(double txRate MEMBER m_txRate NOTIFY changed)
     Q_PROPERTY(QString networkName MEMBER m_networkName NOTIFY changed)
+    // Up to 3 of { key, name, icon, cpu (-1 until two samples), memory (bytes), quittable }, busiest first.
+    Q_PROPERTY(QVariantList topApps MEMBER m_topApps NOTIFY changed)
 
 public:
     struct CpuTimes {
@@ -57,7 +61,17 @@ public:
     static bool isVirtualNet(const QString &iface);
     static double parseUptime(const QString &uptime);
 
+    // Group key from a /proc/[pid]/cgroup text: app:<desktop id>, desktop:<part> or exe:<path>.
+    static QString appKey(const QString &cgroupText, const QString &exePath);
+    static QString desktopName(const QString &key);
+    // utime + stime of a /proc/[pid]/stat line; -1 on bad input.
+    static qint64 parseProcTicks(const QString &statText);
+    // Share of the whole machine (all threads), never negative.
+    static int appPercent(qint64 ticksDelta, double seconds, int threads, long hz);
+
     Q_INVOKABLE void sample();
+    // SIGTERM to the user's own processes in that group; false for desktop parts and unknown keys.
+    Q_INVOKABLE bool quitApp(const QString &key);
     // Wi-Fi name, "Wired" or "Offline"; asks nmcli without blocking.
     Q_INVOKABLE void refreshNetworkName();
     // Forget history and the previous readings; the tab closed.
@@ -67,6 +81,7 @@ Q_SIGNALS:
     void changed();
 
 private:
+    void sampleApps();
     int m_cpuPercent = -1;
     int m_cpuTemp = -1;
     QList<int> m_useHistory;
@@ -87,6 +102,12 @@ private:
     double m_rxRate = -1;
     double m_txRate = -1;
     QString m_networkName;
+    QVariantList m_topApps;
+    QHash<qint64, qint64> m_prevTicks;
+    QHash<QString, QList<qint64>> m_groupPids;
+    QHash<QString, QPair<QString, QString>> m_appLabels; // key -> name, icon
+    QElapsedTimer m_appClock;
+    bool m_havePrevApps = false;
 
     CpuTimes m_prevCpu;
     bool m_havePrevCpu = false;
