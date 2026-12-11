@@ -113,6 +113,9 @@ QString SystemStats::appKey(const QString &cgroupText, const QString &exePath)
             return QStringLiteral("desktop:sound");
         return QStringLiteral("desktop:") + unit;
     }
+    // Only app.slice holds things the user started; the session manager, background services and login scopes are not quittable.
+    if (!path.contains(QLatin1String("/app.slice/")))
+        return QStringLiteral("desktop:") + exePath;
     static const QRegularExpression scope(QStringLiteral("^app-(.+?)(@[^-]*)?-\\d+\\.scope$"));
     static const QRegularExpression service(QStringLiteral("^app-(.+?)(@.*)?\\.service$"));
     for (const QString &part : path.split(QLatin1Char('/'))) {
@@ -184,7 +187,7 @@ void SystemStats::sample()
     m_prevCpu = cpu;
     m_havePrevCpu = true;
     m_cpuTemp = SystemStatus::readCpuTemperature();
-    push(m_useHistory, qMax(m_cpuPercent, 0));
+    push(m_useHistory, m_cpuPercent);
     push(m_tempHistory, m_cpuTemp);
 
     m_threads = QThread::idealThreadCount();
@@ -273,7 +276,9 @@ void SystemStats::sample()
     m_havePrevNet = true;
     m_netClock.restart();
 
-    sampleApps();
+    // The process walk costs ~20 ms, so it runs on every second sample only.
+    if (m_sampleCount++ % 2 == 0)
+        sampleApps();
 
     Q_EMIT changed();
 }
@@ -300,7 +305,7 @@ void SystemStats::sampleApps()
             continue;
         const QString dir = QStringLiteral("/proc/") + name + QLatin1Char('/');
         // Anything unreadable below means the process went away mid-read: skip it.
-        if (ownerOf(dir) != me || read(dir + QStringLiteral("cmdline")).isEmpty())
+        if (ownerOf(dir) != me)
             continue;
         const qint64 ticks = parseProcTicks(read(dir + QStringLiteral("stat")));
         const QString statm = read(dir + QStringLiteral("statm"));
@@ -309,7 +314,9 @@ void SystemStats::sampleApps()
         const QString key = appKey(read(dir + QStringLiteral("cgroup")), readLink(dir + QStringLiteral("exe")));
         Group &g = groups[key];
         g.pids.append(pid);
-        g.memory += statm.section(QLatin1Char(' '), 1, 1).toLongLong() * pageSize;
+        // Resident minus shared pages is the private memory System Monitor shows; plain RSS counts shared pages once per process.
+        const QStringList m = statm.split(QLatin1Char(' '));
+        g.memory += qMax<qint64>(0, m.value(1).toLongLong() - m.value(2).toLongLong()) * pageSize;
         if (g.comm.isEmpty())
             g.comm = read(dir + QStringLiteral("comm")).trimmed();
         ticksNow.insert(pid, ticks);
@@ -332,7 +339,8 @@ void SystemStats::sampleApps()
         if (label == m_appLabels.end()) {
             QPair<QString, QString> nameIcon{it->comm, QStringLiteral("application-x-executable")};
             if (key.startsWith(QLatin1String("desktop:"))) {
-                nameIcon.first = desktopName(key);
+                const QString n = desktopName(key);
+                nameIcon.first = n.isEmpty() || n.startsWith(QLatin1Char('/')) ? it->comm : n;
             } else if (key.startsWith(QLatin1String("app:"))) {
                 const QString id = key.mid(4);
                 nameIcon.first = id.section(QLatin1Char('.'), -1);
@@ -370,7 +378,7 @@ void SystemStats::sampleApps()
 void SystemStats::refreshNetworkName()
 {
     auto *proc = new QProcess(this);
-    connect(proc, &QProcess::finished, this, [this, proc] {
+    auto done = [this, proc] {
         QString name;
         for (const QString &line : QString::fromUtf8(proc->readAllStandardOutput()).split(QLatin1Char('\n'))) {
             if (line.startsWith(QLatin1String("yes:"))) {
@@ -390,8 +398,13 @@ void SystemStats::refreshNetworkName()
             Q_EMIT changed();
         }
         proc->deleteLater();
+    };
+    connect(proc, &QProcess::finished, this, done);
+    connect(proc, &QProcess::errorOccurred, this, [proc, done](QProcess::ProcessError e) {
+        if (e == QProcess::FailedToStart)
+            done();
     });
-    proc->start(QStringLiteral("nmcli"), {QStringLiteral("-t"), QStringLiteral("-f"), QStringLiteral("ACTIVE,SSID"), QStringLiteral("dev"), QStringLiteral("wifi")});
+    proc->start(QStringLiteral("nmcli"), {QStringLiteral("-t"), QStringLiteral("-f"), QStringLiteral("ACTIVE,SSID"), QStringLiteral("dev"), QStringLiteral("wifi"), QStringLiteral("list"), QStringLiteral("--rescan"), QStringLiteral("no")});
 }
 
 bool SystemStats::hasMonitor()
@@ -415,6 +428,7 @@ void SystemStats::reset()
     m_groupPids.clear();
     m_topApps.clear();
     m_havePrevApps = false;
+    m_sampleCount = 0;
     m_appClock.invalidate();
     m_cpuPercent = -1;
     m_rxRate = m_txRate = -1;

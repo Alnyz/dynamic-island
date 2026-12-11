@@ -40,7 +40,10 @@ private Q_SLOTS:
         QCOMPARE(SystemStats::appKey("0::/user.slice/u/user@1000.service/app.slice/app-org.kde.kdeconnect.daemon@autostart.service\n", "/x"), "app:org.kde.kdeconnect.daemon");
         QCOMPARE(SystemStats::appKey("0::/user.slice/u/user@1000.service/session.slice/plasma-kwin_wayland.service\n", "/usr/bin/kwin_wayland"), "desktop:plasma-kwin_wayland.service");
         QCOMPARE(SystemStats::appKey("0::/user.slice/u/user@1000.service/session.slice/wireplumber.service\n", "/usr/bin/wireplumber"), "desktop:sound");
-        QCOMPARE(SystemStats::appKey("0::/user.slice/user-1000.slice/session-2.scope\n", "/usr/bin/python3"), "exe:/usr/bin/python3");
+        QCOMPARE(SystemStats::appKey("0::/user.slice/user-1000.slice/session-2.scope\n", "/usr/bin/python3"), "desktop:/usr/bin/python3");
+        QCOMPARE(SystemStats::appKey("0::/user.slice/user-1000.slice/user@1000.service/init.scope\n", "/usr/lib/systemd/systemd"), "desktop:/usr/lib/systemd/systemd");
+        QCOMPARE(SystemStats::appKey("0::/user.slice/user-1000.slice/user@1000.service/background.slice/plasma-krunner.service\n", "/usr/bin/krunner"), "desktop:/usr/bin/krunner");
+        QCOMPARE(SystemStats::appKey("0::/user.slice/user-1000.slice/user@1000.service/app.slice/some.service\n", "/usr/bin/python3"), "exe:/usr/bin/python3");
     }
     void testDesktopName()
     {
@@ -68,6 +71,7 @@ private Q_SLOTS:
     void testTopApps()
     {
         SystemStats s;
+        s.sample();
         s.sample();
         s.sample();
         const auto apps = s.property("topApps").toList();

@@ -137,6 +137,20 @@ Item {
             compare(find(t, "appDesktop-0").text, "Desktop")
         }
 
+        function test_confirming_row_holds_still() {
+            const { stats, t } = make({})
+            mouseClick(find(t, "appQuit-0"))
+            const row = find(t, "appRow-0")
+            const quit = find(t, "confirmQuit")
+            verify(quit)
+            stats.topApps = [{ key: "app:other", name: "Other", icon: "a", cpu: 50, memory: 1e6, quittable: true }]
+            wait(50)
+            compare(find(t, "appRow-0"), row)
+            compare(find(t, "confirmQuit"), quit)
+            t.confirming = ""
+            compare(find(t, "appRow-0").modelData.key, "app:other")
+        }
+
         function test_confirm_times_out() {
             const { t } = make({})
             t.confirming = "app:brave"

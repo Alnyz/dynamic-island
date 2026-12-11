@@ -1243,10 +1243,10 @@ function batteryLine(percent, charging, watts, minutes) {
     return parts.join(" · ")
 }
 
-// Gigabytes as a number: one decimal under 100, whole number from 100.
+// Gigabytes as a number: whole when within 0.05 of a whole number or from 100, else one decimal.
 function gb(bytes) {
     const g = bytes / 1e9
-    return g < 99.95 ? g.toFixed(1) : String(Math.round(g))
+    return g < 99.95 && Math.abs(g - Math.round(g)) >= 0.05 ? g.toFixed(1) : String(Math.round(g))
 }
 
 // Notification history. Plasma's own parts count as System; anything without a desktop entry

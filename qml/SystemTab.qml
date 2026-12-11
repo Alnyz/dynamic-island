@@ -12,6 +12,9 @@ Item {
     // Key of the app row asking "Quit?", or "".
     property string confirming: ""
 
+    // The list the rows show: frozen while a row asks "Quit?" so a refresh cannot move or drop it.
+    property var shownApps: stats.topApps
+    Binding { target: tab; property: "shownApps"; value: tab.stats.topApps; when: tab.confirming === "" }
     readonly property color amber: "#ff9f0a"
     readonly property color green: "#30d158"
     readonly property int graphSamples: 30
@@ -247,7 +250,7 @@ Item {
         anchors.bottom: parent.bottom
         Text {
             x: 4
-            text: tab.stats.threads + " threads · " + tab.stats.clockGHz.toFixed(1) + " GHz"
+            text: tab.stats.threads + " threads" + (tab.stats.clockGHz > 0 ? " · " + tab.stats.clockGHz.toFixed(1) + " GHz" : "")
             color: palette.placeholderText
             font.pixelSize: 12
         }
@@ -302,10 +305,10 @@ Item {
                 .replace(/^(\d+%)/, m => tab.bold(m))
         }
         StatRow {
-            icon: "network-wireless-symbolic"
+            icon: tab.stats.networkName === "Wired" ? "network-wired-symbolic" : tab.stats.networkName === "Offline" ? "network-offline-symbolic" : "network-wireless-symbolic"
             label: "Network"
             showBar: false
-            valueText: tab.stats.networkName
+            valueText: tab.stats.networkName.replace(/&/g, "&amp;").replace(/</g, "&lt;")
             objectName: "netName"
             Text {
                 objectName: "netRates"
@@ -344,7 +347,7 @@ Item {
         }
 
         Repeater {
-            model: tab.stats.topApps
+            model: tab.shownApps
             delegate: Item {
                 id: app
                 required property var modelData
@@ -375,6 +378,7 @@ Item {
                     width: parent.width - 30 - 70 - 70 - 64 - 30
                     anchors.verticalCenter: parent.verticalCenter
                     text: app.modelData.name
+                    textFormat: Text.PlainText
                     color: palette.windowText
                     font.pixelSize: 13
                     elide: Text.ElideRight

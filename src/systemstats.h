@@ -40,7 +40,7 @@ class SystemStats : public QObject
     Q_PROPERTY(double rxRate MEMBER m_rxRate NOTIFY changed)
     Q_PROPERTY(double txRate MEMBER m_txRate NOTIFY changed)
     Q_PROPERTY(QString networkName MEMBER m_networkName NOTIFY changed)
-    // Up to 3 of { key, name, icon, cpu (-1 until two samples), memory (bytes), quittable }, busiest first.
+    // Up to 3 of { key, name, icon, cpu (-1 until two samples), memory (bytes, resident minus shared), quittable }, busiest first.
     Q_PROPERTY(QVariantList topApps MEMBER m_topApps NOTIFY changed)
     Q_PROPERTY(bool hasMonitor READ hasMonitor CONSTANT)
 
@@ -106,6 +106,7 @@ private:
     double m_txRate = -1;
     QString m_networkName;
     QVariantList m_topApps;
+    int m_sampleCount = 0;
     QHash<qint64, qint64> m_prevTicks;
     QHash<QString, QList<qint64>> m_groupPids;
     QHash<QString, QPair<QString, QString>> m_appLabels; // key -> name, icon

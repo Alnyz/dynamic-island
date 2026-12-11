@@ -1057,6 +1057,6 @@ TestCase {
         compare(L.batteryLine(82, true, 9.4, 40), "82% · 9.4 W · full in 40 min")
         compare(L.batteryLine(100, true, 0, -1), "100% · plugged in")
         compare(L.batteryLine(60, false, -1, -1), "60%")
-        compare(L.gb(11.2e9), "11.2"); compare(L.gb(473e9), "473")
+        compare(L.gb(11.2e9), "11.2"); compare(L.gb(473e9), "473"); compare(L.gb(54.0e9), "54"); compare(L.gb(15.62e9), "15.6")
     }
 }
