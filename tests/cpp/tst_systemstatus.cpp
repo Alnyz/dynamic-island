@@ -23,6 +23,13 @@ private Q_SLOTS:
         QVERIFY(SystemStatus::isChargerChange({{QStringLiteral("OnBattery"), false}}));
     }
 
+    void testParseActiveVpns()
+    {
+        const auto out = QStringLiteral("Home Wi-Fi:802-11-wireless\ntailscale0:tun\nWork\\: Office:vpn\nlo:loopback\nwg0:wireguard\n");
+        QCOMPARE(SystemStatus::parseActiveVpns(out), (QStringList{QStringLiteral("Work: Office"), QStringLiteral("tailscale0"), QStringLiteral("wg0")}));
+        QVERIFY(SystemStatus::parseActiveVpns(QString()).isEmpty());
+    }
+
     void testParseNmcli()
     {
         QCOMPARE(SystemStatus::parseNmcliRadio(QStringLiteral("enabled\n")), true);

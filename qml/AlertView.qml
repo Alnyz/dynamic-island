@@ -257,6 +257,114 @@ Item {
     }
 
     Row {
+        objectName: "eventAlert"
+        visible: view.a.kind === "event"
+        anchors.centerIn: parent
+        spacing: 8
+        Kirigami.Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 16
+            height: 16
+            source: "view-calendar-symbolic"
+            color: "#5aa9ff"
+            isMask: true
+        }
+        Text {
+            objectName: "eventAlertTitle"
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, view.a.link ? 140 : 190)
+            text: view.a.title || ""
+            color: palette.windowText
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+            elide: Text.ElideRight
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: view.a.time || ""
+            color: palette.placeholderText
+            font.pixelSize: 12
+        }
+        Rectangle {
+            visible: !!view.a.link
+            anchors.verticalCenter: parent.verticalCenter
+            width: joinText.implicitWidth + 16
+            height: 20
+            radius: 10
+            color: "#30d158"
+            Text {
+                id: joinText
+                anchors.centerIn: parent
+                text: "Join"
+                color: "black"
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+            }
+        }
+    }
+
+    Row {
+        objectName: "quakeAlert"
+        visible: view.a.kind === "quake"
+        anchors.centerIn: parent
+        spacing: 8
+        Kirigami.Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 16
+            height: 16
+            source: "dialog-warning"
+            color: "#ff453a"
+            isMask: true
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "M" + Number(view.a.magnitude || 0).toFixed(1) + " earthquake"
+            color: palette.windowText
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+        }
+        Text {
+            objectName: "quakeAlertWhere"
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, 120)
+            text: (view.a.km || 0) + " km · " + (view.a.place || "")
+            color: palette.placeholderText
+            font.pixelSize: 12
+            elide: Text.ElideRight
+        }
+    }
+
+    Row {
+        objectName: "vpnAlert"
+        visible: view.a.kind === "vpn"
+        anchors.centerIn: parent
+        spacing: 8
+        Kirigami.Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 16
+            height: 16
+            source: "network-vpn-symbolic"
+            color: view.a.on ? "#4ade80" : "#ff9f0a"
+            isMask: true
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, 140)
+            text: view.a.name || "VPN"
+            color: palette.windowText
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+            elide: Text.ElideRight
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: view.a.on ? "connected" : "disconnected"
+            color: palette.placeholderText
+            font.pixelSize: 12
+        }
+    }
+
+    Row {
         objectName: "internetAlert"
         visible: view.a.kind === "internet"
         anchors.centerIn: parent

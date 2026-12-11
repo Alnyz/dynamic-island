@@ -996,7 +996,7 @@ function alertSize(kind, barHeight, radius, a) {
         return { w: 400, h: 64, r: 22 }
     if (kind === "device")
         return { w: 330, h: 72, r: 24 }
-    if (kind === "privacy" || kind === "internet" || kind === "disk")
+    if (["privacy", "internet", "disk", "event", "quake", "vpn"].includes(kind))
         return { w: 330, h: barHeight, r: radius }
     return { w: 300, h: barHeight, r: radius }
 }
@@ -1039,6 +1039,58 @@ function diskCheck(used, warned) {
 function privateOutput(name, port, formFactor) {
     return /^bluez_output/.test(name || "") || /headphone|headset/i.test((name || "") + " " + (port || ""))
         || formFactor === "headphone" || formFactor === "headset"
+}
+
+// The first timed event starting within 5 minutes that hasn't had its reminder yet.
+// events: CalendarSource.upNext() maps; fired: ids already shown. Returns { id, title, link, minutes } or null.
+function eventReminder(events, now, fired) {
+    for (const e of events || []) {
+        if (e.allDay)
+            continue
+        const start = new Date(e.start).getTime()
+        const id = (e.title || "") + "@" + start
+        const left = start - now
+        if (left > 0 && left <= 5 * 60000 && !fired.includes(id))
+            return { id: id, title: e.title || "Event", link: e.link || "", minutes: Math.max(1, Math.round(left / 60000)) }
+    }
+    return null
+}
+
+function distanceKm(lat1, lon1, lat2, lon2) {
+    const rad = Math.PI / 180
+    const a = Math.pow(Math.sin((lat2 - lat1) * rad / 2), 2)
+        + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.pow(Math.sin((lon2 - lon1) * rad / 2), 2)
+    return 6371 * 2 * Math.asin(Math.sqrt(a))
+}
+
+// shortcut: how far people feel a quake, by magnitude only (depth ignored); tune if alerts come too often or too rarely.
+function quakeRadiusKm(magnitude) {
+    return magnitude >= 6 ? 500 : magnitude >= 5 ? 300 : 100
+}
+
+// "Pusat gempa berada di darat 15 km Utara Tanggamus" -> "Tanggamus"; BMKG's text as is otherwise.
+function quakePlace(wilayah) {
+    const m = /\d+\s*km\s+(?:(?:barat|timur)\s+(?:laut|daya)|utara|selatan|barat|timur|tenggara)\s+(.+)$/i.exec(wilayah || "")
+    return m ? m[1].trim() : (wilayah || "")
+}
+
+// New earthquakes near you from BMKG's felt list (gempadirasakan.json): from the last 30 minutes,
+// not shown yet, and close enough to feel. Returns [{ id, magnitude, km, place }].
+function nearbyQuakes(list, lat, lon, now, fired) {
+    const out = []
+    for (const q of list || []) {
+        const t = Date.parse(q.DateTime)
+        if (!t || now - t > 30 * 60000 || fired.includes(q.DateTime))
+            continue
+        const c = String(q.Coordinates || "").split(",").map(Number)
+        const magnitude = parseFloat(q.Magnitude)
+        if (c.length !== 2 || isNaN(c[0]) || isNaN(c[1]) || isNaN(magnitude))
+            continue
+        const km = distanceKm(lat, lon, c[0], c[1])
+        if (km <= quakeRadiusKm(magnitude))
+            out.push({ id: q.DateTime, magnitude: magnitude, km: Math.round(km), place: quakePlace(q.Wilayah) })
+    }
+    return out
 }
 
 // Apps in after that weren't in before, e.g. ones that just started recording.

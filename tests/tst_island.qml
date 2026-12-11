@@ -1573,6 +1573,21 @@ Item {
             compare(island.alert, null)
         }
 
+        function test_event_quake_vpn_alerts() {
+            const { island } = make(null)
+            let opened = ""
+            island.linkRequested.connect(u => opened = u)
+            island.showAlert({ kind: "event", title: "Weekly planning with the whole team", time: "in 5 min", link: "https://meet.google.com/x" }, 3000)
+            tryCompare(island, "width", 330)
+            verify(findChild(island, "eventAlert").width < island.width - 20, "event fits: " + findChild(island, "eventAlert").width)
+            mouseClick(island)
+            compare(opened, "https://meet.google.com/x")
+            island.showAlert({ kind: "quake", magnitude: 5.2, km: 80, place: "Lebak", link: "https://bmkg" }, 3000)
+            verify(findChild(island, "quakeAlert").width < island.width - 20, "quake fits: " + findChild(island, "quakeAlert").width)
+            island.showAlert({ kind: "vpn", name: "sonar-dataOps_ali_sonar-data-Ops", on: false }, 3000)
+            verify(findChild(island, "vpnAlert").width < island.width - 20, "vpn fits: " + findChild(island, "vpnAlert").width)
+        }
+
         function test_notification_click_opens_app() {
             const { island } = make(null)
             let opened = ""

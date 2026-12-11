@@ -497,6 +497,11 @@ Item {
                 island.alert = null
                 return
             }
+            if (island.mode === "alert" && (island.alert.kind === "event" || island.alert.kind === "quake") && island.alert.link) {
+                island.linkRequested(island.alert.link)
+                island.alert = null
+                return
+            }
             if (island.mode === "alert" && island.alert.kind === "disk") {
                 island.diskUsageRequested()
                 island.alert = null

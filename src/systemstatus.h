@@ -27,6 +27,8 @@ class SystemStatus : public QObject
     Q_PROPERTY(bool dnd MEMBER m_dnd NOTIFY changed)
     Q_PROPERTY(bool keepAwake MEMBER m_keepAwake NOTIFY changed)
     Q_PROPERTY(bool editMode MEMBER m_editMode NOTIFY changed)
+    // Names of the VPNs up now (NetworkManager's vpn, wireguard and tun connections, Tailscale included).
+    Q_PROPERTY(QStringList vpns MEMBER m_vpns NOTIFY changed)
     // No keyboard or pointer input for a minute; the idle animation pauses.
     Q_PROPERTY(bool userIdle MEMBER m_userIdle NOTIFY changed)
 
@@ -46,6 +48,8 @@ public:
     static bool pluggedIn(const QList<std::pair<QString, bool>> &supplies, const QString &batteryStatus);
     // Whether a UPower property change is about the charger or charging, not routine readings.
     static bool isChargerChange(const QVariantMap &changed);
+    // VPN names from `nmcli -t -f NAME,TYPE connection show --active`; nmcli escapes ":" in names as "\\:".
+    static QStringList parseActiveVpns(const QString &output);
     static bool dndUntilActive(const QString &until, const QDateTime &now);
     // ownDnd: the island's button; trayDnd: Plasma's tray switch; inhibited: holds from apps,
     // including Plasma's own while a full-screen app is active, which ignoreHolds looks past.
@@ -86,6 +90,8 @@ Q_SIGNALS:
 private Q_SLOTS:
     // UPower saw a charger or battery change: read the battery now.
     void onPowerChanged(const QString &interface, const QVariantMap &changed, const QStringList &invalidated);
+    // NetworkManager's active connections changed: a VPN may have come up or dropped.
+    void onNetworkChanged(const QString &interface, const QVariantMap &changed, const QStringList &invalidated);
     void onBrightnessChanged(const QString &display, int value, const QString &sourceClient, const QString &sourceContext);
 
 private:
@@ -93,6 +99,7 @@ private:
     void readBattery();
     void readDnd();
     void readKeepAwake();
+    void readVpns();
 
     int m_battery = -1;
     bool m_charging = false;
@@ -108,6 +115,7 @@ private:
     bool m_keepAwake = false;
     bool m_editMode = false;
     bool m_userIdle = false;
+    QStringList m_vpns;
     uint m_dndCookie = 0;
     uint m_awakeCookie = 0;
 };

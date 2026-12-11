@@ -300,6 +300,62 @@ Window {
             if (p.playbackStatus === L.Status.Playing)
                 p.Pause()
 
+    // A reminder 5 minutes before each timed calendar event; clicking it joins the meeting, if there's a link.
+    property var firedEvents: []
+    Timer {
+        interval: 30000
+        repeat: true
+        triggeredOnStart: true
+        running: prefs.show.events && calendarSource.configured
+        onTriggered: {
+            const r = L.eventReminder(calendarSource.upNext(3), Date.now(), root.firedEvents)
+            if (!r)
+                return
+            root.firedEvents = root.firedEvents.concat([r.id]).slice(-20)
+            if (!SystemStatus.dndActive(fullScreen.active))
+                root.queueAlert({ kind: "event", title: r.title, time: "in " + r.minutes + " min", link: r.link }, 8000)
+        }
+    }
+
+    // Earthquakes felt near you, from BMKG's public list; Indonesia only. It's fetched whole, so
+    // BMKG never learns where you are.
+    property var firedQuakes: []
+    Timer {
+        interval: 2 * 60000
+        repeat: true
+        triggeredOnStart: true
+        running: prefs.show.quakes && weatherSource.country === "ID" && !isNaN(weatherSource.latitude)
+        onTriggered: {
+            const xhr = new XMLHttpRequest()
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== XMLHttpRequest.DONE || xhr.status !== 200)
+                    return
+                let list = []
+                try { list = JSON.parse(xhr.responseText).Infogempa.gempa } catch (e) { return }
+                for (const q of L.nearbyQuakes(list, weatherSource.latitude, weatherSource.longitude, Date.now(), root.firedQuakes)) {
+                    root.firedQuakes = root.firedQuakes.concat([q.id]).slice(-30)
+                    root.urgentAlert({ kind: "quake", magnitude: q.magnitude, km: q.km, place: q.place,
+                                       link: "https://www.bmkg.go.id/gempabumi/gempabumi-dirasakan" }, 8000)
+                }
+            }
+            xhr.open("GET", "https://data.bmkg.go.id/DataMKG/TEWS/gempadirasakan.json")
+            xhr.send()
+        }
+    }
+
+    // A VPN coming up or dropping; the ones already up at startup are only remembered.
+    property var lastVpns: []
+    readonly property var vpns: SystemStatus.vpns
+    onVpnsChanged: {
+        if (levelsReady && prefs.show.vpn) {
+            for (const name of L.newApps(lastVpns, vpns))
+                queueAlert({ kind: "vpn", name: name, on: true }, 3000)
+            for (const name of L.newApps(vpns, lastVpns))
+                queueAlert({ kind: "vpn", name: name, on: false }, 4000)
+        }
+        lastVpns = vpns
+    }
+
     function showLevel(kind, value, muted) {
         if (levelsReady && prefs.show.levels && !island.open)
             root.alert({ kind: kind, value: value, muted: muted }, 1500)

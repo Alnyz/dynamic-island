@@ -86,6 +86,9 @@ Short alerts pop up in the pill for:
 - Downloads and copies finishing or failing. Click a finished one to open its folder.
 - An app starting to use the microphone or camera, a Bluetooth device connecting, and the charger being plugged in or out.
 - The internet going down while Wi-Fi is on, and coming back. Once a minute the island loads Arch's small NetworkManager test page (ping.archlinux.org) to tell.
+- A calendar event 5 minutes before it starts. Click it to join when the event has a Meet, Zoom or Teams link.
+- An earthquake felt near you, in Indonesia only. Every 2 minutes the island downloads BMKG's public list of felt earthquakes and works out the distance on your computer, so BMKG never learns where you are. Click it for BMKG's page.
+- A VPN connecting or dropping, Tailscale and WireGuard included.
 - A drive getting past 90% full, once until it drops back under 85%. Click it to open Filelight (or the file manager) on your home folder.
 
 Every notification is saved, even ones that never popped up (because of do not disturb, a locked screen, or the panel being open).

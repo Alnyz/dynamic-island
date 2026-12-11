@@ -70,6 +70,10 @@ SystemStatus::SystemStatus(QObject *parent)
     // routine reports (charge and draw, every device, every few seconds).
     QDBusConnection::systemBus().connect(QStringLiteral("org.freedesktop.UPower"), QString(), QStringLiteral("org.freedesktop.DBus.Properties"),
                                          QStringLiteral("PropertiesChanged"), this, SLOT(onPowerChanged(QString, QVariantMap, QStringList)));
+    QDBusConnection::systemBus().connect(QStringLiteral("org.freedesktop.NetworkManager"), QStringLiteral("/org/freedesktop/NetworkManager"),
+                                         QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("PropertiesChanged"), this,
+                                         SLOT(onNetworkChanged(QString, QVariantMap, QStringList)));
+    readVpns();
     QDBusConnection::sessionBus().connect(QStringLiteral("org.kde.ScreenBrightness"), QStringLiteral("/org/kde/ScreenBrightness"),
                                           QStringLiteral("org.kde.ScreenBrightness"), QStringLiteral("BrightnessChanged"), this,
                                           SLOT(onBrightnessChanged(QString, int, QString, QString)));
@@ -174,6 +178,39 @@ void SystemStatus::refresh()
 bool SystemStatus::isChargerChange(const QVariantMap &changed)
 {
     return changed.contains(QStringLiteral("Online")) || changed.contains(QStringLiteral("State")) || changed.contains(QStringLiteral("OnBattery"));
+}
+
+void SystemStatus::onNetworkChanged(const QString &, const QVariantMap &changed, const QStringList &)
+{
+    if (changed.contains(QStringLiteral("ActiveConnections")))
+        readVpns();
+}
+
+void SystemStatus::readVpns()
+{
+    run(QStringLiteral("nmcli"), {QStringLiteral("-t"), QStringLiteral("-f"), QStringLiteral("NAME,TYPE"), QStringLiteral("connection"), QStringLiteral("show"),
+                                  QStringLiteral("--active")},
+        [this](const QString &out) {
+            const QStringList vpns = parseActiveVpns(out);
+            if (vpns != m_vpns) {
+                m_vpns = vpns;
+                Q_EMIT changed();
+            }
+        });
+}
+
+QStringList SystemStatus::parseActiveVpns(const QString &output)
+{
+    static const QStringList kinds{QStringLiteral("vpn"), QStringLiteral("wireguard"), QStringLiteral("tun")};
+    QStringList out;
+    for (const QString &line : output.split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
+        // The type never holds a colon, so the last one splits name from type.
+        const qsizetype colon = line.lastIndexOf(QLatin1Char(':'));
+        if (colon > 0 && kinds.contains(line.mid(colon + 1).trimmed()))
+            out.append(line.left(colon).replace(QStringLiteral("\\:"), QStringLiteral(":")));
+    }
+    out.sort();
+    return out;
 }
 
 void SystemStatus::onPowerChanged(const QString &, const QVariantMap &changed, const QStringList &)

@@ -22,6 +22,34 @@ TestCase {
         verify(!L.privateOutput("alsa_output.pci.hdmi-stereo", "hdmi-output-0", ""))
     }
 
+    function test_eventReminder() {
+        const now = Date.parse("2026-12-11T09:00:00")
+        const ev = (title, at, extra) => Object.assign({ title: title, start: new Date(Date.parse(at)), allDay: false, link: "" }, extra || {})
+        const list = [ev("Holiday", "2026-12-11T09:02:00", { allDay: true }), ev("Standup", "2026-12-11T09:04:30", { link: "https://meet.google.com/x" }), ev("Lunch", "2026-12-11T12:00:00")]
+        const r = L.eventReminder(list, now, [])
+        compare(r.title, "Standup")
+        compare(r.minutes, 5)
+        compare(r.link, "https://meet.google.com/x")
+        compare(L.eventReminder(list, now, [r.id]), null)
+        compare(L.eventReminder([ev("Started", "2026-12-11T08:59:00")], now, []), null)
+    }
+
+    function test_quakes() {
+        compare(L.quakePlace("Pusat gempa berada di darat 15 km Utara Tanggamus"), "Tanggamus")
+        compare(L.quakePlace("Pusat gempa berada di laut 19 km barat laut Lombok Barat"), "Lombok Barat")
+        compare(L.quakePlace("Somewhere"), "Somewhere")
+        verify(Math.abs(L.distanceKm(-6.2, 106.8, -6.2, 107.8) - 110) < 2)
+        const now = Date.parse("2026-12-10T12:00:00Z")
+        const q = (at, coords, m) => ({ DateTime: at, Coordinates: coords, Magnitude: m, Wilayah: "Pusat gempa berada di laut 40 km BaratDaya Lebak" })
+        const list = [q("2026-12-10T11:50:00+00:00", "-6.6,106.2", "4.1"),   // ~80 km from Tangerang
+                      q("2026-12-10T11:55:00+00:00", "-8.5,116.0", "3.6"),   // Lombok, too far for M3.6
+                      q("2026-12-10T10:00:00+00:00", "-6.3,106.6", "5.0")]   // too old
+        const near = L.nearbyQuakes(list, -6.18, 106.63, now, [])
+        compare(near.length, 1)
+        compare(near[0].magnitude, 4.1)
+        compare(L.nearbyQuakes(list, -6.18, 106.63, now, [near[0].id]).length, 0)
+    }
+
     function test_diskCheck() {
         compare(L.diskCheck(89, false), { warned: false, alert: false })
         compare(L.diskCheck(90, false), { warned: true, alert: true })
