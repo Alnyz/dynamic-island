@@ -1206,6 +1206,49 @@ function formatSize(bytes) {
     return bytes >= 1e6 ? Math.round(bytes / 1e6) + " MB" : Math.round(bytes / 1e3) + " KB"
 }
 
+// "On for 25 min", "On for 5 h", "On for 1 day"
+function uptimeText(seconds) {
+    const days = Math.floor(seconds / 86400)
+    if (days >= 1)
+        return "On for " + days + (days === 1 ? " day" : " days")
+    const hours = Math.floor(seconds / 3600)
+    return hours >= 1 ? "On for " + hours + " h" : "On for " + Math.floor(seconds / 60) + " min"
+}
+
+// Transfer speed, "—" when unknown (negative).
+function rateText(bytesPerSecond) {
+    if (bytesPerSecond < 0)
+        return "—"
+    return bytesPerSecond >= 1e6 ? (bytesPerSecond / 1e6).toFixed(1) + " MB/s"
+        : Math.round(bytesPerSecond / 1e3) + " KB/s"
+}
+
+// "4 h 10" or "40 min": a minute count as a short duration, without the word after it.
+function durationText(minutes) {
+    if (minutes < 60)
+        return minutes + " min"
+    const rest = minutes % 60
+    return Math.floor(minutes / 60) + " h" + (rest ? " " + rest : "")
+}
+
+// Battery summary joined with " · ": percent, watts (hidden when 0 or less), time left or to full.
+function batteryLine(percent, charging, watts, minutes) {
+    const parts = [percent + "%"]
+    if (watts > 0)
+        parts.push(watts.toFixed(1) + " W")
+    if (minutes >= 0)
+        parts.push(charging ? "full in " + durationText(minutes) : durationText(minutes) + " left")
+    else if (charging)
+        parts.push("plugged in")
+    return parts.join(" · ")
+}
+
+// Gigabytes as a number: one decimal under 100, whole number from 100.
+function gb(bytes) {
+    const g = bytes / 1e9
+    return g < 99.95 ? g.toFixed(1) : String(Math.round(g))
+}
+
 // Notification history. Plasma's own parts count as System; anything without a desktop entry
 // (notify-send, scripts) is Others and is told apart by its app name.
 var SYSTEM_ENTRIES = ["org.kde.plasmashell", "org.kde.kdeconnect.daemon", "org.kde.kdeconnect.app", "org.kde.discover",

@@ -1043,4 +1043,20 @@ TestCase {
                                       temperature: NaN, devices: [], todo: null, hour12: true })
         compare(glance.time, "3:00 PM")
     }
+
+    function test_systemText() {
+        compare(L.uptimeText(25 * 60), "On for 25 min")
+        compare(L.uptimeText(5 * 3600 + 100), "On for 5 h")
+        compare(L.uptimeText(3 * 86400 + 10), "On for 3 days")
+        compare(L.uptimeText(86400 + 10), "On for 1 day")
+        compare(L.rateText(-1), "—")
+        compare(L.rateText(1400000), "1.4 MB/s")
+        compare(L.rateText(86000), "86 KB/s")
+        compare(L.rateText(300), "0 KB/s")
+        compare(L.batteryLine(82, false, 9.4, 250), "82% · 9.4 W · 4 h 10 left")
+        compare(L.batteryLine(82, true, 9.4, 40), "82% · 9.4 W · full in 40 min")
+        compare(L.batteryLine(100, true, 0, -1), "100% · plugged in")
+        compare(L.batteryLine(60, false, -1, -1), "60%")
+        compare(L.gb(11.2e9), "11.2"); compare(L.gb(473e9), "473")
+    }
 }
