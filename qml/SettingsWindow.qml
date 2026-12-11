@@ -504,7 +504,9 @@ QQC.ApplicationWindow {
                             { key: "disk", label: "Drive almost full" },
                             { key: "events", label: "Calendar events 5 minutes before" },
                             { key: "quakes", label: "Earthquakes felt near you (Indonesia, from BMKG)" },
-                            { key: "vpn", label: "VPN connecting or dropping" }
+                            { key: "vpn", label: "VPN connecting or dropping" },
+                            { key: "memory", label: "Memory almost full" },
+                            { key: "heat", label: "Processor too hot" }
                         ]
                         delegate: QQC.CheckBox {
                             required property var modelData

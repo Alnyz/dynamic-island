@@ -996,7 +996,7 @@ function alertSize(kind, barHeight, radius, a) {
         return { w: 400, h: 64, r: 22 }
     if (kind === "device")
         return { w: 330, h: 72, r: 24 }
-    if (["privacy", "internet", "disk", "event", "quake", "vpn"].includes(kind))
+    if (["privacy", "internet", "disk", "event", "quake", "vpn", "memory", "heat"].includes(kind))
         return { w: 330, h: barHeight, r: radius }
     return { w: 300, h: barHeight, r: radius }
 }
@@ -1028,11 +1028,16 @@ function netCheck(fails, ok) {
     return { fails: fails + 1, alert: fails + 1 === 2 ? "down" : "" }
 }
 
-// Warns once at 90% used, and again only after the drive went back under 85%.
-function diskCheck(used, warned) {
-    if (used >= 90)
+// Warns once when value reaches high, and again only after it went back under low.
+function levelCheck(value, warned, high, low) {
+    if (value >= high)
         return { warned: true, alert: !warned }
-    return { warned: warned && used >= 85, alert: false }
+    return { warned: warned && value >= low, alert: false }
+}
+
+// Drive: at 90% used, again after it went under 85%.
+function diskCheck(used, warned) {
+    return levelCheck(used, warned, 90, 85)
 }
 
 // Sound that only you hear: Bluetooth audio, or headphones and headsets by sink, port or form factor.

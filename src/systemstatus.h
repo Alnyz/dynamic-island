@@ -76,6 +76,11 @@ public:
     Q_INVOKABLE void lock();
     // Percent used on the fuller of the drives holding / and the home folder (often the same one).
     Q_INVOKABLE int diskUsedPercent() const;
+    // Percent of memory in use: everything but what /proc/meminfo calls available.
+    Q_INVOKABLE int memoryUsedPercent() const;
+    // The processor's temperature in °C from its hwmon sensor (AMD k10temp/zenpower, Intel coretemp); -1 without one.
+    Q_INVOKABLE int cpuTemperature() const;
+    static int parseMemoryUsed(const QString &meminfo);
     // Filelight on the home folder to see what takes the space, or the file manager without it.
     Q_INVOKABLE void openDiskUsage();
     // KWin's picker: the next click anywhere on screen; Escape cancels and nothing is sent.

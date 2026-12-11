@@ -50,6 +50,12 @@ TestCase {
         compare(L.nearbyQuakes(list, -6.18, 106.63, now, [near[0].id]).length, 0)
     }
 
+    function test_levelCheck() {
+        compare(L.levelCheck(95, false, 95, 85), { warned: true, alert: true })
+        compare(L.levelCheck(90, true, 95, 85), { warned: true, alert: false })
+        compare(L.levelCheck(80, true, 95, 85), { warned: false, alert: false })
+    }
+
     function test_diskCheck() {
         compare(L.diskCheck(89, false), { warned: false, alert: false })
         compare(L.diskCheck(90, false), { warned: true, alert: true })

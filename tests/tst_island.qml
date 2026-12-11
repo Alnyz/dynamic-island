@@ -1584,6 +1584,8 @@ Item {
             compare(opened, "https://meet.google.com/x")
             island.showAlert({ kind: "quake", magnitude: 5.2, km: 80, place: "Lebak", link: "https://bmkg" }, 3000)
             verify(findChild(island, "quakeAlert").width < island.width - 20, "quake fits: " + findChild(island, "quakeAlert").width)
+            island.showAlert({ kind: "memory", value: 93 }, 3000)
+            verify(findChild(island, "memoryAlert").width < island.width - 20, "memory fits: " + findChild(island, "memoryAlert").width)
             island.showAlert({ kind: "vpn", name: "sonar-dataOps_ali_sonar-data-Ops", on: false }, 3000)
             verify(findChild(island, "vpnAlert").width < island.width - 20, "vpn fits: " + findChild(island, "vpnAlert").width)
         }

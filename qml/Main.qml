@@ -300,6 +300,35 @@ Window {
             if (p.playbackStatus === L.Status.Playing)
                 p.Pause()
 
+    // Memory at 90% (again after under 80%), and the processor at 95°C for a whole minute (again
+    // after under 85°C). Read every 15 seconds; both are small files the kernel keeps.
+    property bool memoryWarned: false
+    property bool heatWarned: false
+    property var lastTemps: []
+    Timer {
+        interval: 15000
+        repeat: true
+        running: prefs.show.memory || prefs.show.heat
+        onTriggered: {
+            if (prefs.show.memory) {
+                const used = SystemStatus.memoryUsedPercent()
+                const m = L.levelCheck(used, root.memoryWarned, 90, 80)
+                root.memoryWarned = m.warned
+                if (m.alert)
+                    root.queueAlert({ kind: "memory", value: used }, 6000)
+            }
+            const t = prefs.show.heat ? SystemStatus.cpuTemperature() : -1
+            if (t < 0)
+                return
+            root.lastTemps = root.lastTemps.concat([t]).slice(-4)
+            // The coolest of the last 4 readings: a minute of heat, not a short spike.
+            const h = L.levelCheck(root.lastTemps.length < 4 ? 0 : Math.min(...root.lastTemps), root.heatWarned, 95, 85)
+            root.heatWarned = h.warned
+            if (h.alert)
+                root.queueAlert({ kind: "heat", value: t }, 6000)
+        }
+    }
+
     // A reminder 5 minutes before each timed calendar event; clicking it joins the meeting, if there's a link.
     property var firedEvents: []
     Timer {

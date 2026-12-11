@@ -23,6 +23,12 @@ private Q_SLOTS:
         QVERIFY(SystemStatus::isChargerChange({{QStringLiteral("OnBattery"), false}}));
     }
 
+    void testParseMemoryUsed()
+    {
+        QCOMPARE(SystemStatus::parseMemoryUsed(QStringLiteral("MemTotal:       16000000 kB\nMemFree:  100 kB\nMemAvailable:    4000000 kB\n")), 75);
+        QCOMPARE(SystemStatus::parseMemoryUsed(QString()), 0);
+    }
+
     void testParseActiveVpns()
     {
         const auto out = QStringLiteral("Home Wi-Fi:802-11-wireless\ntailscale0:tun\nWork\\: Office:vpn\nlo:loopback\nwg0:wireguard\n");

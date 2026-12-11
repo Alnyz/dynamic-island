@@ -439,3 +439,33 @@ void SystemStatus::openDiskUsage()
     if (!QProcess::startDetached(QStringLiteral("filelight"), {QDir::homePath()}))
         QDesktopServices::openUrl(QUrl::fromLocalFile(QDir::homePath()));
 }
+
+int SystemStatus::parseMemoryUsed(const QString &meminfo)
+{
+    static const QRegularExpression total(QStringLiteral("^MemTotal:\\s+(\\d+)"), QRegularExpression::MultilineOption);
+    static const QRegularExpression avail(QStringLiteral("^MemAvailable:\\s+(\\d+)"), QRegularExpression::MultilineOption);
+    const qint64 t = total.match(meminfo).captured(1).toLongLong();
+    const qint64 a = avail.match(meminfo).captured(1).toLongLong();
+    return t > 0 ? int(100 - a * 100 / t) : 0;
+}
+
+int SystemStatus::memoryUsedPercent() const
+{
+    return parseMemoryUsed(readFile(QStringLiteral("/proc/meminfo")));
+}
+
+int SystemStatus::cpuTemperature() const
+{
+    static const QStringList sensors{QStringLiteral("k10temp"), QStringLiteral("zenpower"), QStringLiteral("coretemp")};
+    const QDir hwmon(QStringLiteral("/sys/class/hwmon"));
+    for (const QString &entry : hwmon.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        const QString dir = hwmon.filePath(entry) + QLatin1Char('/');
+        if (sensors.contains(readFile(dir + QStringLiteral("name")).trimmed())) {
+            bool ok = false;
+            const int milli = readFile(dir + QStringLiteral("temp1_input")).trimmed().toInt(&ok);
+            if (ok)
+                return milli / 1000;
+        }
+    }
+    return -1;
+}
