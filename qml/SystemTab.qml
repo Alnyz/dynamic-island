@@ -273,7 +273,7 @@ Item {
         spacing: 12
 
         StatRow {
-            icon: "memory-symbolic"
+            icon: "dialog-memory-symbolic"
             label: "Memory"
             fraction: tab.stats.memTotal > 0 ? tab.stats.memUsed / tab.stats.memTotal : 0
             valueText: tab.bold(L.gb(tab.stats.memUsed)) + " of " + L.gb(tab.stats.memTotal) + " GB"

@@ -123,8 +123,14 @@ QString SystemStats::appKey(const QString &cgroupText, const QString &exePath)
             continue;
         for (const QRegularExpression &re : {scope, service}) {
             const auto m = re.match(part);
-            if (m.hasMatch())
-                return QStringLiteral("app:") + m.captured(1);
+            if (m.hasMatch()) {
+                // systemd escapes "-" and other characters in unit names as \xNN (brave\x2dbrowser).
+                QString id = m.captured(1);
+                static const QRegularExpression escaped(QStringLiteral("\\\\x([0-9a-fA-F]{2})"));
+                for (auto e = escaped.match(id); e.hasMatch(); e = escaped.match(id))
+                    id.replace(e.capturedStart(), e.capturedLength(), QChar(e.captured(1).toInt(nullptr, 16)));
+                return QStringLiteral("app:") + id;
+            }
         }
     }
     return QStringLiteral("exe:") + exePath;
@@ -341,6 +347,12 @@ void SystemStats::sampleApps()
             if (key.startsWith(QLatin1String("desktop:"))) {
                 const QString n = desktopName(key);
                 nameIcon.first = n.isEmpty() || n.startsWith(QLatin1Char('/')) ? it->comm : n;
+                if (key == QLatin1String("desktop:plasma-kwin_wayland.service"))
+                    nameIcon.second = QStringLiteral("kwin");
+                else if (key == QLatin1String("desktop:plasma-plasmashell.service"))
+                    nameIcon.second = QStringLiteral("plasmashell");
+                else if (key == QLatin1String("desktop:sound"))
+                    nameIcon.second = QStringLiteral("audio-card");
             } else if (key.startsWith(QLatin1String("app:"))) {
                 const QString id = key.mid(4);
                 nameIcon.first = id.section(QLatin1Char('.'), -1);

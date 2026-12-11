@@ -35,6 +35,7 @@ private Q_SLOTS:
 
     void testAppKey()
     {
+        QCOMPARE(SystemStats::appKey("0::/user.slice/u/user@1000.service/app.slice/app-brave\\x2dbrowser-233071.scope\n", "/opt/brave/brave"), "app:brave-browser");
         QCOMPARE(SystemStats::appKey("0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-org.chromium.Chromium-167131.scope\n", "/usr/lib/brave/brave"), "app:org.chromium.Chromium");
         QCOMPARE(SystemStats::appKey("0::/user.slice/u/user@1000.service/app.slice/app-org.kde.konsole-3259164.scope/main.scope\n", "/usr/bin/konsole"), "app:org.kde.konsole");
         QCOMPARE(SystemStats::appKey("0::/user.slice/u/user@1000.service/app.slice/app-org.kde.kdeconnect.daemon@autostart.service\n", "/x"), "app:org.kde.kdeconnect.daemon");
