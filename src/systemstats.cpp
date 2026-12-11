@@ -394,6 +394,16 @@ void SystemStats::refreshNetworkName()
     proc->start(QStringLiteral("nmcli"), {QStringLiteral("-t"), QStringLiteral("-f"), QStringLiteral("ACTIVE,SSID"), QStringLiteral("dev"), QStringLiteral("wifi")});
 }
 
+bool SystemStats::hasMonitor()
+{
+    return !QStandardPaths::findExecutable("plasma-systemmonitor").isEmpty();
+}
+
+void SystemStats::openMonitor()
+{
+    QProcess::startDetached("plasma-systemmonitor", {});
+}
+
 void SystemStats::reset()
 {
     m_useHistory.clear();

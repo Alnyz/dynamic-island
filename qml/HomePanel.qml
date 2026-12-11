@@ -136,6 +136,7 @@ Item {
         ...(history && history.settings.save ? [{ key: "notifications", label: "Notifications", icon: "notifications" }] : []),
         { divider: true },
         { key: "todo", label: "To-Do", icon: "view-list-symbolic" },
+        { key: "system", label: "System", icon: "utilities-system-monitor-symbolic" },
         { key: extra.key, label: extra.label, icon: extra.icon, name: "extra" },
         { key: "more", label: "More", icon: "overflow-menu" }
     ]
@@ -589,6 +590,12 @@ Item {
                 packages: panel.updatePackages
                 onUpgradeRequested: panel.upgradeRequested()
             }
+        }
+        Loader {
+            objectName: "systemTab"
+            anchors.fill: parent
+            active: panel.tab === "system"
+            sourceComponent: SystemTab { stats: SystemStats }
         }
         Loader {
             id: todoTab

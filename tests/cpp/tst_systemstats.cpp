@@ -1,5 +1,6 @@
 #include "systemstats.h"
 
+#include <QStandardPaths>
 #include <QTest>
 
 class TestSystemStats : public QObject
@@ -73,6 +74,12 @@ private Q_SLOTS:
         QVERIFY(apps.size() <= 3);
         QVERIFY(!apps.isEmpty());
         QVERIFY(apps.first().toMap().value("cpu").toInt() >= 0);
+    }
+
+    void testHasMonitor()
+    {
+        SystemStats s;
+        QCOMPARE(s.property("hasMonitor").toBool(), !QStandardPaths::findExecutable("plasma-systemmonitor").isEmpty());
     }
 
     void testUptime() { QCOMPARE(SystemStats::parseUptime("273600.52 1000.0\n"), 273600.52); }

@@ -752,6 +752,12 @@ Item {
             compare(panel.tab, panel.tabKeys[panel.tabKeys.length - 1])
         }
 
+        function test_system_tab_follows_todo() {
+            const { island } = make({})
+            const keys = openTab(island, "todo").tabKeys
+            compare(keys[keys.indexOf("todo") + 1], "system")
+        }
+
         function test_keyboard_plays_and_seeks() {
             const { island } = make({ position: 60000000, length: 200000000 })
             island.toggleFromKeyboard()

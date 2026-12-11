@@ -42,6 +42,7 @@ class SystemStats : public QObject
     Q_PROPERTY(QString networkName MEMBER m_networkName NOTIFY changed)
     // Up to 3 of { key, name, icon, cpu (-1 until two samples), memory (bytes), quittable }, busiest first.
     Q_PROPERTY(QVariantList topApps MEMBER m_topApps NOTIFY changed)
+    Q_PROPERTY(bool hasMonitor READ hasMonitor CONSTANT)
 
 public:
     struct CpuTimes {
@@ -69,6 +70,8 @@ public:
     // Share of the whole machine (all threads), never negative.
     static int appPercent(qint64 ticksDelta, double seconds, int threads, long hz);
 
+    static bool hasMonitor();
+    Q_INVOKABLE void openMonitor();
     Q_INVOKABLE void sample();
     // SIGTERM to the user's own processes in that group; false for desktop parts and unknown keys.
     Q_INVOKABLE bool quitApp(const QString &key);
