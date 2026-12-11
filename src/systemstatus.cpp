@@ -26,12 +26,6 @@ const QString kBattery = QStringLiteral("/sys/class/power_supply/BAT0/");
 // PolicyAgent inhibition type for screen dimming/locking.
 constexpr uint kChangeScreenSettings = 4;
 
-QString readFile(const QString &path)
-{
-    QFile f(path);
-    return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
-}
-
 QDBusMessage notifyCall(const QString &method)
 {
     return QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("/org/freedesktop/Notifications"),
@@ -59,6 +53,12 @@ uint callForCookie(const QDBusMessage &msg)
     const QDBusReply<uint> reply = QDBusConnection::sessionBus().call(msg, QDBus::Block, 2000);
     return reply.isValid() ? reply.value() : 0;
 }
+}
+
+QString SystemStatus::readFile(const QString &path)
+{
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
 }
 
 SystemStatus::SystemStatus(QObject *parent)
@@ -440,12 +440,16 @@ void SystemStatus::openDiskUsage()
         QDesktopServices::openUrl(QUrl::fromLocalFile(QDir::homePath()));
 }
 
-int SystemStatus::parseMemoryUsed(const QString &meminfo)
+std::pair<qint64, qint64> SystemStatus::parseMemory(const QString &meminfo)
 {
     static const QRegularExpression total(QStringLiteral("^MemTotal:\\s+(\\d+)"), QRegularExpression::MultilineOption);
     static const QRegularExpression avail(QStringLiteral("^MemAvailable:\\s+(\\d+)"), QRegularExpression::MultilineOption);
-    const qint64 t = total.match(meminfo).captured(1).toLongLong();
-    const qint64 a = avail.match(meminfo).captured(1).toLongLong();
+    return {total.match(meminfo).captured(1).toLongLong() * 1024, avail.match(meminfo).captured(1).toLongLong() * 1024};
+}
+
+int SystemStatus::parseMemoryUsed(const QString &meminfo)
+{
+    const auto [t, a] = parseMemory(meminfo);
     return t > 0 ? int(100 - a * 100 / t) : 0;
 }
 
@@ -455,6 +459,11 @@ int SystemStatus::memoryUsedPercent() const
 }
 
 int SystemStatus::cpuTemperature() const
+{
+    return readCpuTemperature();
+}
+
+int SystemStatus::readCpuTemperature()
 {
     static const QStringList sensors{QStringLiteral("k10temp"), QStringLiteral("zenpower"), QStringLiteral("coretemp")};
     const QDir hwmon(QStringLiteral("/sys/class/hwmon"));

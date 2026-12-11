@@ -81,6 +81,11 @@ public:
     // The processor's temperature in °C from its hwmon sensor (AMD k10temp/zenpower, Intel coretemp); -1 without one.
     Q_INVOKABLE int cpuTemperature() const;
     static int parseMemoryUsed(const QString &meminfo);
+    // {total, available} in bytes from /proc/meminfo; zeros when missing.
+    static std::pair<qint64, qint64> parseMemory(const QString &meminfo);
+    static int readCpuTemperature();
+    // The file's text, empty when it can't be opened.
+    static QString readFile(const QString &path);
     // Filelight on the home folder to see what takes the space, or the file manager without it.
     Q_INVOKABLE void openDiskUsage();
     // KWin's picker: the next click anywhere on screen; Escape cancels and nothing is sent.
