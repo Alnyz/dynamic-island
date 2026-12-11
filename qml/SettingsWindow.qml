@@ -493,7 +493,9 @@ QQC.ApplicationWindow {
                             { key: "devices", label: "Bluetooth devices connecting" },
                             { key: "meetings", label: "Join button for meetings" },
                             { key: "power", label: "Charger plugged in or out" },
-                            { key: "jobs", label: "Downloads and file copies" }
+                            { key: "jobs", label: "Downloads and file copies" },
+                            { key: "internet", label: "Internet down or back" },
+                            { key: "disk", label: "Drive almost full" }
                         ]
                         delegate: QQC.CheckBox {
                             required property var modelData

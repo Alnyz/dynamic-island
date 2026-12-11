@@ -5,6 +5,22 @@ import "../qml/logic.js" as L
 TestCase {
     name: "logic"
 
+    function test_netCheck() {
+        compare(L.netCheck(0, false), { fails: 1, alert: "" })
+        compare(L.netCheck(1, false), { fails: 2, alert: "down" })
+        compare(L.netCheck(2, false), { fails: 3, alert: "" })
+        compare(L.netCheck(3, true), { fails: 0, alert: "up" })
+        compare(L.netCheck(1, true), { fails: 0, alert: "" })
+    }
+
+    function test_diskCheck() {
+        compare(L.diskCheck(89, false), { warned: false, alert: false })
+        compare(L.diskCheck(90, false), { warned: true, alert: true })
+        compare(L.diskCheck(92, true), { warned: true, alert: false })
+        compare(L.diskCheck(87, true), { warned: true, alert: false })
+        compare(L.diskCheck(84, true), { warned: false, alert: false })
+    }
+
     function test_links() {
         compare(L.parseLinks("not json"), [])
         compare(L.parseLinks('[{"name":"A","url":"https://a.com"},{"name":"no url"}]').length, 1)

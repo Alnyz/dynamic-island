@@ -996,7 +996,7 @@ function alertSize(kind, barHeight, radius, a) {
         return { w: 400, h: 64, r: 22 }
     if (kind === "device")
         return { w: 330, h: 72, r: 24 }
-    if (kind === "privacy")
+    if (kind === "privacy" || kind === "internet" || kind === "disk")
         return { w: 330, h: barHeight, r: radius }
     return { w: 300, h: barHeight, r: radius }
 }
@@ -1018,6 +1018,21 @@ function fullScreenAllowed(a, f) {
     case "notification": return !!f.allNotifications || a.urgency === 2 || toList(f.urgent).includes(notifKey(a))
     default: return true
     }
+}
+
+// One internet check came back: ok when the test page loaded. fails counts misses in a row; two
+// before "down", so one lost request right after waking from sleep stays quiet. alert: "down", "up" or "".
+function netCheck(fails, ok) {
+    if (ok)
+        return { fails: 0, alert: fails >= 2 ? "up" : "" }
+    return { fails: fails + 1, alert: fails + 1 === 2 ? "down" : "" }
+}
+
+// Warns once at 90% used, and again only after the drive went back under 85%.
+function diskCheck(used, warned) {
+    if (used >= 90)
+        return { warned: true, alert: !warned }
+    return { warned: warned && used >= 85, alert: false }
 }
 
 // Apps in after that weren't in before, e.g. ones that just started recording.

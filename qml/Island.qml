@@ -210,6 +210,7 @@ Item {
     // Scrolling up or down over the closed pill: steps of 5% speaker volume, positive is louder.
     signal volumeStep(int steps)
     signal linkRequested(string url)
+    signal diskUsageRequested()
 
     // A short alert (volume, notification, device, charger, colour) that takes over the closed pill.
     property var alert: null
@@ -493,6 +494,11 @@ Item {
                 return
             }
             if (island.mode === "alert" && island.alert.kind === "prayer") {
+                island.alert = null
+                return
+            }
+            if (island.mode === "alert" && island.alert.kind === "disk") {
+                island.diskUsageRequested()
                 island.alert = null
                 return
             }

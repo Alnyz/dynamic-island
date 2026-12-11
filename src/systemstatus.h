@@ -70,6 +70,10 @@ public:
     Q_INVOKABLE void setKeepAwake(bool on);
     Q_INVOKABLE void screenshot();
     Q_INVOKABLE void lock();
+    // Percent used on the fuller of the drives holding / and the home folder (often the same one).
+    Q_INVOKABLE int diskUsedPercent() const;
+    // Filelight on the home folder to see what takes the space, or the file manager without it.
+    Q_INVOKABLE void openDiskUsage();
     // KWin's picker: the next click anywhere on screen; Escape cancels and nothing is sent.
     Q_INVOKABLE void pickColor();
 

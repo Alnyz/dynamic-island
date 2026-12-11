@@ -7,13 +7,16 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusVariant>
 #include <QDBusReply>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QStorageInfo>
 #include <QTimer>
+#include <QUrl>
 #include <KIdleTime>
 
 namespace
@@ -380,4 +383,22 @@ void SystemStatus::pickColor()
 void SystemStatus::lock()
 {
     QProcess::startDetached(QStringLiteral("loginctl"), {QStringLiteral("lock-session")});
+}
+
+int SystemStatus::diskUsedPercent() const
+{
+    int most = 0;
+    for (const QString &path : {QDir::rootPath(), QDir::homePath()}) {
+        const QStorageInfo disk(path);
+        // Available, not free: what's left for the user once root's reserve is taken off.
+        if (disk.isValid() && disk.bytesTotal() > 0)
+            most = std::max(most, int(100 - disk.bytesAvailable() * 100 / disk.bytesTotal()));
+    }
+    return most;
+}
+
+void SystemStatus::openDiskUsage()
+{
+    if (!QProcess::startDetached(QStringLiteral("filelight"), {QDir::homePath()}))
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QDir::homePath()));
 }

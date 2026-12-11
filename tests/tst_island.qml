@@ -1557,6 +1557,22 @@ Item {
             compare(findChild(island, "privacyAlertText").text, "is using the camera")
         }
 
+        function test_internet_and_disk_alerts() {
+            const { island } = make(null)
+            island.showAlert({ kind: "internet", online: false }, 3000)
+            tryCompare(island, "width", 330)
+            verify(findChild(island, "internetAlert").visible)
+            island.showAlert({ kind: "disk", value: 91 }, 3000)
+            const disk = findChild(island, "diskAlert")
+            verify(disk.visible)
+            verify(disk.width < island.width - 20, "disk alert fits the pill: " + disk.width)
+            let asked = false
+            island.diskUsageRequested.connect(() => asked = true)
+            mouseClick(island)
+            verify(asked)
+            compare(island.alert, null)
+        }
+
         function test_notification_click_opens_app() {
             const { island } = make(null)
             let opened = ""

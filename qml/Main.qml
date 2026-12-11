@@ -243,6 +243,52 @@ Window {
     readonly property bool plugged: SystemStatus.charging
     onPluggedChanged: if (levelsReady && prefs.show.power && !island.open)
         root.alert({ kind: "power", value: SystemStatus.battery, plugged: plugged }, 3000)
+    // Internet check: Arch's NetworkManager test page, once a minute while Wi-Fi is on. NetworkManager's
+    // own check is often switched off, and then it calls any Wi-Fi link "full" internet.
+    property int netFails: 0
+    property var netRequest: null
+    Timer {
+        interval: 60000
+        repeat: true
+        triggeredOnStart: true
+        running: prefs.show.internet && SystemStatus.wifi
+        onRunningChanged: if (!running) root.netFails = 0
+        onTriggered: {
+            // A request still hanging after a minute counts as a miss.
+            if (root.netRequest)
+                root.netRequest.abort()
+            const xhr = new XMLHttpRequest()
+            root.netRequest = xhr
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== XMLHttpRequest.DONE)
+                    return
+                if (root.netRequest === xhr)
+                    root.netRequest = null
+                const r = L.netCheck(root.netFails, xhr.status === 200 && xhr.responseText.trim() === "NetworkManager is online")
+                root.netFails = r.fails
+                if (r.alert)
+                    root.queueAlert({ kind: "internet", online: r.alert === "up" }, r.alert === "up" ? 2500 : 4000)
+            }
+            xhr.open("GET", "http://ping.archlinux.org/nm-check.txt")
+            xhr.send()
+        }
+    }
+
+    property bool diskWarned: false
+    Timer {
+        interval: 10 * 60000
+        repeat: true
+        triggeredOnStart: true
+        running: prefs.show.disk
+        onTriggered: {
+            const used = SystemStatus.diskUsedPercent()
+            const r = L.diskCheck(used, root.diskWarned)
+            root.diskWarned = r.warned
+            if (r.alert)
+                root.queueAlert({ kind: "disk", value: used }, 5000)
+        }
+    }
+
     function showLevel(kind, value, muted) {
         if (levelsReady && prefs.show.levels && !island.open)
             root.alert({ kind: kind, value: value, muted: muted }, 1500)
@@ -449,6 +495,7 @@ Window {
                 Qt.callLater(() => activateLater.activateSoon(entry, origin))
         }
         onLinkRequested: url => Qt.openUrlExternally(url)
+        onDiskUsageRequested: SystemStatus.openDiskUsage()
         clipboard: clipboardHistory
         notes: notesStore
         todos: todoStore

@@ -257,6 +257,57 @@ Item {
     }
 
     Row {
+        objectName: "internetAlert"
+        visible: view.a.kind === "internet"
+        anchors.centerIn: parent
+        spacing: 8
+        Kirigami.Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 16
+            height: 16
+            source: view.a.online ? "network-connect-symbolic" : "network-offline-symbolic"
+            color: view.a.online ? "#4ade80" : "#ff9f0a"
+            isMask: true
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: view.a.online ? "Back online" : "No internet"
+            color: palette.windowText
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+        }
+    }
+
+    Row {
+        objectName: "diskAlert"
+        visible: view.a.kind === "disk"
+        anchors.centerIn: parent
+        spacing: 8
+        Kirigami.Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 16
+            height: 16
+            source: "drive-harddisk-symbolic"
+            color: "#ff9f0a"
+            isMask: true
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Drive " + Math.round(view.a.value || 0) + "% full"
+            color: palette.windowText
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+            font.features: { "tnum": 1 }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Click to see why"
+            color: palette.placeholderText
+            font.pixelSize: 12
+        }
+    }
+
+    Row {
         objectName: "prayerAlert"
         visible: view.a.kind === "prayer" || view.a.kind === "prayerSoon"
         anchors.centerIn: parent
