@@ -289,6 +289,17 @@ Window {
         }
     }
 
+    // Headphones or Bluetooth audio going away: pause every player, so the music doesn't carry on
+    // out of the speakers. Unplugging wired ones can change the port on the same sink, or the sink.
+    readonly property var outputDevice: soundSource.defaultOutput
+    readonly property bool privateOutput: outputDevice !== null && L.privateOutput(outputDevice.name,
+        outputDevice.ports && outputDevice.ports.length ? outputDevice.ports[outputDevice.activePortIndex].name : "",
+        outputDevice.properties ? outputDevice.properties["device.form_factor"] : "")
+    onPrivateOutputChanged: if (!privateOutput && levelsReady && prefs.behaviour.pauseOnUnplug)
+        for (const p of mpris.list)
+            if (p.playbackStatus === L.Status.Playing)
+                p.Pause()
+
     function showLevel(kind, value, muted) {
         if (levelsReady && prefs.show.levels && !island.open)
             root.alert({ kind: kind, value: value, muted: muted }, 1500)

@@ -433,6 +433,12 @@ QQC.ApplicationWindow {
                         onMoved: v => win.prefs.behaviour.pausedMinutes = v
                     }
                     QQC.CheckBox {
+                        Kirigami.FormData.label: "Headphones:"
+                        text: "Pause music when headphones or Bluetooth audio disconnect"
+                        checked: win.prefs.behaviour.pauseOnUnplug
+                        onToggled: win.prefs.behaviour.pauseOnUnplug = checked
+                    }
+                    QQC.CheckBox {
                         Kirigami.FormData.label: "Missing song covers:"
                         text: "Look up on iTunes (sends the artist and title to Apple)"
                         checked: win.prefs.behaviour.coverLookup

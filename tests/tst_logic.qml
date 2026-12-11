@@ -13,6 +13,15 @@ TestCase {
         compare(L.netCheck(1, true), { fails: 0, alert: "" })
     }
 
+    function test_privateOutput() {
+        verify(L.privateOutput("bluez_output.AA_BB.1", "headset-output", ""))
+        verify(L.privateOutput("alsa_output.pci-0000_03_00.6.HiFi__Headphones__sink", "[Out] Headphones", ""))
+        verify(L.privateOutput("alsa_output.pci.analog-stereo", "analog-output-headphones", ""))
+        verify(L.privateOutput("alsa_output.usb-Logitech", "analog-output", "headset"))
+        verify(!L.privateOutput("alsa_output.pci-0000_03_00.6.HiFi__Speaker__sink", "[Out] Speaker", ""))
+        verify(!L.privateOutput("alsa_output.pci.hdmi-stereo", "hdmi-output-0", ""))
+    }
+
     function test_diskCheck() {
         compare(L.diskCheck(89, false), { warned: false, alert: false })
         compare(L.diskCheck(90, false), { warned: true, alert: true })

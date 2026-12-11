@@ -10,7 +10,7 @@ QtObject {
     readonly property var defaults: ({
         style: { look: "notch", accent: "#0a84ff", coverTint: true, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1 },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 },
-        behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [] },
+        behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
         prayer: { enabled: false, method: "auto", adzan: false, adjust: [0, 0, 0, 0, 0] },
         quickButtons: { hidden: [] },
@@ -64,6 +64,8 @@ QtObject {
         property bool pillLyrics: prefs.defaults.behaviour.pillLyrics
         // Lyrics sources turned off in Settings, by name (L.lyricSources).
         property var lyricSourcesOff: prefs.defaults.behaviour.lyricSourcesOff
+        // Pause music when headphones or Bluetooth audio go away, so it doesn't move to the speakers.
+        property bool pauseOnUnplug: prefs.defaults.behaviour.pauseOnUnplug
         // The first-run tour has been seen or skipped.
         property bool tourSeen: false
     }

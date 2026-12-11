@@ -1035,6 +1035,12 @@ function diskCheck(used, warned) {
     return { warned: warned && used >= 85, alert: false }
 }
 
+// Sound that only you hear: Bluetooth audio, or headphones and headsets by sink, port or form factor.
+function privateOutput(name, port, formFactor) {
+    return /^bluez_output/.test(name || "") || /headphone|headset/i.test((name || "") + " " + (port || ""))
+        || formFactor === "headphone" || formFactor === "headset"
+}
+
 // Apps in after that weren't in before, e.g. ones that just started recording.
 function newApps(before, after) {
     return after.filter(name => !before.includes(name))
