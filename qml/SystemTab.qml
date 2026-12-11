@@ -9,10 +9,10 @@ Item {
 
     property var stats
     property int interval: 2000
-    // Key of the app row asking "Quit?", or "".
+    // Key of the app row asking "Stop?", or "".
     property string confirming: ""
 
-    // The list the rows show: frozen while a row asks "Quit?" so a refresh cannot move or drop it.
+    // The list the rows show: frozen while a row asks "Stop?" so a refresh cannot move or drop it.
     property var shownApps: stats.topApps
     Binding { target: tab; property: "shownApps"; value: tab.stats.topApps; when: tab.confirming === "" }
     readonly property color amber: "#ff9f0a"
@@ -428,12 +428,12 @@ Item {
                         width: quitLabel.implicitWidth + 24
                         height: 24
                         radius: 12
-                        color: quitArea.containsMouse ? palette.button : "transparent"
+                        color: quitArea.containsMouse ? palette.dark : palette.button
                         Text {
                             id: quitLabel
                             anchors.centerIn: parent
-                            text: "Quit"
-                            color: palette.mid
+                            text: "Stop"
+                            color: palette.windowText
                             font.pixelSize: 12
                         }
                         MouseArea {
@@ -455,7 +455,7 @@ Item {
                             width: parent.width - 30 - 160
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.StyledText
-                            text: "Quit " + app.modelData.name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "? <font color='" + palette.placeholderText + "'>Unsaved work in it is lost.</font>"
+                            text: "Stop " + app.modelData.name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "? <font color='" + palette.placeholderText + "'>Unsaved work in it is lost.</font>"
                             color: palette.windowText
                             font.pixelSize: 12
                             elide: Text.ElideRight
@@ -480,7 +480,7 @@ Item {
                                 height: 24
                                 radius: 12
                                 color: "#d70015"
-                                Text { id: confirmLabel; anchors.centerIn: parent; text: "Quit"; color: "#ffffff"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                Text { id: confirmLabel; anchors.centerIn: parent; text: "Stop"; color: "#ffffff"; font.pixelSize: 12; font.weight: Font.DemiBold }
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor

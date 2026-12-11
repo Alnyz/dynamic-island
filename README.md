@@ -104,7 +104,7 @@ Over a full-screen game or film, alerts still show for a moment. Notifications o
 - **Sound mixer:** output and input devices, mic level, and volume for each app.
 - **Notifications:** the saved ones from the last 7 days, grouped by app, with new ones marked. Click one to open its app. In Settings you choose how long they're kept and which kinds and apps are saved.
 - **To-Do:** add tasks, tick them off and clear the done ones.
-- **System:** how busy the processor is and how hot (a one minute graph), memory, graphics, drive space, battery, network speed, and the three apps using the most. Quit closes an app the normal way, after asking. It reads nothing while the tab is closed.
+- **System:** how busy the processor is and how hot (a one minute graph), memory, graphics, drive space, battery, network speed, and the three apps using the most. Stop closes an app the normal way, after asking. It reads nothing while the tab is closed.
 - **The `⋯` menu:** clipboard history, notes, a shelf for dragged files, quick links to sites and folders, and a colour picker.
 
 Deleting a note, clipboard item or task shows Undo for a few seconds.
