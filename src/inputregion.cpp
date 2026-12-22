@@ -31,19 +31,28 @@ void InputRegion::setLayer(QWindow *window, bool overlay)
         LayerShellQt::Window::get(window)->setLayer(overlay ? LayerShellQt::Window::LayerOverlay : LayerShellQt::Window::LayerTop);
 }
 
-QRegion InputRegion::roundedRegion(const QRectF &rect, qreal radius)
+QRegion InputRegion::islandRegion(const QRectF &rect, qreal radius, qreal topRadius, qreal ear)
 {
     if (rect.isEmpty())
         return {};
     QPainterPath path;
-    path.addRoundedRect(rect, radius, radius);
+    const qreal d = 2 * radius;
+    // Only one of the two is ever non-zero.
+    const qreal corner = topRadius + ear;
+    const QSizeF top(2 * corner, 2 * corner);
+    path.moveTo(rect.left() + topRadius - ear, rect.top());
+    path.lineTo(rect.right() - topRadius + ear, rect.top());
+    path.arcTo(QRectF(QPointF(rect.right() - 2 * topRadius, rect.top()), top), 90, topRadius > 0 ? -90 : 90);
+    path.arcTo(QRectF(rect.right() - d, rect.bottom() - d, d, d), 0, -90);
+    path.arcTo(QRectF(rect.left(), rect.bottom() - d, d, d), 270, -90);
+    path.arcTo(QRectF(QPointF(rect.left() - 2 * ear, rect.top()), top), topRadius > 0 ? 180 : 0, topRadius > 0 ? -90 : 90);
     return QRegion(path.toFillPolygon().toPolygon());
 }
 
-void InputRegion::setBlur(QWindow *window, const QRectF &rect, qreal radius, bool on)
+void InputRegion::setBlur(QWindow *window, const QRectF &rect, qreal radius, qreal topRadius, qreal ear, bool on)
 {
     if (!window)
         return;
-    const QRegion region = roundedRegion(rect, radius);
+    const QRegion region = islandRegion(rect, radius, topRadius, ear);
     KWindowEffects::enableBlurBehind(window, on && !region.isEmpty(), region);
 }
