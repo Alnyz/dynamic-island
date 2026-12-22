@@ -331,12 +331,12 @@ Item {
     // shrinking for a lyric line settles quietly instead.
     Behavior on width {
         NumberAnimation {
-            duration: island.showsLyricLine ? 240 : (island.tucked ? 260 : 350)
+            duration: island.showsLyricLine ? 240 : (island.tucked ? 260 : 420)
             easing.type: island.showsLyricLine ? Easing.OutCubic : (island.tucked ? Easing.InCubic : Easing.OutBack)
             easing.overshoot: 1.2
         }
     }
-    Behavior on height { NumberAnimation { duration: island.tucked ? 260 : 350; easing.type: island.tucked ? Easing.InCubic : Easing.OutBack; easing.overshoot: 1.2 } }
+    Behavior on height { NumberAnimation { duration: island.tucked ? 260 : 420; easing.type: island.tucked ? Easing.InCubic : Easing.OutBack; easing.overshoot: 1.2 } }
 
     // The position timer only runs while playing, so fetch once on open.
     onModeChanged: {
@@ -1419,9 +1419,12 @@ Item {
     Loader {
         id: panelLoader
         active: island.open
+        NumberAnimation { id: panelFade; target: panelLoader; property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutQuad }
         onLoaded: {
             island.panelReady()
             island.flyCoverIn()
+            if (island.animateOpen)
+                panelFade.start()
         }
         focus: true
         anchors.fill: parent
