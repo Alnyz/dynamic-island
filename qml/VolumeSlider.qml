@@ -1,7 +1,7 @@
 import QtQuick
 import "logic.js" as L
 
-// A 0 to 1 slider that drags, clicks and scrolls in 5% steps.
+// A 0 to 1 slider that drags, clicks and scrolls in 5% steps. It has no knob: the bar thickens instead.
 Item {
     id: slider
 
@@ -21,9 +21,10 @@ Item {
         id: track
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 6
-        radius: 3
+        height: area.pressed ? 11 : area.containsMouse ? 9 : 7
+        radius: height / 2
         color: slider.trackColor
+        Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
         Rectangle {
             width: track.width * Math.max(0, Math.min(1, slider.value))
             height: parent.height
@@ -31,21 +32,15 @@ Item {
             color: slider.dimmed ? palette.mid : slider.fill
         }
     }
-    Rectangle {
-        x: track.width * Math.max(0, Math.min(1, slider.value)) - width / 2
-        anchors.verticalCenter: parent.verticalCenter
-        width: 16
-        height: 16
-        radius: 8
-        color: palette.windowText
-    }
     MouseArea {
+        id: area
         anchors.fill: parent
         anchors.leftMargin: -8
         anchors.rightMargin: -8
         property int wheelAccum: 0
         onPressed: mouse => slider.set((mouse.x - 8) / track.width)
-        onPositionChanged: mouse => slider.set((mouse.x - 8) / track.width)
+        hoverEnabled: true
+        onPositionChanged: mouse => { if (pressed) slider.set((mouse.x - 8) / track.width) }
         onWheel: wheel => {
             const r = L.wheelSteps(wheelAccum, L.scrollAmount(wheel.angleDelta.y, wheel.inverted) || -wheel.angleDelta.x)
             wheelAccum = r.accum
