@@ -5,6 +5,9 @@
 
 int main(int argc, char *argv[])
 {
+    // Qt also takes this widget style as the Qt Quick one, and QML fails to load if there is no such
+    // Qt Quick style (Darkly, for one).
+    qunsetenv("QT_STYLE_OVERRIDE");
     // QApplication, not QGuiApplication: the settings window uses the desktop style, which needs QtWidgets.
     QApplication app(argc, argv);
     // KGlobalAccel files the shortcut under this app in System Settings → Shortcuts.
