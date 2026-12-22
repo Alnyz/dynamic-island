@@ -53,6 +53,8 @@ void InputRegion::setBlur(QWindow *window, const QRectF &rect, qreal radius, qre
 {
     if (!window)
         return;
-    const QRegion region = islandRegion(rect, radius, topRadius, ear);
+    // KWin cuts the region in whole pixels, so keep its steps 1px inside the smooth outline.
+    const bool pill = topRadius > 0;
+    const QRegion region = islandRegion(rect.adjusted(1, pill ? 1 : 0, -1, -1), qMax(0.0, radius - 1), pill ? qMax(0.0, topRadius - 1) : 0, ear);
     KWindowEffects::enableBlurBehind(window, on && !region.isEmpty(), region);
 }
