@@ -39,8 +39,10 @@ Item {
         font.pixelSize: 13
     }
 
-    // The cover, blurred and faded to black at the edges, so each song tints the panel.
+    // The cover, blurred and faded out towards the edges, so each song tints the panel. It fades to
+    // nothing rather than to the window colour, which would show as a box on a see-through island.
     Item {
+        objectName: "musicBackdrop"
         anchors.fill: parent
         visible: music.player !== null && glowSource.status === Image.Ready
 
@@ -55,6 +57,30 @@ Item {
             asynchronous: true
             visible: false
         }
+        Item {
+            id: glowMask
+            anchors.fill: parent
+            visible: false
+            layer.enabled: true
+            Shape {
+                width: parent.width
+                height: parent.width
+                transform: Scale { yScale: music.height / Math.max(1, music.width) }
+                ShapePath {
+                    strokeWidth: -1
+                    fillGradient: RadialGradient {
+                        centerX: music.width / 2
+                        centerY: music.width / 2
+                        focalX: centerX
+                        focalY: centerY
+                        centerRadius: music.width / 2
+                        GradientStop { position: 0.1; color: "white" }
+                        GradientStop { position: 0.8; color: "transparent" }
+                    }
+                    PathRectangle { width: music.width; height: music.width }
+                }
+            }
+        }
         MultiEffect {
             anchors.fill: parent
             source: glowSource
@@ -64,24 +90,11 @@ Item {
             blurMax: 64
             saturation: 0.2
             opacity: 0.4
-        }
-        Shape {
-            width: parent.width
-            height: parent.width
-            transform: Scale { yScale: music.height / Math.max(1, music.width) }
-            ShapePath {
-                strokeWidth: -1
-                fillGradient: RadialGradient {
-                    centerX: music.width / 2
-                    centerY: music.width / 2
-                    focalX: centerX
-                    focalY: centerY
-                    centerRadius: music.width / 2
-                    GradientStop { position: 0.1; color: "transparent" }
-                    GradientStop { position: 0.8; color: palette.window }
-                }
-                PathRectangle { width: music.width; height: music.width }
-            }
+            maskEnabled: true
+            maskSource: glowMask
+            // Follow the mask's fade; the default is a hard cut-off.
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
         }
     }
 
