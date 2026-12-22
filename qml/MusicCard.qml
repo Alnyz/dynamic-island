@@ -58,8 +58,8 @@ Column {
         spacing: 4
         Rectangle {
             width: parent.width
-            height: 3
-            radius: 1.5
+            height: 6
+            radius: 3
             color: palette.button
             Rectangle {
                 objectName: "cardProgressFill"
@@ -96,27 +96,20 @@ Column {
         ControlButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "media-skip-backward"
-            iconSize: 16
+            iconSize: 22
             enabled: card.player !== null && card.player.canGoPrevious
             onClicked: card.player.Previous()
         }
-        Rectangle {
-            width: 38
-            height: 38
-            radius: 19
-            color: palette.windowText
-            ControlButton {
-                anchors.centerIn: parent
-                iconName: card.playing ? "media-playback-pause" : "media-playback-start"
-                iconSize: 18
-                iconColor: palette.window
-                onClicked: card.player.PlayPause()
-            }
+        ControlButton {
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: card.playing ? "media-playback-pause" : "media-playback-start"
+            iconSize: 32
+            onClicked: card.player.PlayPause()
         }
         ControlButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "media-skip-forward"
-            iconSize: 16
+            iconSize: 22
             enabled: card.player !== null && card.player.canGoNext
             onClicked: card.player.Next()
         }

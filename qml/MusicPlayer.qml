@@ -265,40 +265,50 @@ Item {
 
         Item { width: 1; height: 26 }
 
-        VolumeSlider {
-            objectName: "progress"
+        Row {
             width: parent.width
-            fill: music.tint
-            trackColor: Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.14)
-            enabled: music.player !== null && music.player.canSeek
-            dimmed: !enabled
-            value: music.player && music.player.length > 0 ? (music.clock ? music.clock.value : 0) / music.player.length : 0
-            onMoved: v => {
-                music.player.position = Math.round(v * music.player.length)
-                if (music.clock)
-                    music.clock.moveTo(v * music.player.length)
-            }
-        }
-        Item {
-            width: parent.width
-            height: 16
+            spacing: 10
             Text {
+                id: elapsed
+                anchors.verticalCenter: parent.verticalCenter
+                width: 44
                 text: music.player ? L.formatTime(music.clock ? music.clock.value : 0) : ""
                 color: music.dim
                 font.pixelSize: 11
+                font.weight: Font.Medium
+                font.features: { "tnum": 1 }
+            }
+            VolumeSlider {
+                objectName: "progress"
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 2 * (elapsed.width + parent.spacing)
+                fill: music.tint
+                trackColor: Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.14)
+                enabled: music.player !== null && music.player.canSeek
+                dimmed: !enabled
+                value: music.player && music.player.length > 0 ? (music.clock ? music.clock.value : 0) / music.player.length : 0
+                onMoved: v => {
+                    music.player.position = Math.round(v * music.player.length)
+                    if (music.clock)
+                        music.clock.moveTo(v * music.player.length)
+                }
             }
             Text {
-                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: 44
+                horizontalAlignment: Text.AlignRight
                 text: music.player ? L.formatTime(music.player.length) : ""
                 color: music.dim
                 font.pixelSize: 11
+                font.weight: Font.Medium
+                font.features: { "tnum": 1 }
             }
         }
 
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            topPadding: 8
-            spacing: 22
+            topPadding: 14
+            spacing: 26
             ControlButton {
                 objectName: "shuffle"
                 anchors.verticalCenter: parent.verticalCenter
@@ -310,34 +320,22 @@ Item {
             ControlButton {
                 objectName: "prev"
                 anchors.verticalCenter: parent.verticalCenter
+                iconSize: 32
                 iconName: "media-skip-backward"
                 enabled: music.player !== null && music.player.canGoPrevious
                 onClicked: music.player.Previous()
             }
-            Rectangle {
+            ControlButton {
                 objectName: "playPause"
                 anchors.verticalCenter: parent.verticalCenter
-                width: 54
-                height: 54
-                radius: 27
-                color: playArea.pressed ? palette.text : palette.windowText
-                Kirigami.Icon {
-                    anchors.centerIn: parent
-                    width: 24
-                    height: 24
-                    source: music.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"
-                    color: palette.window
-                    isMask: true
-                }
-                MouseArea {
-                    id: playArea
-                    anchors.fill: parent
-                    onClicked: music.player.PlayPause()
-                }
+                iconSize: 48
+                iconName: music.playing ? "media-playback-pause" : "media-playback-start"
+                onClicked: music.player.PlayPause()
             }
             ControlButton {
                 objectName: "next"
                 anchors.verticalCenter: parent.verticalCenter
+                iconSize: 32
                 iconName: "media-skip-forward"
                 enabled: music.player !== null && music.player.canGoNext
                 onClicked: music.player.Next()
