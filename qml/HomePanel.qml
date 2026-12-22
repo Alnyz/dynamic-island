@@ -209,11 +209,12 @@ Item {
         spacing: 8
         Text {
             objectName: "panelTime"
-            visible: panel.showTime
+            // Never drawn over the tabs or the buttons: a wide open tab may leave no room for it.
+            visible: panel.showTime && clockRow.gap >= implicitWidth + 12
             anchors.baseline: parent.children[1].baseline
             text: L.clockTime(panel.clock, panel.hour12)
             color: palette.windowText
-            font.pixelSize: 15
+            font.pixelSize: 14
             font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
         }
@@ -229,6 +230,7 @@ Item {
 
     Rectangle {
         id: tabs
+        objectName: "tabs"
         width: tabsRow.implicitWidth + 8
         height: tabsRow.implicitHeight + 8
         radius: height / 2
@@ -237,7 +239,7 @@ Item {
         Row {
             id: tabsRow
             anchors.centerIn: parent
-            spacing: 4
+            spacing: 2
 
             Repeater {
                 model: panel.tabList
@@ -251,7 +253,7 @@ Item {
                     readonly property bool lit: modelData.key === "more" && panel.menuOpen
                     objectName: modelData.divider ? "" : "tab-" + (modelData.name || modelData.key)
                     // Icons only; the open tab slides out to show its name.
-                    width: modelData.divider ? 1 : tabRow.width + 18 + 8 * grow
+                    width: modelData.divider ? 1 : tabRow.width + 12 + 12 * grow
                     height: modelData.divider ? 16 : 30
                     anchors.verticalCenter: parent.verticalCenter
                     radius: modelData.divider ? 0 : 15
@@ -330,7 +332,7 @@ Item {
         id: quickSlot
         objectName: "quickSlot"
         anchors.right: settingsButton.left
-        anchors.rightMargin: 6
+        anchors.rightMargin: 4
         anchors.verticalCenter: tabs.verticalCenter
         active: panel.showQuickButtons
         source: "QuickButtons.qml"

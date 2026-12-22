@@ -7,7 +7,7 @@ import "logic.js" as L
 Row {
     id: quick
 
-    spacing: 6
+    spacing: 4
     // objectName suffixes ("volume", "wifi", ...) of buttons to leave out.
     property var hidden: []
     // Connected Bluetooth devices: the emptiest battery shows as a badge on the Bluetooth button.
