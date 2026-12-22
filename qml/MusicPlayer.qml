@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
-import org.kde.kirigami as Kirigami
 import "logic.js" as L
 
 Item {
@@ -220,13 +219,12 @@ Item {
                         anchors.bottom: parent.bottom
                         height: 34
                         spacing: 10
-                        Kirigami.Icon {
+                        GlyphIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 16
                             height: 16
-                            source: "audio-volume-high"
+                            name: "audio-volume-high"
                             color: music.dim
-                            isMask: true
                         }
                         VolumeSlider {
                             anchors.verticalCenter: parent.verticalCenter
@@ -251,13 +249,12 @@ Item {
                             id: openRow
                             anchors.centerIn: parent
                             spacing: 8
-                            Kirigami.Icon {
+                            GlyphIcon {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 13
                                 height: 13
-                                source: "external-link-symbolic"
+                                name: "external-link-symbolic"
                                 color: palette.windowText
-                                isMask: true
                             }
                             Text {
                                 text: "Open " + (music.player ? music.player.identity : "")

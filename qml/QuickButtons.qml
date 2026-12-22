@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls as QQC
-import org.kde.kirigami as Kirigami
 import Island
 import "logic.js" as L
 
@@ -28,14 +27,13 @@ Row {
             id: battRow
             anchors.centerIn: parent
             spacing: 6
-            Kirigami.Icon {
+            GlyphIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 16
                 height: 16
                 readonly property int level: Math.round(SystemStatus.battery / 20) * 20
-                source: "battery-" + String(level).padStart(3, "0") + (SystemStatus.charging ? "-charging" : "")
+                name: "battery-" + String(level).padStart(3, "0") + (SystemStatus.charging ? "-charging" : "")
                 color: palette.windowText
-                isMask: true
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -175,15 +173,14 @@ Row {
         color: on ? palette.accent : area.containsMouse ? palette.button : palette.base
         Behavior on color { ColorAnimation { duration: 150 } }
 
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.centerIn: parent
             width: 15
             height: 15
-            source: button.iconName
+            name: button.iconName
             scale: area.pressed ? 0.88 : 1
             Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.InOutQuad } }
             color: parent.on ? "#ffffff" : palette.windowText
-            isMask: true
         }
         Rectangle {
             visible: button.badge !== ""

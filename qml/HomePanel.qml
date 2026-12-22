@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls as QQC
-import org.kde.kirigami as Kirigami
 import "logic.js" as L
 
 Item {
@@ -269,13 +268,12 @@ Item {
                         spacing: 7 * grow
                         scale: tabArea.pressed ? 0.88 : 1
                         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.InOutQuad } }
-                        Kirigami.Icon {
+                        GlyphIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 15
                             height: 15
-                            source: modelData.icon || ""
+                            name: modelData.icon || ""
                             color: selected || tabArea.containsMouse || (modelData.key === "more" && panel.menuOpen) ? palette.windowText : palette.placeholderText
-                            isMask: true
                         }
                         Text {
                             objectName: "tabLabel-" + (modelData.name || modelData.key)
@@ -366,15 +364,14 @@ Item {
         height: 30
         radius: 15
         color: settingsArea.containsMouse ? palette.button : palette.base
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.centerIn: parent
             width: 15
             height: 15
-            source: "configure"
+            name: "configure"
             scale: settingsArea.pressed ? 0.88 : 1
             Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.InOutQuad } }
             color: palette.windowText
-            isMask: true
         }
         MouseArea {
             id: settingsArea
@@ -715,13 +712,12 @@ Item {
                             height: 24
                             radius: 7
                             color: panel.extraTool === modelData.key ? palette.accent : palette.button
-                            Kirigami.Icon {
+                            GlyphIcon {
                                 anchors.centerIn: parent
                                 width: 14
                                 height: 14
-                                source: modelData.icon
+                                name: modelData.icon
                                 color: panel.extraTool === modelData.key ? "#ffffff" : palette.windowText
-                                isMask: true
                             }
                         }
                         Text {

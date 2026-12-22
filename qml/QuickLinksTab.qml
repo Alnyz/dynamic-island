@@ -1,6 +1,5 @@
 import QtQuick
 import QtCore
-import org.kde.kirigami as Kirigami
 import "logic.js" as L
 
 // The user's own sites and folders, one click each. They are added in Settings.
@@ -91,13 +90,12 @@ Item {
                     height: 38
                     radius: 11
                     color: Qt.rgba(palette.accent.r, palette.accent.g, palette.accent.b, 0.16)
-                    Kirigami.Icon {
+                    GlyphIcon {
                         anchors.centerIn: parent
                         width: 18
                         height: 18
-                        source: tile.folder ? "folder-symbolic" : "globe-symbolic"
+                        name: tile.folder ? "folder-symbolic" : "globe-symbolic"
                         color: palette.accent
-                        isMask: true
                     }
                 }
                 Column {

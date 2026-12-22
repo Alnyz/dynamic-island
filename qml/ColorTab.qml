@@ -1,5 +1,4 @@
 import QtQuick
-import org.kde.kirigami as Kirigami
 import "logic.js" as L
 
 // Pick a colour anywhere on screen; its codes copy with a click.
@@ -111,13 +110,12 @@ Item {
                         color: palette.accent
                         font.pixelSize: 12
                     }
-                    Kirigami.Icon {
+                    GlyphIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 15
                         height: 15
-                        source: tab.copiedKey === modelData.key ? "checkmark-symbolic" : "edit-copy-symbolic"
+                        name: tab.copiedKey === modelData.key ? "checkmark-symbolic" : "edit-copy-symbolic"
                         color: tab.copiedKey === modelData.key ? palette.accent : palette.placeholderText
-                        isMask: true
                     }
                 }
                 MouseArea {

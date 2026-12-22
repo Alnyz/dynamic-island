@@ -1,5 +1,4 @@
 import QtQuick
-import org.kde.kirigami as Kirigami
 import "logic.js" as L
 
 // The right-click menu on the pill: L.pillMenu's rows, with the timer presets side by side.
@@ -15,15 +14,14 @@ Slide {
         height: 32
         radius: 10
         color: rowArea.containsMouse ? Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.12) : "transparent"
-        Kirigami.Icon {
+        GlyphIcon {
             id: rowIcon
             x: 10
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: row.icon
+            name: row.icon
             color: palette.windowText
-            isMask: true
         }
         Text {
             anchors.left: rowIcon.right
@@ -70,14 +68,13 @@ Slide {
                     visible: !!entry.modelData.minutes
                     anchors.fill: parent
                     spacing: 6
-                    Kirigami.Icon {
+                    GlyphIcon {
                         x: 10
                         anchors.verticalCenter: parent.verticalCenter
                         width: 16
                         height: 16
-                        source: entry.modelData.icon
+                        name: entry.modelData.icon
                         color: palette.windowText
-                        isMask: true
                     }
                     Item { width: 4; height: 1 }
                     Repeater {

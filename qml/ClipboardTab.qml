@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls as QQC
-import org.kde.kirigami as Kirigami
 import "logic.js" as L
 
 // Copy history from ClipboardHistory (or plain objects in tests). Changes go out as signals.
@@ -40,15 +39,14 @@ Item {
             height: 32
             radius: 16
             color: palette.base
-            Kirigami.Icon {
+            GlyphIcon {
                 id: findIcon
                 x: 12
                 anchors.verticalCenter: parent.verticalCenter
                 width: 14
                 height: 14
-                source: "edit-find-symbolic"
+                name: "edit-find-symbolic"
                 color: palette.placeholderText
-                isMask: true
             }
             TextInput {
                 id: search
@@ -146,14 +144,13 @@ Item {
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
                             }
-                            Kirigami.Icon {
+                            GlyphIcon {
                                 visible: row.modelData.kind !== "image"
                                 anchors.centerIn: parent
                                 width: 13
                                 height: 13
-                                source: row.modelData.kind === "link" ? "link-symbolic" : "insert-text-symbolic"
+                                name: row.modelData.kind === "link" ? "link-symbolic" : "insert-text-symbolic"
                                 color: palette.placeholderText
-                                isMask: true
                             }
                         }
                         Text {
@@ -170,15 +167,14 @@ Item {
                             id: rowEnd
                             width: Math.max(pinIcon.width, when.implicitWidth)
                             height: 24
-                            Kirigami.Icon {
+                            GlyphIcon {
                                 id: pinIcon
                                 visible: !!row.modelData.pinned
                                 anchors.centerIn: parent
                                 width: 13
                                 height: 13
-                                source: "pin-symbolic"
+                                name: "pin-symbolic"
                                 color: palette.accent
-                                isMask: true
                             }
                             Text {
                                 id: when
