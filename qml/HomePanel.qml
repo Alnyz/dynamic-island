@@ -383,6 +383,11 @@ Item {
     Item {
         id: tabContent
         objectName: "tabContent"
+        NumberAnimation { id: tabFade; target: tabContent; property: "opacity"; from: 0; to: 1; duration: 200; easing.type: Easing.OutQuad }
+        Connections {
+            target: panel
+            function onTabChanged() { tabFade.restart() }
+        }
         anchors.top: tabs.bottom
         anchors.topMargin: 16
         anchors.left: parent.left
