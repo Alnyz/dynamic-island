@@ -156,3 +156,5 @@ Weather comes from [Open-Meteo](https://open-meteo.com). Your location is found 
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+The [Inter](https://rsms.me/inter/) font in `data/fonts` is under the SIL Open Font License, which is beside the files.
