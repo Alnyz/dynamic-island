@@ -296,13 +296,12 @@ Item {
             radius: 14
             color: deviceRow.selected ? palette.accent : palette.button
             Behavior on color { ColorAnimation { duration: 150 } }
-            Kirigami.Icon {
+            GlyphIcon {
                 anchors.centerIn: parent
                 width: 15
                 height: 15
-                source: deviceRow.iconName
+                name: deviceRow.iconName
                 color: deviceRow.selected ? "#ffffff" : palette.windowText
-                isMask: true
             }
         }
         Text {

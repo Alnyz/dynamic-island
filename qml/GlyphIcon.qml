@@ -6,6 +6,7 @@ import org.kde.kirigami as Kirigami
 Kirigami.Icon {
     property string name
     readonly property var own: [
+        "audio-headphones",
         "audio-input-microphone",
         "audio-volume-high",
         "audio-volume-muted",
