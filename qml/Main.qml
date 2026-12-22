@@ -45,6 +45,8 @@ Window {
 
     BlurSettings { id: blurSettings }
 
+    IslandFont { system: prefs.style.systemFont }
+
     SettingsWindow {
         id: settingsWindow
         prefs: prefs
