@@ -50,8 +50,9 @@ Item {
         }
     }
 
-    // Fade the ends into the black panel.
+    // Fade the ends into the panel. On glass there is no one colour to fade to.
     Rectangle {
+        visible: palette.base.a === 1
         width: tape.width * 0.2
         height: tape.height
         gradient: Gradient {
@@ -61,6 +62,7 @@ Item {
         }
     }
     Rectangle {
+        visible: palette.base.a === 1
         anchors.right: parent.right
         width: tape.width * 0.2
         height: tape.height

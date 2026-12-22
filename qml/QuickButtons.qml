@@ -74,7 +74,8 @@ Row {
             height: 30
             radius: 15
             z: 50
-            color: palette.alternateBase
+            // Solid on glass too, as it lies over other things.
+            color: Qt.tint(palette.window, palette.alternateBase)
             border.color: palette.dark
             Row {
                 anchors.centerIn: parent

@@ -593,6 +593,19 @@ TestCase {
         compare(L.themeColors(false).brightText, "#e8e2d0")
     }
 
+    function test_glass() {
+        // Low, the island is solid; open, the tint decides, from clear to dark but never fully solid.
+        compare(L.glassAlpha(0, 32), 1)
+        compare(L.glassAlpha(0, 400), 0)
+        compare(L.glassAlpha(100, 400), 0.85)
+        compare(L.glassAlpha(500, 400), 0.85)
+        verify(L.glassAlpha(50, 120) > L.glassAlpha(50, 400))
+        const solid = L.themeColors(false), g = L.glassColors(solid)
+        compare(g.window, solid.window)
+        for (const k of ["base", "alternateBase", "button", "dark"])
+            verify(g[k].a > 0 && g[k].a < 0.5, k)
+    }
+
     function test_island_opacity() {
         compare(L.islandOpacity(-1, false), 100)
         compare(L.islandOpacity(-1, true), 78)

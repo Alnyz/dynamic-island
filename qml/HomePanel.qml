@@ -259,7 +259,7 @@ Item {
                     color: modelData.divider ? palette.button
                          : lit ? palette.button
                          : tabArea.containsMouse && !selected ? palette.alternateBase
-                         : Qt.rgba(palette.button.r, palette.button.g, palette.button.b, grow)
+                         : Qt.rgba(palette.button.r, palette.button.g, palette.button.b, palette.button.a * grow)
 
                     Row {
                         id: tabRow
@@ -636,7 +636,8 @@ Item {
         width: undoRow.implicitWidth + 28
         height: 34
         radius: 17
-        color: palette.button
+        // Solid on glass too, as it lies over other things.
+        color: Qt.tint(palette.window, palette.button)
         border.color: palette.dark
         Row {
             id: undoRow
@@ -686,7 +687,8 @@ Item {
         width: 150
         height: menuColumn.height + 12
         radius: 16
-        color: palette.base
+        // Solid on glass too, as it lies over other things.
+        color: Qt.tint(palette.window, palette.base)
         border.color: palette.button
 
         Column {

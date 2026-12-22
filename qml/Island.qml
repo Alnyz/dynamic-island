@@ -25,8 +25,12 @@ Item {
     property color customColor: "transparent"
     property real fillOpacity: 1
     property bool blurBehind: false
-    readonly property bool translucent: fillOpacity < 0.999
-    readonly property var theme: L.themeColors(lightTheme, customColor.a > 0 ? customColor : "")
+    // Glass: solid at the top and clear at the bottom, instead of one opacity all over.
+    property bool glass: false
+    property real glassTint: 50
+    readonly property bool translucent: glass || fillOpacity < 0.999
+    readonly property var solidTheme: L.themeColors(lightTheme, customColor.a > 0 ? customColor : "")
+    readonly property var theme: glass ? L.glassColors(solidTheme) : solidTheme
     // Dark text on a custom colour counts as the light look (it gets the faint edge too).
     readonly property bool lightLook: customColor.a > 0 ? theme.light === true : lightTheme
     palette.window: theme.window
@@ -426,6 +430,37 @@ Item {
         onTriggered: island.player.updatePosition()
     }
 
+    // One line of light inside the glass's edge: a thin ring, open at the top, that fades in downwards.
+    component GlassEdge: ShapePath {
+        id: edge
+        property real inset: 0
+        property real thickness: 1
+        property real light: 0
+        readonly property real inner: inset + thickness
+        readonly property real outerR: Math.max(0.1, notch.r - inset)
+        readonly property real innerR: Math.max(0.1, notch.r - inner)
+        strokeWidth: -1
+        fillColor: "transparent"
+        fillGradient: island.glass ? shine : null
+        readonly property LinearGradient shine: LinearGradient {
+            x1: 0; y1: edge.startY; x2: 0; y2: island.height * 0.7
+            GradientStop { position: 0; color: "#00ffffff" }
+            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, edge.light * (1 - notch.glassEnd)) }
+        }
+        startX: island.width - inset; startY: Math.min(island.height - notch.r, Math.max(notch.corner, island.height * 0.14))
+        PathLine { x: island.width - edge.inset; y: island.height - notch.r }
+        PathArc { x: island.width - notch.r; y: island.height - edge.inset; radiusX: edge.outerR; radiusY: edge.outerR }
+        PathLine { x: notch.r; y: island.height - edge.inset }
+        PathArc { x: edge.inset; y: island.height - notch.r; radiusX: edge.outerR; radiusY: edge.outerR }
+        PathLine { x: edge.inset; y: edge.startY }
+        PathLine { x: edge.inner; y: edge.startY }
+        PathLine { x: edge.inner; y: island.height - notch.r }
+        PathArc { x: notch.r; y: island.height - edge.inner; radiusX: edge.innerR; radiusY: edge.innerR; direction: PathArc.Counterclockwise }
+        PathLine { x: island.width - notch.r; y: island.height - edge.inner }
+        PathArc { x: island.width - edge.inner; y: island.height - notch.r; radiusX: edge.innerR; radiusY: edge.innerR; direction: PathArc.Counterclockwise }
+        PathLine { x: island.width - edge.inner; y: edge.startY }
+    }
+
     // Notch: flush with the screen top, with small curves into the panel. Pill: four rounded corners.
     // Switching shrinks the curves away first, then rounds the top corners.
     Shape {
@@ -446,10 +481,22 @@ Item {
         readonly property int turn: topR > 0 ? PathArc.Clockwise : PathArc.Counterclockwise
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
+        readonly property real glassEnd: L.glassAlpha(island.glassTint, island.height)
+        function glassAt(a) { return Qt.rgba(island.palette.window.r, island.palette.window.g, island.palette.window.b, a) }
+        LinearGradient {
+            id: glassFill
+            objectName: "glassFill"
+            x1: 0; y1: 0; x2: 0; y2: island.height
+            GradientStop { position: 0; color: notch.glassAt(1) }
+            GradientStop { position: 0.14; color: notch.glassAt(1) }
+            GradientStop { position: 0.7; color: notch.glassAt(notch.glassEnd) }
+            GradientStop { position: 1; color: notch.glassAt(notch.glassEnd) }
+        }
 
         ShapePath {
             objectName: "islandFill"
             fillColor: Qt.rgba(island.palette.window.r, island.palette.window.g, island.palette.window.b, island.fillOpacity)
+            fillGradient: island.glass ? glassFill : null
             // A thin edge in the cover's colour while the music turn shows; a faint one in the light theme.
             readonly property bool tintEdge: island.coverTinted && island.musicShown
             strokeWidth: tintEdge || island.lightLook ? 1 : -1
@@ -464,6 +511,12 @@ Item {
             PathLine { x: 0; y: notch.corner }
             PathArc { x: notch.topR - notch.ear; y: 0; radiusX: notch.corner; radiusY: notch.corner; direction: notch.turn }
         }
+        // Light catching the edge of the glass, down the sides and along the bottom: a bright line,
+        // then a glow that dies away inwards.
+        GlassEdge { objectName: "glassRim"; light: 0.5 }
+        GlassEdge { inset: 1; thickness: 2; light: 0.16 }
+        GlassEdge { inset: 3; thickness: 2; light: 0.08 }
+        GlassEdge { inset: 5; thickness: 2; light: 0.035 }
     }
 
     readonly property bool musicShown: activity === "music" && player !== null && (mode === "compact" || mode === "peek")

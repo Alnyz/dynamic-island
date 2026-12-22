@@ -88,7 +88,7 @@ target_include_directories(tst_covercolor PRIVATE src)
 target_link_libraries(tst_covercolor PRIVATE Qt6::Test Qt6::Gui Qt6::Network Qt6::Qml)
 add_test(NAME cpp_covercolor COMMAND tst_covercolor)
 
-qt_add_executable(tst_blursettings tests/cpp/tst_blursettings.cpp src/blursettings.cpp src/blursettings.h)
+qt_add_executable(tst_blursettings tests/cpp/tst_blursettings.cpp src/blursettings.cpp src/blursettings.h src/appconfig.cpp src/appconfig.h)
 target_include_directories(tst_blursettings PRIVATE src)
 target_link_libraries(tst_blursettings PRIVATE Qt6::Test Qt6::DBus Qt6::Qml KF6::ConfigCore)
 add_test(NAME cpp_blursettings COMMAND tst_blursettings)

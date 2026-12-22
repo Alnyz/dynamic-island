@@ -1,11 +1,14 @@
 #include "blursettings.h"
 
+#include "appconfig.h"
+
 #include <KConfig>
 #include <KConfigGroup>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QSettings>
 
 namespace
 {
@@ -18,17 +21,19 @@ QDBusMessage effects(const QString &method)
 BlurSettings::BlurSettings(QObject *parent)
     : QObject(parent)
     , m_config(QStringLiteral("kwinrc"))
+    , m_saved(AppConfig::defaultPath())
 {
     refresh();
 }
 
-BlurSettings::BlurSettings(const QString &configFile, const QString &effect, QObject *parent)
+BlurSettings::BlurSettings(const QString &configFile, const QString &effect, const QString &savedFile, QObject *parent)
     : QObject(parent)
     , m_config(configFile)
+    , m_saved(savedFile)
     , m_effect(effect)
     , m_live(false)
 {
-    readStrength();
+    readSettings();
 }
 
 QString BlurSettings::groupFor(const QString &effect)
@@ -59,19 +64,21 @@ void BlurSettings::refresh()
             }
         }
         m_effect = found;
-        readStrength();
+        readSettings();
         Q_EMIT changed();
     });
 }
 
-void BlurSettings::readStrength()
+void BlurSettings::readSettings()
 {
     if (m_effect.isEmpty()) {
         m_strength = kDefaultStrength;
+        m_refraction = false;
         return;
     }
     KConfig config(m_config, KConfig::SimpleConfig);
     m_strength = qBound(1, config.group(groupFor(m_effect)).readEntry("BlurStrength", kDefaultStrength), 15);
+    m_refraction = canRefract() && config.group(groupFor(m_effect)).readEntry("RefractionStrength", 0) > 0;
 }
 
 void BlurSettings::setStrength(int value)
@@ -86,6 +93,50 @@ void BlurSettings::setStrength(int value)
     group.writeEntry("BlurStrength", value);
     config.sync();
     m_strength = value;
+    reconfigure();
+}
+
+void BlurSettings::setRefraction(bool on)
+{
+    if (!canRefract() || on == m_refraction)
+        return;
+    KConfig config(m_config, KConfig::SimpleConfig);
+    KConfigGroup group = config.group(groupFor(m_effect));
+    // The user may have a lens of their own, so the values in use now are kept, and the ones kept
+    // from the other side of the switch are put back.
+    const QStringList keys{QStringLiteral("RefractionStrength"), QStringLiteral("RefractionEdgeSize"), QStringLiteral("RefractionRGBFringing")};
+    QSettings saved(m_saved, QSettings::IniFormat);
+    QVariantMap now;
+    for (const QString &key : keys) {
+        if (group.hasKey(key))
+            now.insert(key, group.readEntry(key, QString()));
+    }
+    const QString before = on ? QStringLiteral("lens/on") : QStringLiteral("lens/off");
+    saved.setValue(on ? QStringLiteral("lens/off") : QStringLiteral("lens/on"), now);
+    // To disk before KWin's file changes, so a crash in between loses nothing.
+    saved.sync();
+    if (saved.contains(before)) {
+        const QVariantMap old = saved.value(before).toMap();
+        for (const QString &key : keys) {
+            if (old.contains(key))
+                group.writeEntry(key, old.value(key).toString());
+            else
+                group.deleteEntry(key);
+        }
+    } else {
+        group.writeEntry("RefractionStrength", on ? kRefractionStrength : 0);
+        if (on && !group.hasKey("RefractionEdgeSize")) {
+            group.writeEntry("RefractionEdgeSize", kRefractionEdge);
+            group.writeEntry("RefractionRGBFringing", kRefractionFringing);
+        }
+    }
+    config.sync();
+    m_refraction = on;
+    reconfigure();
+}
+
+void BlurSettings::reconfigure()
+{
     // KWin rereads the effect's settings straight away.
     if (m_live)
         QDBusConnection::sessionBus().asyncCall(effects(QStringLiteral("reconfigureEffect")) << m_effect);
