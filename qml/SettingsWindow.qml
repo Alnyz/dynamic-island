@@ -247,6 +247,13 @@ QQC.ApplicationWindow {
                         checked: win.prefs.style.coverTint
                         onToggled: win.prefs.style.coverTint = checked
                     }
+                    QQC.CheckBox {
+                        objectName: "systemFont"
+                        Kirigami.FormData.label: "Font:"
+                        text: "Use system font"
+                        checked: win.prefs.style.systemFont
+                        onToggled: win.prefs.style.systemFont = checked
+                    }
                     QQC.ComboBox {
                         objectName: "themePicker"
                         Kirigami.FormData.label: "Colours:"
