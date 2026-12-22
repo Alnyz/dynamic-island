@@ -294,6 +294,9 @@ Item {
     readonly property string mode: L.islandState(activities.length > 0, hovered, open, alert !== null, menuOpen, tourActive)
     readonly property bool playing: player !== null && player.playbackStatus === L.Status.Playing
 
+    // The music peek is taller when the song has a length, to fit its seek bar.
+    readonly property bool peekHasBar: activity === "music" && player !== null && player.length > 0
+
     readonly property var sizes: ({
         idle: { w: (idleMode !== "glances" ? idleWidth
                     : glance.kind === "event" ? Math.max(idleWidth, glance.link ? 290 : 230)
@@ -304,7 +307,7 @@ Item {
                     : idleWidth) + indicatorWidth + historyChipWidth, h: barHeight, r: cornerRadius },
         compact: { w: compactPillWidth + indicatorWidth, h: barHeight, r: cornerRadius },
         // Music is wider for its previous / play-pause / next buttons.
-        peek: activity === "jobs" ? { w: 360, h: 22 + jobRows * 42, r: 20 } : { w: activity === "music" ? 390 : 330, h: 60, r: 20 },
+        peek: activity === "jobs" ? { w: 360, h: 22 + jobRows * 42, r: 20 } : { w: activity === "music" ? 390 : 330, h: peekHasBar ? 78 : 60, r: peekHasBar ? 24 : 20 },
         // 14 + 18: panelLoader's top and bottom margins.
         tour: { w: 420, h: 116, r: 26 },
         menu: { w: 290, h: 16 + menuRows.length * 36, r: 22 },
@@ -914,12 +917,17 @@ Item {
 
         CoverArt {
             id: art
-            readonly property int side: island.mode === "peek" ? 34 : 18
+            property real side: island.mode === "peek" ? 38 : 18
+            Behavior on side { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            // Fades in what only the peek shows.
+            property real peekFade: island.mode === "peek" ? 1 : 0
+            Behavior on peekFade { NumberAnimation { duration: 220; easing.type: Easing.OutQuad } }
             width: side
             height: side
             radius: Math.round(side * 0.36)
-            x: island.mode === "peek" ? 12 : 8
-            y: (island.height - side) / 2
+            x: island.mode === "peek" ? 16 : 8
+            Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            y: (island.height - side - (island.mode === "peek" && island.peekHasBar ? 18 : 0) * peekFade) / 2
             source: island.player ? island.artUrl : ""
             fallbackIcon: island.player ? island.player.iconName || island.player.desktopEntry || "" : ""
         }
@@ -1027,8 +1035,9 @@ Item {
 
         Column {
             visible: island.mode === "peek"
+            opacity: art.peekFade
             anchors.left: art.right
-            anchors.leftMargin: 10
+            anchors.leftMargin: 12
             anchors.right: peekPrevious.left
             anchors.rightMargin: 6
             anchors.verticalCenter: art.verticalCenter
@@ -1054,12 +1063,16 @@ Item {
 
         PeekSeekBar {
             island: island
-            visible: island.mode === "peek" && island.player !== null && island.player.length > 0
-            anchors.left: art.left
-            anchors.right: peekNext.right
+            visible: island.mode === "peek" && island.peekHasBar
+            opacity: art.peekFade
+            // Clear of the round corners, the same distance from both sides.
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 18
+            anchors.rightMargin: 18
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 1
-            height: 10
+            anchors.bottomMargin: 7
+            height: 14
         }
 
         ControlButton {
@@ -1067,9 +1080,9 @@ Item {
             objectName: "peekPrevious"
             visible: island.mode === "peek"
             enabled: island.player !== null && island.player.canGoPrevious !== false
-            opacity: enabled ? 1 : 0.4
+            opacity: (enabled ? 1 : 0.4) * art.peekFade
             anchors.right: peekPlayPause.left
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenter: art.verticalCenter
             iconName: "media-skip-backward"
             onClicked: island.player.Previous()
         }
@@ -1079,7 +1092,9 @@ Item {
             objectName: "peekPlayPause"
             visible: island.mode === "peek"
             anchors.right: peekNext.left
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenter: art.verticalCenter
+            opacity: art.peekFade
+            iconSize: 22
             iconName: island.playing ? "media-playback-pause" : "media-playback-start"
             onClicked: island.player.PlayPause()
         }
@@ -1089,10 +1104,10 @@ Item {
             objectName: "peekNext"
             visible: island.mode === "peek"
             enabled: island.player !== null && island.player.canGoNext !== false
-            opacity: enabled ? 1 : 0.4
+            opacity: (enabled ? 1 : 0.4) * art.peekFade
             anchors.right: parent.right
-            anchors.rightMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.rightMargin: 12
+            anchors.verticalCenter: art.verticalCenter
             iconName: "media-skip-forward"
             onClicked: island.player.Next()
         }

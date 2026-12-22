@@ -565,7 +565,7 @@ Item {
             const { island } = make({ position: 0, length: 200000000 })
             mouseMove(island, 10, 10)
             tryCompare(island, "mode", "peek")
-            tryCompare(island, "height", 60)
+            tryCompare(island, "height", island.sizes.peek.h)
             const seek = findChild(island, "peekSeekArea")
             verify(findChild(island, "peekSeek").visible)
             mouseClick(seek, seek.width / 2, seek.height / 2)
@@ -578,7 +578,7 @@ Item {
         function test_peek_seek_bar_drags() {
             const { island } = make({ position: 0, length: 200000000 })
             mouseMove(island, 10, 10)
-            tryCompare(island, "height", 60)
+            tryCompare(island, "height", island.sizes.peek.h)
             const seek = findChild(island, "peekSeekArea")
             const bar = findChild(island, "peekSeek")
             const x = Math.round(seek.width / 4)
@@ -590,6 +590,19 @@ Item {
             mouseRelease(seek, x, seek.height / 2)
             compare(island.player.position, Math.round(x / seek.width * 200000000))
             compare(bar.dragFraction, -1)
+        }
+
+        function test_peek_seek_bar_clears_the_corners() {
+            const { island } = make()
+            mouseMove(island, island.width / 2, island.height / 2)
+            tryCompare(island, "mode", "peek")
+            tryCompare(island, "height", island.sizes.peek.h)
+            tryCompare(island, "width", island.sizes.peek.w)
+            const seek = findChild(island, "peekSeek")
+            const at = seek.mapToItem(island, 0, 0)
+            verify(at.x >= 16)
+            compare(at.x, island.width - (at.x + seek.width))
+            verify(at.y + seek.height <= island.height - 6)
         }
 
         function test_peek_seek_bar_hidden_without_length() {
