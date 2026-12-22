@@ -24,7 +24,7 @@ class BlurSettings : public QObject
 public:
     explicit BlurSettings(QObject *parent = nullptr);
     // A config file other than kwinrc and no KWin to ask: for tests.
-    BlurSettings(const QString &configFile, const QString &effect, QObject *parent = nullptr);
+    BlurSettings(const QString &configFile, const QString &effect, const QString &savedFile, QObject *parent = nullptr);
 
     static constexpr int kDefaultStrength = 12;
     static constexpr int kRefractionStrength = 10;
@@ -46,6 +46,8 @@ Q_SIGNALS:
 
 private:
     QString m_config;
+    // The island's own config, where the lens values that are not in use are kept.
+    QString m_saved;
     QString m_effect;
     bool m_live = true;
     int m_strength = kDefaultStrength;
