@@ -16,6 +16,10 @@ class BlurSettings : public QObject
     Q_PROPERTY(QString effect READ effect NOTIFY changed)
     // 1..15, as KWin's own blur settings show it.
     Q_PROPERTY(int strength READ strength WRITE setStrength NOTIFY changed)
+    // Better Blur DX bends what is behind the edges of blurred windows, like a lens. Shared by every
+    // blurred window, like the strength; the other effects can't do it.
+    Q_PROPERTY(bool canRefract READ canRefract NOTIFY changed)
+    Q_PROPERTY(bool refraction READ refraction WRITE setRefraction NOTIFY changed)
 
 public:
     explicit BlurSettings(QObject *parent = nullptr);
@@ -23,12 +27,18 @@ public:
     BlurSettings(const QString &configFile, const QString &effect, QObject *parent = nullptr);
 
     static constexpr int kDefaultStrength = 12;
+    static constexpr int kRefractionStrength = 10;
+    static constexpr int kRefractionEdge = 60;
+    static constexpr int kRefractionFringing = 3;
     // The kwinrc group holding an effect's settings.
     static QString groupFor(const QString &effect);
 
     QString effect() const { return m_effect; }
     int strength() const { return m_strength; }
     void setStrength(int value);
+    bool canRefract() const { return m_effect == QLatin1String("better_blur_dx"); }
+    bool refraction() const { return m_refraction; }
+    void setRefraction(bool on);
     Q_INVOKABLE void refresh();
 
 Q_SIGNALS:
@@ -39,5 +49,7 @@ private:
     QString m_effect;
     bool m_live = true;
     int m_strength = kDefaultStrength;
-    void readStrength();
+    bool m_refraction = false;
+    void readSettings();
+    void reconfigure();
 };

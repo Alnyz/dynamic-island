@@ -15,7 +15,8 @@ QQC.Popup {
     closePolicy: QQC.Popup.CloseOnEscape | QQC.Popup.CloseOnPressOutside
     background: Rectangle {
         radius: 14
-        color: palette.alternateBase
+        // Solid on glass too, as it lies over other things.
+        color: Qt.tint(palette.window, palette.alternateBase)
         border.color: palette.dark
     }
 

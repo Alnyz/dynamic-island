@@ -169,6 +169,21 @@ TestCase {
         compare(prefs.style.translucent, true)
     }
 
+    function test_glass_settings() {
+        const { prefs, win } = make()
+        win.page = 0
+        prefs.style.glass = false
+        const box = findChild(win.contentItem, "glass")
+        const tint = findChild(win.contentItem, "glassTint")
+        const opacity = findChild(win.contentItem, "islandOpacity")
+        verify(!box.checked && !tint.visible && opacity.visible)
+        mouseClick(box)
+        compare(prefs.style.glass, true)
+        // Glass has its own tint in place of the opacity.
+        verify(tint.visible && !opacity.visible)
+        prefs.style.glass = false
+    }
+
     function test_island_colour_and_opacity() {
         const { prefs, win } = make()
         win.page = 0

@@ -28,7 +28,7 @@ BlurSettings::BlurSettings(const QString &configFile, const QString &effect, QOb
     , m_effect(effect)
     , m_live(false)
 {
-    readStrength();
+    readSettings();
 }
 
 QString BlurSettings::groupFor(const QString &effect)
@@ -59,19 +59,21 @@ void BlurSettings::refresh()
             }
         }
         m_effect = found;
-        readStrength();
+        readSettings();
         Q_EMIT changed();
     });
 }
 
-void BlurSettings::readStrength()
+void BlurSettings::readSettings()
 {
     if (m_effect.isEmpty()) {
         m_strength = kDefaultStrength;
+        m_refraction = false;
         return;
     }
     KConfig config(m_config, KConfig::SimpleConfig);
     m_strength = qBound(1, config.group(groupFor(m_effect)).readEntry("BlurStrength", kDefaultStrength), 15);
+    m_refraction = canRefract() && config.group(groupFor(m_effect)).readEntry("RefractionStrength", 0) > 0;
 }
 
 void BlurSettings::setStrength(int value)
@@ -86,6 +88,28 @@ void BlurSettings::setStrength(int value)
     group.writeEntry("BlurStrength", value);
     config.sync();
     m_strength = value;
+    reconfigure();
+}
+
+void BlurSettings::setRefraction(bool on)
+{
+    if (!canRefract() || on == m_refraction)
+        return;
+    KConfig config(m_config, KConfig::SimpleConfig);
+    KConfigGroup group = config.group(groupFor(m_effect));
+    group.writeEntry("RefractionStrength", on ? kRefractionStrength : 0);
+    // A look of the user's own, set in KWin's settings, is kept.
+    if (on && !group.hasKey("RefractionEdgeSize")) {
+        group.writeEntry("RefractionEdgeSize", kRefractionEdge);
+        group.writeEntry("RefractionRGBFringing", kRefractionFringing);
+    }
+    config.sync();
+    m_refraction = on;
+    reconfigure();
+}
+
+void BlurSettings::reconfigure()
+{
     // KWin rereads the effect's settings straight away.
     if (m_live)
         QDBusConnection::sessionBus().asyncCall(effects(QStringLiteral("reconfigureEffect")) << m_effect);

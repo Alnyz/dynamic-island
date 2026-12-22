@@ -58,6 +58,30 @@ private Q_SLOTS:
         QCOMPARE(config.group(QStringLiteral("Plugins")).readEntry("better_blur_dxEnabled", false), true);
     }
 
+    void refraction()
+    {
+        QTemporaryDir dir;
+        const QString file = dir.filePath(QStringLiteral("kwinrc"));
+        const auto read = [&](const char *key) {
+            KConfig config(file, KConfig::SimpleConfig);
+            return config.group(QStringLiteral("Effect-better-blur-dx")).readEntry(key, -1);
+        };
+        BlurSettings s(file, QStringLiteral("better_blur_dx"));
+        QVERIFY(s.canRefract() && !s.refraction());
+        s.setRefraction(true);
+        QVERIFY(s.refraction());
+        QCOMPARE(read("RefractionStrength"), BlurSettings::kRefractionStrength);
+        // The blur strength is the user's; it stays as it was.
+        QCOMPARE(read("BlurStrength"), -1);
+        QVERIFY(BlurSettings(file, QStringLiteral("better_blur_dx")).refraction());
+        s.setRefraction(false);
+        QCOMPARE(read("RefractionStrength"), 0);
+        // KWin's own blur has no lens.
+        BlurSettings plain(file, QStringLiteral("blur"));
+        plain.setRefraction(true);
+        QVERIFY(!plain.canRefract() && !plain.refraction());
+    }
+
     void noEffectDoesNothing()
     {
         QTemporaryDir dir;

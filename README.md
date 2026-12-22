@@ -118,6 +118,7 @@ The panel has buttons for battery, volume, Wi-Fi, Bluetooth (with a badge for a 
 - A notch joined to the top edge, or a floating pill. Switching between them animates.
 - Dark or light colours, Plasma's colour scheme, or any colour you pick. Text turns dark or light to stay readable.
 - An opacity slider makes it see-through, with KWin's blur behind it if you want. The blur strength slider changes KWin's own setting, so it affects every blurred window.
+- A glass theme: solid at the top and clear towards the bottom, with a tint slider. With Better Blur DX it can also bend what is behind its edges, like a lens.
 
 ## Settings
 

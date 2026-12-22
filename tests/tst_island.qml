@@ -964,6 +964,28 @@ Item {
             compare(panel.palette.windowText, Qt.color(L.themeColors(true).windowText))
         }
 
+        function test_glass() {
+            const { island } = make(null)
+            const fill = findChild(island, "islandFill")
+            compare(fill.fillGradient, null)
+            island.glass = true
+            verify(island.translucent)
+            verify(fill.fillGradient !== null)
+            const end = () => fill.fillGradient.stops[3].color.a
+            // The closed island stays solid; the open one is clear at the bottom only.
+            compare(end(), 1)
+            island.open = true
+            tryCompare(island, "height", island.size.h)
+            compare(fill.fillGradient.stops[0].color.a, 1)
+            verify(end() < 0.7)
+            const before = end()
+            island.glassTint = 100
+            verify(end() > before)
+            island.glass = false
+            compare(fill.fillGradient, null)
+            compare(island.palette.base, Qt.color(L.themeColors(false).base))
+        }
+
         function test_opacity_and_custom_colour() {
             const { island } = make(null)
             const fill = findChild(island, "islandFill")
