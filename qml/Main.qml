@@ -33,7 +33,7 @@ Window {
         updateBlur()
     }
     function updateBlur() {
-        InputRegion.setBlur(root, island.inputRect, island.blurRadius, island.blurBehind && island.translucent && island.height > 0.5)
+        InputRegion.setBlur(root, island.inputRect, island.blurRadius, island.blurTopRadius, island.blurEar, island.blurBehind && island.translucent && island.height > 0.5)
     }
 
     Prefs {
@@ -569,6 +569,8 @@ Window {
         fillOpacity: L.islandOpacity(prefs.style.opacity, prefs.style.translucent) / 100
         blurBehind: prefs.style.translucent
         onBlurRadiusChanged: root.updateBlur()
+        onBlurTopRadiusChanged: root.updateBlur()
+        onBlurEarChanged: root.updateBlur()
         onTranslucentChanged: root.updateBlur()
         onBlurBehindChanged: root.updateBlur()
         audioLevel: prefs.style.liveBars ? soundSource.outputLevel : -1

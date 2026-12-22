@@ -273,13 +273,33 @@ private Q_SLOTS:
 
     void blurRegionIsRounded()
     {
-        const QRegion r = InputRegion::roundedRegion(QRectF(10, 0, 200, 40), 20);
+        const QRegion r = InputRegion::islandRegion(QRectF(10, 0, 200, 40), 20, 20, 0);
         QVERIFY(r.contains(QPoint(110, 20)));
         // The corners are cut away.
         QVERIFY(!r.contains(QPoint(11, 1)));
         QVERIFY(!r.contains(QPoint(208, 38)));
         QVERIFY(r.boundingRect().width() <= 201);
-        QVERIFY(InputRegion::roundedRegion(QRectF(0, 0, 0, 0), 10).isEmpty());
+        QVERIFY(InputRegion::islandRegion(QRectF(0, 0, 0, 0), 10, 10, 0).isEmpty());
+    }
+
+    void blurRegionFollowsTheNotch()
+    {
+        const QRegion r = InputRegion::islandRegion(QRectF(20, 0, 200, 60), 20, 0, 8);
+        // Square top corners, with the small curves blurred outside them.
+        QVERIFY(r.contains(QPoint(21, 1)));
+        QVERIFY(r.contains(QPoint(218, 1)));
+        QVERIFY(r.contains(QPoint(17, 0)));
+        QVERIFY(r.contains(QPoint(222, 0)));
+        // Below the curves nothing sticks out, and the bottom corners stay round.
+        QVERIFY(!r.contains(QPoint(14, 6)));
+        QVERIFY(!r.contains(QPoint(225, 6)));
+        QVERIFY(!r.contains(QPoint(17, 20)));
+        QVERIFY(!r.contains(QPoint(21, 58)));
+        QVERIFY(!r.contains(QPoint(218, 58)));
+        // No curves set: just square corners.
+        const QRegion plain = InputRegion::islandRegion(QRectF(20, 0, 200, 60), 20, 0, 0);
+        QVERIFY(plain.contains(QPoint(21, 1)));
+        QCOMPARE(plain.boundingRect().left(), 20);
     }
 
     void fullScreenWatcherWithoutServiceLoadsNothing()

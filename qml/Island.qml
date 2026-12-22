@@ -42,6 +42,8 @@ Item {
     palette.brightText: theme.brightText
     // What the window's blur should cover: the island's shape while it's visible.
     readonly property real blurRadius: notch.r
+    readonly property real blurTopRadius: notch.topR
+    readonly property real blurEar: notch.ear
     // The speakers' level (0..1) for the bars, or -1; wantsLevel says when it's needed.
     property real audioLevel: -1
     readonly property bool wantsLevel: playing && mode === "compact" && activity === "music"
