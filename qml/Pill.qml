@@ -20,11 +20,14 @@ Rectangle {
     color: primary ? (area.containsMouse ? Qt.lighter(palette.accent, 1.15) : palette.accent)
          : selected ? palette.windowText
          : area.containsMouse ? palette.button : (height > 32 ? palette.alternateBase : palette.base)
+    Behavior on color { ColorAnimation { duration: 150 } }
 
     Row {
         id: content
         anchors.centerIn: parent
         spacing: 8
+        scale: area.pressed ? 0.88 : 1
+        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.InOutQuad } }
         Kirigami.Icon {
             visible: pill.iconName !== ""
             anchors.verticalCenter: parent.verticalCenter

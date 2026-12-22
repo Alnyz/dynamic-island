@@ -265,6 +265,8 @@ Item {
                         visible: !modelData.divider
                         anchors.centerIn: parent
                         spacing: 7 * grow
+                        scale: tabArea.pressed ? 0.88 : 1
+                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.InOutQuad } }
                         Kirigami.Icon {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 15
@@ -367,6 +369,8 @@ Item {
             width: 15
             height: 15
             source: "configure"
+            scale: settingsArea.pressed ? 0.88 : 1
+            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.InOutQuad } }
             color: palette.windowText
             isMask: true
         }
