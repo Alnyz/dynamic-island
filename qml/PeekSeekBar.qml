@@ -1,6 +1,6 @@
 import QtQuick
 
-// A thin seek bar along the bottom of the music peek; drag or click to jump.
+// The seek bar under the song in the music peek; drag or click to jump.
 Item {
     id: peekSeek
     objectName: "peekSeek"
@@ -13,26 +13,22 @@ Item {
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: seekArea.containsMouse || seekArea.pressed ? 4 : 2
+        height: seekArea.pressed ? 9 : seekArea.containsMouse ? 7 : 5
         radius: height / 2
         color: Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.18)
-        Behavior on height { NumberAnimation { duration: 120 } }
+        Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
         Rectangle {
             objectName: "peekSeekFill"
             width: parent.width * peekSeek.fraction
             height: parent.height
             radius: parent.radius
             color: island.coverTinted ? island.coverTint : palette.windowText
+            // The song clock ticks five times a second; glide from one tick to the next.
+            Behavior on width {
+                enabled: peekSeek.visible && peekSeek.dragFraction < 0
+                NumberAnimation { duration: 200 }
+            }
         }
-    }
-    Rectangle {
-        visible: seekArea.containsMouse || seekArea.pressed
-        width: 9
-        height: 9
-        radius: 4.5
-        x: peekSeek.fraction * peekSeek.width - width / 2
-        anchors.verticalCenter: parent.verticalCenter
-        color: palette.windowText
     }
     MouseArea {
         id: seekArea
