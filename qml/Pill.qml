@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls as QQC
-import org.kde.kirigami as Kirigami
 
 Rectangle {
     id: pill
@@ -28,14 +27,13 @@ Rectangle {
         spacing: 8
         scale: area.pressed ? 0.88 : 1
         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.InOutQuad } }
-        Kirigami.Icon {
+        GlyphIcon {
             visible: pill.iconName !== ""
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: pill.iconName
+            name: pill.iconName
             color: pill.ink
-            isMask: true
         }
         Text {
             visible: pill.text !== ""

@@ -1,5 +1,4 @@
 import QtQuick
-import org.kde.kirigami as Kirigami
 import "logic.js" as L
 
 // The first-run tour on the pill: one card per step of L.TOUR.
@@ -8,15 +7,14 @@ Slide {
     property var island: null
     shown: island.mode === "tour"
     readonly property var step: L.TOUR[Math.min(island.tourStep, L.TOUR.length - 1)]
-    Kirigami.Icon {
+    GlyphIcon {
         id: tourIcon
         x: 18
         y: 18
         width: 28
         height: 28
-        source: parent.step.icon
+        name: parent.step.icon
         color: palette.accent
-        isMask: true
     }
     Column {
         anchors.left: tourIcon.right

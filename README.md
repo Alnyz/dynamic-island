@@ -156,3 +156,5 @@ Weather comes from [Open-Meteo](https://open-meteo.com). Your location is found 
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+The icons in `data/icons` are from [Lucide](https://lucide.dev) (ISC), apart from play, pause, previous and next, which were drawn for the island. The licence is beside the files.

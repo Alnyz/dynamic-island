@@ -247,6 +247,13 @@ QQC.ApplicationWindow {
                         checked: win.prefs.style.coverTint
                         onToggled: win.prefs.style.coverTint = checked
                     }
+                    QQC.CheckBox {
+                        objectName: "systemIcons"
+                        Kirigami.FormData.label: "Icons:"
+                        text: "Use system icons"
+                        checked: win.prefs.style.systemIcons
+                        onToggled: win.prefs.style.systemIcons = checked
+                    }
                     QQC.ComboBox {
                         objectName: "themePicker"
                         Kirigami.FormData.label: "Colours:"

@@ -1,5 +1,4 @@
 import QtQuick
-import org.kde.kirigami as Kirigami
 
 // An icon button: a soft circle on hover, and a small bounce and pulse on a click.
 Item {
@@ -35,15 +34,14 @@ Item {
         anchors.fill: parent
         scale: area.pressed ? 0.8 : 1
         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.InOutQuad } }
-        Kirigami.Icon {
+        GlyphIcon {
             id: glyph
             anchors.centerIn: parent
             width: button.iconSize
             height: button.iconSize
-            source: button.iconName
+            name: button.iconName
             color: button.iconColor
             transform: Translate { id: shift }
-            isMask: true
         }
     }
     ParallelAnimation {

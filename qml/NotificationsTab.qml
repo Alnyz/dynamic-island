@@ -240,13 +240,12 @@ Item {
                         height: 20
                         radius: 10
                         color: removeArea.containsMouse ? palette.button : "transparent"
-                        Kirigami.Icon {
+                        GlyphIcon {
                             anchors.centerIn: parent
                             width: 11
                             height: 11
-                            source: "window-close-symbolic"
+                            name: "window-close-symbolic"
                             color: removeArea.containsMouse ? palette.windowText : palette.placeholderText
-                            isMask: true
                         }
                         MouseArea {
                             id: removeArea

@@ -146,13 +146,12 @@ Item {
                         height: 20
                         radius: 10
                         color: palette.button
-                        Kirigami.Icon {
+                        GlyphIcon {
                             anchors.centerIn: parent
                             width: 10
                             height: 10
-                            source: "window-close-symbolic"
+                            name: "window-close-symbolic"
                             color: palette.windowText
-                            isMask: true
                         }
                         MouseArea {
                             id: removeArea

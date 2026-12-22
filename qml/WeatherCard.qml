@@ -1,5 +1,4 @@
 import QtQuick
-import org.kde.kirigami as Kirigami
 import "weather.js" as W
 
 Column {
@@ -31,13 +30,12 @@ Column {
             spacing: 2
             Row {
                 spacing: 6
-                Kirigami.Icon {
+                GlyphIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 14
                     height: 14
-                    source: card.info.icon
+                    name: card.info.icon
                     color: palette.windowText
-                    isMask: true
                 }
                 Text {
                     text: card.info.text

@@ -30,14 +30,13 @@ Item {
         anchors.leftMargin: 16
         anchors.rightMargin: 16
         spacing: 10
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: view.a.kind === "brightness" ? "brightness-high-symbolic"
+            name: view.a.kind === "brightness" ? "brightness-high-symbolic"
                   : view.a.muted ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
             color: palette.windowText
-            isMask: true
         }
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
@@ -73,14 +72,13 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: 16
         anchors.rightMargin: 16
-        Kirigami.Icon {
+        GlyphIcon {
             id: jobIcon
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: view.a.ok ? "emblem-success" : "emblem-error"
+            name: view.a.ok ? "emblem-success" : "emblem-error"
             color: view.a.ok ? "#30d158" : "#ff6b6b"
-            isMask: true
         }
         Column {
             anchors.left: jobIcon.right
@@ -232,13 +230,12 @@ Item {
         anchors.centerIn: parent
         spacing: 8
         readonly property string level: String(Math.round((view.a.value || 0) / 20) * 20).padStart(3, "0")
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: "battery-" + parent.level + (view.a.plugged ? "-charging" : "")
+            name: "battery-" + parent.level + (view.a.plugged ? "-charging" : "")
             color: view.a.plugged ? "#4ade80" : palette.windowText
-            isMask: true
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -261,13 +258,12 @@ Item {
         visible: view.a.kind === "event"
         anchors.centerIn: parent
         spacing: 8
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: "view-calendar-symbolic"
+            name: "view-calendar-symbolic"
             color: "#5aa9ff"
-            isMask: true
         }
         Text {
             objectName: "eventAlertTitle"
@@ -308,13 +304,12 @@ Item {
         visible: view.a.kind === "quake"
         anchors.centerIn: parent
         spacing: 8
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: "dialog-warning"
+            name: "dialog-warning"
             color: "#ff453a"
-            isMask: true
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -339,13 +334,12 @@ Item {
         visible: view.a.kind === "vpn"
         anchors.centerIn: parent
         spacing: 8
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: "network-vpn-symbolic"
+            name: "network-vpn-symbolic"
             color: view.a.on ? "#4ade80" : "#ff9f0a"
-            isMask: true
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -369,14 +363,13 @@ Item {
         visible: view.a.kind === "memory" || view.a.kind === "heat"
         anchors.centerIn: parent
         spacing: 8
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: view.a.kind === "heat" ? "temperature-warm-symbolic" : "dialog-memory-symbolic"
+            name: view.a.kind === "heat" ? "temperature-warm-symbolic" : "dialog-memory-symbolic"
             fallback: "dialog-warning"
             color: "#ff9f0a"
-            isMask: true
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -399,13 +392,12 @@ Item {
         visible: view.a.kind === "internet"
         anchors.centerIn: parent
         spacing: 8
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: view.a.online ? "network-connect-symbolic" : "network-offline-symbolic"
+            name: view.a.online ? "network-connect-symbolic" : "network-offline-symbolic"
             color: view.a.online ? "#4ade80" : "#ff9f0a"
-            isMask: true
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -421,13 +413,12 @@ Item {
         visible: view.a.kind === "disk"
         anchors.centerIn: parent
         spacing: 8
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: "drive-harddisk-symbolic"
+            name: "drive-harddisk-symbolic"
             color: "#ff9f0a"
-            isMask: true
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -450,13 +441,12 @@ Item {
         visible: view.a.kind === "prayer" || view.a.kind === "prayerSoon"
         anchors.centerIn: parent
         spacing: 8
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: "qrc:/data/prayer.svg"
+            name: "qrc:/data/prayer.svg"
             color: palette.accent
-            isMask: true
         }
         Text {
             objectName: "prayerAlertName"
@@ -481,14 +471,13 @@ Item {
         visible: view.a.kind === "numlock"
         anchors.centerIn: parent
         spacing: 8
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: "input-num-on"
+            name: "input-num-on"
             fallback: "input-keyboard-symbolic"
             color: view.a.on ? "#30d158" : palette.windowText
-            isMask: true
         }
         Text {
             objectName: "numLockAlertText"
@@ -505,14 +494,13 @@ Item {
         visible: view.a.kind === "capslock"
         anchors.centerIn: parent
         spacing: 8
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: view.a.on ? "caps-on" : "caps-off"
+            name: view.a.on ? "caps-on" : "caps-off"
             fallback: "input-keyboard-symbolic"
             color: view.a.on ? "#ff9f0a" : palette.windowText
-            isMask: true
         }
         Text {
             objectName: "capsLockAlertText"
@@ -529,13 +517,12 @@ Item {
         visible: view.a.kind === "privacy"
         anchors.centerIn: parent
         spacing: 8
-        Kirigami.Icon {
+        GlyphIcon {
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             height: 16
-            source: view.a.device === "camera" ? "camera-web-symbolic" : "audio-input-microphone-symbolic"
+            name: view.a.device === "camera" ? "camera-web-symbolic" : "audio-input-microphone-symbolic"
             color: "#ff9f0a"
-            isMask: true
         }
         Text {
             objectName: "privacyAlertApp"
@@ -572,14 +559,13 @@ Item {
             radius: 22
             color: parent.on ? "#0b2a52" : palette.base
             border.color: parent.on ? "#2a5c99" : palette.button
-            Kirigami.Icon {
+            GlyphIcon {
                 anchors.centerIn: parent
                 width: 20
                 height: 20
-                source: (view.a.icon || "preferences-system-bluetooth") + "-symbolic"
+                name: (view.a.icon || "preferences-system-bluetooth") + "-symbolic"
                 fallback: "preferences-system-bluetooth"
                 color: deviceCircle.parent.on ? "#5aa9ff" : palette.mid
-                isMask: true
             }
         }
         Column {
@@ -644,13 +630,12 @@ Item {
             height: 22
             radius: 11
             color: parent.on ? "#30d158" : palette.button
-            Kirigami.Icon {
+            GlyphIcon {
                 anchors.centerIn: parent
                 width: 12
                 height: 12
-                source: badge.parent.on ? "checkmark-symbolic" : "window-close-symbolic"
+                name: badge.parent.on ? "checkmark-symbolic" : "window-close-symbolic"
                 color: badge.parent.on ? "#000000" : palette.placeholderText
-                isMask: true
             }
         }
     }

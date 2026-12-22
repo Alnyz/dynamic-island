@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls as QQC
-import org.kde.kirigami as Kirigami
 
 // Connected Bluetooth devices and their battery, shown from the Bluetooth quick button.
 QQC.Popup {
@@ -43,14 +42,13 @@ QQC.Popup {
                 objectName: "btDevice" + index
                 width: popup.availableWidth
                 spacing: 10
-                Kirigami.Icon {
+                GlyphIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 18
                     height: 18
-                    source: modelData.icon || "bluetooth"
+                    name: modelData.icon || "bluetooth"
                     fallback: "bluetooth"
                     color: palette.windowText
-                    isMask: true
                 }
                 Column {
                     width: parent.width - 28

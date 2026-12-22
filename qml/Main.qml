@@ -11,6 +11,8 @@ Window {
     visible: false
     color: "transparent"
     flags: Qt.FramelessWindowHint
+    // Read by GlyphIcon.
+    readonly property bool systemIcons: prefs.style.systemIcons
 
     // `dynamic-island --trace` logs how long opening the panel takes, step by step.
     readonly property bool trace: Qt.application.arguments.indexOf("--trace") >= 0
