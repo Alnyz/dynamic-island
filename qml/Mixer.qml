@@ -30,241 +30,298 @@ Item {
         return L.deviceLabel(d.description, d.ports && d.ports.length ? d.ports[d.activePortIndex].description : "")
     }
 
-    Column {
+    Scroller {
         id: left
-        width: 330
-        spacing: 10
-
-        Heading { text: "OUTPUT" }
-        Flow {
+        width: 340
+        Column {
             width: parent.width
-            spacing: 6
-            Repeater {
-                model: mixer.outputs.filter(d => !d.description.includes("HDMI") && !d.description.includes("DisplayPort"))
-                delegate: Pill {
-                    required property var modelData
-                    required property int index
-                    objectName: "output-" + index
-                    height: 30
-                    iconName: modelData.iconName || "audio-speakers"
-                    text: mixer.label(modelData)
-                    selected: mixer.output !== null && modelData.name === mixer.output.name
-                    onClicked: mixer.setDefault(modelData)
-                }
-            }
-        }
-        DeviceVolume {
-            device: mixer.output
-            sliderName: "outputVolume"
-            muteName: "outputMute"
-            icon: "audio-volume-high"
-        }
+            spacing: 10
 
-        Item { width: 1; height: 8 }
-        Heading { text: "INPUT" }
-        Flow {
-            width: parent.width
-            spacing: 6
-            Repeater {
-                model: mixer.inputs
-                delegate: Pill {
-                    required property var modelData
-                    required property int index
-                    objectName: "input-" + index
-                    height: 30
-                    iconName: "audio-input-microphone"
-                    text: mixer.label(modelData)
-                    selected: mixer.input !== null && modelData.name === mixer.input.name
-                    onClicked: mixer.setDefault(modelData)
-                }
+            DeviceCard {
+                title: "Output"
+                device: mixer.output
+                devices: mixer.outputs.filter(d => !d.description.includes("HDMI") && !d.description.includes("DisplayPort"))
+                sliderName: "outputVolume"
+                muteName: "outputMute"
+                rowName: "output-"
+                icon: "audio-volume-high"
             }
-        }
-        DeviceVolume {
-            device: mixer.input
-            sliderName: "inputVolume"
-            muteName: "inputMute"
-            icon: "audio-input-microphone"
-        }
-        // Moves with your voice, so you can check the mic before a call.
-        Rectangle {
-            visible: mixer.micLevel >= 0
-            x: 40
-            width: parent.width - 88
-            height: 3
-            radius: 1.5
-            color: palette.alternateBase
-            Rectangle {
-                width: parent.width * Math.min(1, Math.max(0, mixer.micLevel))
-                height: parent.height
-                radius: parent.radius
-                color: "#4ade80"
+            DeviceCard {
+                title: "Input"
+                device: mixer.input
+                devices: mixer.inputs
+                sliderName: "inputVolume"
+                muteName: "inputMute"
+                rowName: "input-"
+                icon: "audio-input-microphone"
+                level: mixer.micLevel
             }
         }
     }
 
-    Column {
+    Scroller {
         anchors.left: left.right
-        anchors.leftMargin: 34
+        anchors.leftMargin: 10
         anchors.right: parent.right
-        spacing: 6
 
-        Item {
-            width: parent.width
-            height: appsHeading.height
-            Heading { id: appsHeading; text: "APPS" }
-            Text {
-                objectName: "resetApps"
-                visible: mixer.apps.length > 0
-                anchors.right: parent.right
-                text: "Reset all to 100%"
-                color: resetArea.containsMouse ? Qt.lighter(palette.accent, 1.15) : palette.accent
-                font.pixelSize: 12
-                MouseArea {
-                    id: resetArea
-                    anchors.fill: parent
-                    hoverEnabled: true
+        Card {
+            Item {
+                width: parent.width
+                height: 24
+                Heading { anchors.verticalCenter: parent.verticalCenter; text: "Apps" }
+                Pill {
+                    objectName: "resetApps"
+                    visible: mixer.apps.length > 0
+                    anchors.right: parent.right
+                    height: 24
+                    color: palette.button
+                    text: "Reset all to 100%"
                     onClicked: mixer.apps.forEach(a => mixer.setVolume(a, mixer.full))
                 }
             }
-        }
 
-        Text {
-            objectName: "noApps"
-            visible: mixer.apps.length === 0
-            topPadding: 6
-            text: "No apps are playing sound"
-            color: palette.placeholderText
-            font.pixelSize: 12
-        }
+            Text {
+                objectName: "noApps"
+                visible: mixer.apps.length === 0
+                text: "No apps are playing sound"
+                color: palette.placeholderText
+                font.pixelSize: 12
+            }
 
-        Repeater {
-            model: mixer.apps
-            delegate: Row {
-                id: row
-                required property var modelData
-                required property int index
-                readonly property string appName: L.streamAppName(modelData) || "App"
-                width: parent.width
-                height: 40
-                spacing: 12
+            Repeater {
+                model: mixer.apps
+                delegate: Row {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    readonly property string appName: L.streamAppName(modelData) || "App"
+                    // Many players name their sound after themselves; no need to say it twice.
+                    readonly property string detail: modelData.muted ? "Muted" : modelData.corked ? "Paused"
+                        : (modelData.name || "").toLowerCase() === appName.toLowerCase() ? "Playing" : modelData.name
+                    width: parent.width
+                    height: 40
+                    spacing: 12
 
-                Kirigami.Icon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 28
-                    height: 28
-                    source: row.modelData.properties["application.icon_name"] || row.appName.toLowerCase()
-                    fallback: "application-x-executable"
-                }
-                Column {
-                    width: 120
-                    anchors.verticalCenter: parent.verticalCenter
-                    Text {
-                        width: parent.width
-                        text: row.appName
-                        color: row.modelData.muted ? palette.mid : palette.windowText
-                        font.pixelSize: 13
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
+                    Kirigami.Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 32
+                        height: 32
+                        source: row.modelData.properties["application.icon_name"] || row.appName.toLowerCase()
+                        fallback: "application-x-executable"
                     }
-                    Text {
-                        width: parent.width
-                        text: row.modelData.muted ? "Muted" : row.modelData.corked ? "Paused" : row.modelData.name
-                        color: palette.placeholderText
-                        font.pixelSize: 11
-                        elide: Text.ElideRight
+                    Column {
+                        width: 110
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
+                        Text {
+                            width: parent.width
+                            text: row.appName
+                            color: row.modelData.muted ? palette.mid : palette.windowText
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            font.capitalization: Font.Capitalize
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: row.detail
+                            color: palette.placeholderText
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                        }
                     }
-                }
-                VolumeSlider {
-                    objectName: "appVolume-" + row.index
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: row.width - 28 - 120 - 46 - 28 - 4 * row.spacing
-                    value: row.modelData.volume / mixer.full
-                    dimmed: row.modelData.muted
-                    onMoved: v => mixer.setVolume(row.modelData, v * mixer.full)
-                }
-                Text {
-                    width: 46
-                    anchors.verticalCenter: parent.verticalCenter
-                    horizontalAlignment: Text.AlignRight
-                    text: Math.round(row.modelData.volume / mixer.full * 100) + "%"
-                    color: palette.placeholderText
-                    font.pixelSize: 12
-                    font.features: { "tnum": 1 }
-                }
-                MuteButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    muted: row.modelData.muted
-                    onClicked: mixer.setMuted(row.modelData, !row.modelData.muted)
+                    VolumeRow {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: row.width - 32 - 110 - 2 * row.spacing
+                        device: row.modelData
+                        sliderName: "appVolume-" + row.index
+                        icon: "audio-volume-high"
+                    }
                 }
             }
+        }
+    }
+
+    // Scrolls only when there is more than fits.
+    component Scroller: Flickable {
+        default property alias content: holder.data
+        height: parent.height
+        contentHeight: holder.height
+        interactive: contentHeight > height
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        Item {
+            id: holder
+            width: parent.width
+            height: childrenRect.height
+        }
+    }
+
+    component Card: Rectangle {
+        default property alias content: cardColumn.data
+        width: parent.width
+        height: cardColumn.implicitHeight + 28
+        radius: 18
+        color: palette.base
+        Column {
+            id: cardColumn
+            x: 14
+            y: 14
+            width: parent.width - 28
+            spacing: 8
         }
     }
 
     component Heading: Text {
-        color: palette.placeholderText
-        font.pixelSize: 12
+        color: palette.windowText
+        font.pixelSize: 13
         font.weight: Font.DemiBold
-        font.letterSpacing: 0.6
     }
 
-    component MuteButton: Rectangle {
-        id: mute
+    component MuteButton: ControlButton {
         property bool muted
-        property string icon: "audio-volume-high"
-        signal clicked()
-        width: 28
-        height: 28
-        radius: 14
-        color: muted ? "#3a1d1d" : muteArea.containsMouse ? palette.alternateBase : "transparent"
-        Kirigami.Icon {
-            anchors.centerIn: parent
-            width: 15
-            height: 15
-            source: mute.muted ? "audio-volume-muted" : mute.icon
-            color: mute.muted ? "#ff8a8a" : "#c7ccd3"
-            isMask: true
-        }
-        MouseArea {
-            id: muteArea
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: mute.clicked()
-        }
+        property string icon
+        iconSize: 16
+        iconName: muted ? "audio-volume-muted" : icon
+        iconColor: muted ? "#ff8a8a" : palette.windowText
     }
 
-    component DeviceVolume: Row {
-        id: dv
+    // Mute, volume and percentage of a device or an app.
+    component VolumeRow: Row {
+        id: vr
         property var device
         property string sliderName
         property string muteName
         property string icon
-        visible: device !== null
-        width: 330
-        spacing: 10
+        spacing: 8
         MuteButton {
-            objectName: dv.muteName
+            id: muteButton
+            objectName: vr.muteName
             anchors.verticalCenter: parent.verticalCenter
-            icon: dv.icon
-            muted: dv.device ? dv.device.muted : false
-            color: muted ? "#3a1d1d" : palette.base
-            onClicked: mixer.setMuted(dv.device, !dv.device.muted)
+            icon: vr.icon
+            muted: vr.device ? vr.device.muted : false
+            onClicked: mixer.setMuted(vr.device, !vr.device.muted)
         }
         VolumeSlider {
-            objectName: dv.sliderName
+            objectName: vr.sliderName
             anchors.verticalCenter: parent.verticalCenter
-            width: dv.width - 28 - 46 - 2 * dv.spacing
-            value: dv.device ? dv.device.volume / mixer.full : 0
-            dimmed: dv.device ? dv.device.muted : false
-            onMoved: v => mixer.setVolume(dv.device, v * mixer.full)
+            width: vr.width - muteButton.width - 38 - 2 * vr.spacing
+            fill: palette.windowText
+            value: vr.device ? vr.device.volume / mixer.full : 0
+            dimmed: vr.device ? vr.device.muted : false
+            onMoved: v => mixer.setVolume(vr.device, v * mixer.full)
         }
         Text {
-            width: 46
+            width: 38
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignRight
-            text: dv.device ? Math.round(dv.device.volume / mixer.full * 100) + "%" : ""
+            text: vr.device ? Math.round(vr.device.volume / mixer.full * 100) + "%" : ""
             color: palette.placeholderText
             font.pixelSize: 12
             font.features: { "tnum": 1 }
+        }
+    }
+
+    component DeviceCard: Card {
+        id: card
+        property string title
+        property var device
+        property var devices: []
+        property string sliderName
+        property string muteName
+        property string rowName
+        property string icon
+        // The live level under the slider (0 to 1), or -1 for none.
+        property real level: -1
+
+        Heading { text: card.title }
+        VolumeRow {
+            visible: card.device !== null
+            width: parent.width
+            device: card.device
+            sliderName: card.sliderName
+            muteName: card.muteName
+            icon: card.icon
+        }
+        // Moves with your voice, so you can check the mic before a call.
+        Rectangle {
+            visible: card.level >= 0
+            x: 36
+            width: parent.width - 36 - 46
+            height: 3
+            radius: 1.5
+            color: palette.button
+            Rectangle {
+                width: parent.width * Math.min(1, Math.max(0, card.level))
+                height: parent.height
+                radius: parent.radius
+                color: "#30d158"
+            }
+        }
+        Column {
+            width: parent.width
+            Repeater {
+                model: card.devices
+                delegate: DeviceRow {
+                    required property var modelData
+                    required property int index
+                    objectName: card.rowName + index
+                    width: parent.width
+                    iconName: /head(phone|set)/.test(modelData.iconName || "") ? "audio-headphones" : card.icon
+                    text: mixer.label(modelData)
+                    selected: card.device !== null && modelData.name === card.device.name
+                    onClicked: mixer.setDefault(modelData)
+                }
+            }
+        }
+    }
+
+    // A device to pick, as in Control Centre: its icon in a circle, filled for the one in use.
+    component DeviceRow: Rectangle {
+        id: deviceRow
+        property string text
+        property string iconName
+        property bool selected: false
+        signal clicked()
+        height: 38
+        radius: 12
+        color: deviceArea.containsMouse ? palette.alternateBase : "transparent"
+        Behavior on color { ColorAnimation { duration: 150 } }
+        Rectangle {
+            id: disc
+            x: 4
+            anchors.verticalCenter: parent.verticalCenter
+            width: 28
+            height: 28
+            radius: 14
+            color: deviceRow.selected ? palette.accent : palette.button
+            Behavior on color { ColorAnimation { duration: 150 } }
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: 15
+                height: 15
+                source: deviceRow.iconName
+                color: deviceRow.selected ? "#ffffff" : palette.windowText
+                isMask: true
+            }
+        }
+        Text {
+            anchors.left: disc.right
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            text: deviceRow.text
+            color: palette.windowText
+            font.pixelSize: 13
+            font.weight: deviceRow.selected ? Font.DemiBold : Font.Normal
+            elide: Text.ElideRight
+        }
+        MouseArea {
+            id: deviceArea
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: deviceRow.clicked()
         }
     }
 }
