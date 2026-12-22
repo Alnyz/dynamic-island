@@ -49,8 +49,10 @@ Kirigami.Icon {
         "window-close-symbolic"
     ]
 
-    source: own.includes(name) ? Qt.resolvedUrl("../data/icons/" + name + ".svg") : name
+    // Settings, Look: "Use system icons". On the window, so every icon can see it without being told.
+    readonly property bool system: Window.window !== null && Window.window.systemIcons === true
+    source: !system && own.includes(name) ? Qt.resolvedUrl("../data/icons/" + name + ".svg") : name
     isMask: true
-    // Drawn at the size asked for, not the nearest standard icon size.
-    roundToIconSize: false
+    // Our own are drawn at the size asked for, not the nearest standard icon size.
+    roundToIconSize: system
 }
