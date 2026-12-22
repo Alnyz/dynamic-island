@@ -7,6 +7,7 @@ int main(int argc, char *argv[])
 {
     // Qt also takes this widget style as the Qt Quick one, and QML fails to load if there is no such
     // Qt Quick style (Darkly, for one).
+    const QByteArray style = qgetenv("QT_STYLE_OVERRIDE");
     qunsetenv("QT_STYLE_OVERRIDE");
     // QApplication, not QGuiApplication: the settings window uses the desktop style, which needs QtWidgets.
     QApplication app(argc, argv);
@@ -21,6 +22,9 @@ int main(int argc, char *argv[])
     engine.loadFromModule("Island", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;
+    // The QML has its style now; apps started from the island should still get the user's.
+    if (!style.isEmpty())
+        qputenv("QT_STYLE_OVERRIDE", style);
 
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     auto *layer = LayerShellQt::Window::get(window);
