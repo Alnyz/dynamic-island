@@ -131,6 +131,7 @@ Open Settings with the gear button in the panel. It covers skins, style and acce
 - To make one, set the colours and sizes you want in Look, add text, card and button colours or a background picture in Skins, and press "Save as skin…". "Import folder…" adds a skin someone sent you. Right-click one of your own to open its folder or delete it.
 - Skins hold only settings and a picture, never code.
 - Frosted Glass needs KWin's blur effect. How strong the frost looks follows the blur strength slider, which skins don't change because it affects every window.
+- You can also write a skin by hand. [Skin settings](docs/skins.md) lists everything it can change.
 - To add yours to the app, see [Making a skin](CONTRIBUTING.md#making-a-skin).
 
 ### Calendar

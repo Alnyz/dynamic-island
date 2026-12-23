@@ -72,27 +72,7 @@ A skin is a `skin.json` and, if you want, a picture:
 }
 ```
 
-Only `name` is required. Anything left out takes the island's default. Colours are `#rrggbb`.
-
-| In `style` | |
-|---|---|
-| `look` | `notch` or `pill` |
-| `theme` | `dark`, `light` or `system` |
-| `accent`, `color` | the accent and the island's own colour |
-| `textColor`, `dimTextColor`, `cardColor`, `buttonColor` | `""` follows the island's colour |
-| `opacity` | 20 to 100 |
-| `translucent` | `true` blurs what shows through |
-| `glass`, `glassTint` | clear glass on or off, and its tint from 0 to 100 |
-| `coverTint`, `systemIcons`, `systemFont` | `true` or `false` |
-| `background` | the picture's file name: PNG, JPEG or WebP, up to 2 MB and 2560 pixels a side |
-
-| In `shape` | |
-|---|---|
-| `height` | 24 to 48 |
-| `idleWidth` | 100 to 320 |
-| `compactWidth` | 160 to 420 |
-| `radius` | 0 to 20 |
-| `ears` | 0 to 16, the curves at the top of the notch |
+Only `name` is required. [Skin settings](docs/skins.md) lists everything you can set, with the allowed values and defaults.
 
 The picture must be your own or free to share. Say where it's from in the pull request.
 
