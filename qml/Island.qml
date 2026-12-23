@@ -30,7 +30,10 @@ Item {
     property real glassTint: 50
     readonly property bool translucent: glass || fillOpacity < 0.999
     readonly property var solidTheme: L.themeColors(lightTheme, customColor.a > 0 ? customColor : "")
-    readonly property var theme: glass ? L.glassColors(solidTheme) : solidTheme
+    // A skin's own colours ("" follows the theme) and picture.
+    property var skinColors: ({ text: "", dim: "", card: "", button: "" })
+    property url background: ""
+    readonly property var theme: L.skinColors(glass ? L.glassColors(solidTheme) : solidTheme, skinColors, glass)
     // Dark text on a custom colour counts as the light look (it gets the faint edge too).
     readonly property bool lightLook: customColor.a > 0 ? theme.light === true : lightTheme
     palette.window: theme.window
@@ -461,6 +464,41 @@ Item {
         PathLine { x: island.width - edge.inner; y: edge.startY }
     }
 
+    // A skin's picture over the island's colour, as wide as the shape with its curves. Never shown
+    // itself: the shape below is filled with it.
+    Loader {
+        id: picture
+        active: island.background.toString() !== ""
+        readonly property Item fill: item && item.ready ? item : null
+        sourceComponent: ShaderEffect {
+            readonly property bool ready: image.status === Image.Ready
+            readonly property real topAlpha: island.glass ? 1 : island.fillOpacity
+            readonly property real endAlpha: island.glass ? notch.glassEnd : island.fillOpacity
+            readonly property Item source: Item {
+                parent: picture
+                width: island.width + 2 * notch.ear
+                height: island.height
+                visible: false
+                layer.enabled: true
+                Rectangle { anchors.fill: parent; color: island.palette.window }
+                Image {
+                    id: image
+                    anchors.fill: parent
+                    source: island.background
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    // An updated skin keeps its file name.
+                    cache: false
+                }
+            }
+            width: source.width
+            height: source.height
+            visible: false
+            layer.enabled: true
+            fragmentShader: "qrc:/shaders/picture.frag.qsb"
+        }
+    }
+
     // Notch: flush with the screen top, with small curves into the panel. Pill: four rounded corners.
     // Switching shrinks the curves away first, then rounds the top corners.
     Shape {
@@ -496,7 +534,9 @@ Item {
         ShapePath {
             objectName: "islandFill"
             fillColor: Qt.rgba(island.palette.window.r, island.palette.window.g, island.palette.window.b, island.fillOpacity)
-            fillGradient: island.glass ? glassFill : null
+            fillGradient: island.glass && !picture.fill ? glassFill : null
+            fillItem: picture.fill
+            fillTransform: PlanarTransform.fromTranslate(-notch.ear, 0)
             // A thin edge in the cover's colour while the music turn shows; a faint one in the light theme.
             readonly property bool tintEdge: island.coverTinted && island.musicShown
             strokeWidth: tintEdge || island.lightLook ? 1 : -1

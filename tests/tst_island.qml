@@ -1044,6 +1044,37 @@ Item {
             compare(island.palette.window, Qt.color("#000000"))
         }
 
+        function test_skin_colours_reach_the_panel() {
+            const { island } = make(null)
+            island.skinColors = { text: "#eceff4", dim: "#d8dee9", card: "#3b4252", button: "#434c5e" }
+            compare(island.palette.windowText, Qt.color("#eceff4"))
+            compare(island.palette.base, Qt.color("#3b4252"))
+            island.open = true
+            tryCompare(island, "height", island.size.h)
+            compare(findChild(island, "homePanel").palette.button, Qt.color("#434c5e"))
+            island.glass = true
+            verify(island.palette.base.a < 0.2)
+        }
+
+        function test_background_picture() {
+            const { island } = make(null)
+            const fill = findChild(island, "islandFill")
+            compare(fill.fillItem, null)
+            island.background = Qt.resolvedUrl("data/skin.png")
+            tryVerify(() => fill.fillItem !== null)
+            // Wide enough for the notch's curves, which reach past the sides.
+            compare(fill.fillItem.width, island.width + 2 * island.blurEar)
+            // Qt draws a gradient over a picture, so glass has to leave its own out.
+            island.glass = true
+            compare(fill.fillGradient, null)
+            island.background = "file:///nowhere/gone.png"
+            tryVerify(() => fill.fillGradient !== null)
+            island.glass = false
+            tryCompare(fill, "fillItem", null)
+            island.background = ""
+            compare(fill.fillItem, null)
+        }
+
         function test_player_chips_pick_a_player() {
             const { island } = make({ objectName: "brave", identity: "Brave" })
             island.playerChoices = [stage.fakePlayer({ objectName: "brave", identity: "Brave" }), stage.fakePlayer({ objectName: "spotify", identity: "Spotify" })]
@@ -1117,15 +1148,15 @@ Item {
             waitForRendering(island)
             mouseClick(count)
             compare(island.open, true)
+            // Keep the pointer on the panel, or it closes itself while the list loads.
+            mouseMove(island, island.width / 2, 20)
+            tryCompare(island, "hovered", true)
             const panel = findChild(island, "homePanel")
             compare(panel.tab, "updates")
             compare(findChild(island, "updatesTitle").text, "2 updates waiting")
             tryVerify(() => findChild(island, "updateRow1") !== null)
             let asked = 0
             island.upgradeRequested.connect(() => asked++)
-            // Keep the pointer on the panel, or it closes itself during the wait.
-            mouseMove(island, island.width / 2, 20)
-            tryCompare(island, "hovered", true)
             wait(Qt.styleHints.mouseDoubleClickInterval + 50)
             mouseClick(findChild(island, "updatesUpgrade"))
             compare(asked, 1)

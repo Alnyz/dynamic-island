@@ -30,7 +30,7 @@ qt_add_resources(dynamic-island "fonts" PREFIX "/" FILES data/fonts/Inter-Light.
 # Skins ship inside the app, so they can't mix with the user's own in a ~/.local install.
 file(GLOB_RECURSE SKINS RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS skins/*.json skins/*.png skins/*.jpg skins/*.jpeg skins/*.webp)
 qt_add_resources(dynamic-island "skins" PREFIX "/" FILES ${SKINS})
-qt_add_shaders(dynamic-island "shaders" PREFIX "/" FILES shaders/aurora.frag shaders/wave.frag shaders/fireflies.frag)
+qt_add_shaders(dynamic-island "shaders" PREFIX "/" FILES shaders/aurora.frag shaders/wave.frag shaders/fireflies.frag shaders/picture.frag)
 target_link_libraries(dynamic-island PRIVATE Qt6::Widgets Qt6::Quick Qt6::DBus Qt6::Network Qt6::Concurrent KF6::CalendarCore KF6::GuiAddons KF6::ConfigCore KF6::IdleTime KF6::GlobalAccel KF6::WindowSystem PkgConfig::DBUS1 LayerShellQt::Interface)
 
 include(GNUInstallDirs)
