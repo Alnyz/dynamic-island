@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import QtCore
 import org.kde.kirigami as Kirigami
-import Island
 import "logic.js" as L
 
 QQC.ApplicationWindow {
@@ -18,6 +17,8 @@ QQC.ApplicationWindow {
     property var appConfig: null
     // BlurSettings: KWin's blur strength. Passed in, like appConfig, so tests load without it.
     property var blur: null
+    // SkinStore, passed in for the same reason; without it the skins aren't shown.
+    property var skinStore: null
     signal tourRequested()
 
     title: "Dynamic Island settings"
@@ -198,6 +199,15 @@ QQC.ApplicationWindow {
             currentIndex: win.page
             Page {
                 title: "Look"
+                SkinPicker {
+                    id: skinPicker
+                    objectName: "skinPicker"
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.largeSpacing * 3
+                    Layout.rightMargin: Kirigami.Units.largeSpacing * 3
+                    prefs: win.prefs
+                    store: win.skinStore
+                }
                 Kirigami.FormLayout {
                     Layout.fillWidth: true
                     QQC.ButtonGroup { id: lookGroup }
@@ -320,6 +330,54 @@ QQC.ApplicationWindow {
                         title: "Choose the island's colour"
                         selectedColor: win.prefs.style.color || "#000000"
                         onAccepted: win.prefs.style.color = selectedColor.toString().slice(0, 7)
+                    }
+                    ColorRow { Kirigami.FormData.label: "Text colour:"; key: "textColor" }
+                    ColorRow { Kirigami.FormData.label: "Secondary text:"; key: "dimTextColor" }
+                    ColorRow { Kirigami.FormData.label: "Card colour:"; key: "cardColor" }
+                    ColorRow { Kirigami.FormData.label: "Button colour:"; key: "buttonColor" }
+                    RowLayout {
+                        id: pictureRow
+                        objectName: "backgroundPicture"
+                        Kirigami.FormData.label: "Background picture:"
+                        visible: win.skinStore !== null
+                        spacing: 8
+                        property string error: ""
+                        function choose(url) {
+                            error = win.skinStore.checkPicture(url)
+                            if (!error)
+                                win.prefs.style.background = url.toString()
+                        }
+                        QQC.Label {
+                            Layout.maximumWidth: 200
+                            elide: Text.ElideMiddle
+                            text: decodeURIComponent(win.prefs.style.background.split("/").pop()) || "None"
+                        }
+                        QQC.Button {
+                            text: "Choose…"
+                            icon.name: "document-open"
+                            onClicked: pictureDialog.open()
+                        }
+                        QQC.Button {
+                            objectName: "removePicture"
+                            visible: win.prefs.style.background !== ""
+                            text: "Remove"
+                            icon.name: "edit-clear"
+                            onClicked: win.prefs.style.background = ""
+                        }
+                    }
+                    QQC.Label {
+                        objectName: "pictureError"
+                        visible: pictureRow.error !== ""
+                        Layout.maximumWidth: 380
+                        wrapMode: Text.WordWrap
+                        color: Kirigami.Theme.negativeTextColor
+                        text: pictureRow.error
+                    }
+                    FileDialog {
+                        id: pictureDialog
+                        title: "Choose a background picture"
+                        nameFilters: ["Pictures (*.png *.jpg *.jpeg *.webp)"]
+                        onAccepted: pictureRow.choose(selectedFile)
                     }
                     QQC.CheckBox {
                         objectName: "glass"
@@ -1280,6 +1338,47 @@ QQC.ApplicationWindow {
                 text: pageView.title
                 level: 2
             }
+        }
+    }
+
+    // One of the skin's own colours; "" follows the island's colour.
+    component ColorRow: RowLayout {
+        id: colorRow
+        required property string key
+        readonly property string value: win.prefs.style[key]
+        signal picked(string c)
+        onPicked: c => win.prefs.style[key] = c
+        objectName: key
+        spacing: 8
+        Rectangle {
+            visible: colorRow.value !== ""
+            Layout.preferredWidth: 26
+            Layout.preferredHeight: 26
+            radius: 13
+            color: colorRow.value || "transparent"
+            border.width: 1
+            border.color: Kirigami.Theme.disabledTextColor
+        }
+        QQC.Label {
+            visible: colorRow.value === ""
+            text: "Automatic"
+        }
+        QQC.Button {
+            text: "Custom…"
+            icon.name: "color-picker"
+            onClicked: colorDialog.open()
+        }
+        QQC.Button {
+            objectName: "automatic"
+            visible: colorRow.value !== ""
+            text: "Automatic"
+            onClicked: colorRow.picked("")
+        }
+        ColorDialog {
+            id: colorDialog
+            title: "Choose a colour"
+            selectedColor: colorRow.value || "#808080"
+            onAccepted: colorRow.picked(selectedColor.toString().slice(0, 7))
         }
     }
 

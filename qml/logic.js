@@ -741,8 +741,10 @@ function applyLook(prefs, look) {
 // Where a look of the user's own is kept before a skin replaces it: the "My look" in use, else a new one.
 function myLookName(activeKey, skins) {
     const taken = key => skins.find(s => s.key === key)
-    if (/^own:my-look(-\d+)?$/.test(activeKey) && taken(activeKey))
-        return taken(activeKey).name
+    // Named by its folder: the name inside could have been edited, and would lead to another folder.
+    const active = activeKey.match(/^own:my-look(?:-(\d+))?$/)
+    if (active && taken(activeKey))
+        return "My look" + (active[1] ? " " + active[1] : "")
     let n = 1
     while (taken("own:my-look" + (n > 1 ? "-" + n : "")))
         ++n

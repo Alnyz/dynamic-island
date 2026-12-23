@@ -45,6 +45,8 @@ Window {
 
     BlurSettings { id: blurSettings }
 
+    SkinStore { id: skinStore }
+
     IslandFont { system: prefs.style.systemFont }
 
     SettingsWindow {
@@ -54,6 +56,7 @@ Window {
         prayerPlace: prayerTimes.place
         appConfig: AppConfig
         blur: blurSettings
+        skinStore: skinStore
         onTourRequested: {
             settingsWindow.close()
             island.startTour()

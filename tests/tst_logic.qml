@@ -682,6 +682,7 @@ TestCase {
         compare(L.myLookName("nord", []), "My look")
         compare(L.myLookName("nord", [mine]), "My look 2")
         compare(L.myLookName("own:my-look-2", [mine, two]), "My look 2")
+        compare(L.myLookName("own:my-look", [{ key: "own:my-look", name: "Renamed" }]), "My look")
         // Its folder was deleted meanwhile.
         compare(L.myLookName("own:my-look", [two]), "My look")
     }
