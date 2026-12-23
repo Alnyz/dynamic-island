@@ -1,0 +1,13 @@
+{
+  "name": "Dusk",
+  "author": "Dynamic Island",
+  "style": {
+    "accent": "#ff9e64",
+    "color": "#1f1b3a",
+    "textColor": "#fff1e0",
+    "dimTextColor": "#d9c2d6",
+    "cardColor": "#2f2850",
+    "buttonColor": "#40366a",
+    "background": "background.png"
+  }
+}

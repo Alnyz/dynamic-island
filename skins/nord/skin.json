@@ -1,0 +1,12 @@
+{
+  "name": "Nord",
+  "author": "Dynamic Island",
+  "style": {
+    "accent": "#88c0d0",
+    "color": "#2e3440",
+    "textColor": "#eceff4",
+    "dimTextColor": "#d8dee9",
+    "cardColor": "#3b4252",
+    "buttonColor": "#434c5e"
+  }
+}

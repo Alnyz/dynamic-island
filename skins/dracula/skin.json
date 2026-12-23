@@ -1,0 +1,12 @@
+{
+  "name": "Dracula",
+  "author": "Dynamic Island",
+  "style": {
+    "accent": "#bd93f9",
+    "color": "#282a36",
+    "textColor": "#f8f8f2",
+    "dimTextColor": "#6272a4",
+    "cardColor": "#343746",
+    "buttonColor": "#44475a"
+  }
+}

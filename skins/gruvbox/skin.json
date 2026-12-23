@@ -1,0 +1,12 @@
+{
+  "name": "Gruvbox",
+  "author": "Dynamic Island",
+  "style": {
+    "accent": "#fe8019",
+    "color": "#282828",
+    "textColor": "#ebdbb2",
+    "dimTextColor": "#a89984",
+    "cardColor": "#3c3836",
+    "buttonColor": "#504945"
+  }
+}

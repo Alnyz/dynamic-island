@@ -1,0 +1,12 @@
+{
+  "name": "Catppuccin Mocha",
+  "author": "Dynamic Island",
+  "style": {
+    "accent": "#cba6f7",
+    "color": "#1e1e2e",
+    "textColor": "#cdd6f4",
+    "dimTextColor": "#a6adc8",
+    "cardColor": "#313244",
+    "buttonColor": "#45475a"
+  }
+}
