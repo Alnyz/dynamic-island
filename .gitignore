@@ -2,7 +2,7 @@ build/
 # Local tool state and planning notes
 .superpowers/
 .impeccable/
-docs/superpowers/
+docs/
 # Editors
 .vscode/
 .idea/
