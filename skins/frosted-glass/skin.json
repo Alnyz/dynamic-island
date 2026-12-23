@@ -1,0 +1,15 @@
+{
+  "name": "Frosted Glass",
+  "author": "Dynamic Island",
+  "style": {
+    "accent": "#64d2ff",
+    "color": "#3a3f47",
+    "textColor": "#ffffff",
+    "dimTextColor": "#d5dae1",
+    "cardColor": "#4a505a",
+    "buttonColor": "#5a616c",
+    "opacity": 55,
+    "translucent": true
+  },
+  "shape": { "radius": 16 }
+}
