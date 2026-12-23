@@ -34,5 +34,12 @@ Rectangle {
             for (const [x, y] of [[1, 1], [858, 1], [1, 328], [858, 328], [430, 1], [1, 165]])
                 compare(shot.pixel(x, y), Qt.color("#ff0000"), x + "," + y)
         }
+
+        // It's loaded from its own file, so a mistake there would only make it disappear.
+        function test_cover_has_its_shadow() {
+            const shadow = findChild(createTemporaryObject(playerComp, stage), "coverShadow")
+            compare(shadow.status, Loader.Ready)
+            compare(shadow.item.width, 170)
+        }
     }
 }

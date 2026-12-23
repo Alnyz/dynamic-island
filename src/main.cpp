@@ -1,3 +1,6 @@
+#include "appconfig.h"
+#include "plasmasettings.h"
+
 #include <LayerShellQt/Window>
 #include <QApplication>
 #include <QQmlApplicationEngine>
@@ -5,6 +8,16 @@
 
 int main(int argc, char *argv[])
 {
+    // For uninstalling: Plasma's own volume box and popups come back, and nothing starts at login.
+    if (argc > 1 && qstrcmp(argv[1], "--restore-plasma") == 0) {
+        QCoreApplication app(argc, argv);
+        PlasmaSettings plasma;
+        plasma.setOsdEnabled(true);
+        plasma.setPopupsEnabled(true);
+        AppConfig().setAutostart(false);
+        return 0;
+    }
+
     // Qt also takes this widget style as the Qt Quick one, and QML fails to load if there is no such
     // Qt Quick style (Darkly, for one).
     const QByteArray style = qgetenv("QT_STYLE_OVERRIDE");

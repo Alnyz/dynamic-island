@@ -110,12 +110,10 @@ Item {
             Item {
                 width: 170
                 height: 170
-                RectangularShadow {
+                Loader {
+                    objectName: "coverShadow"
                     anchors.fill: parent
-                    offset.y: 14
-                    blur: 40
-                    radius: 16
-                    color: Qt.rgba(0, 0, 0, 0.6)
+                    source: "CoverShadow.qml"
                 }
                 CoverArt {
                     objectName: "musicCover"

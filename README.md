@@ -12,35 +12,50 @@ I wanted something like the Dynamic Island on macOS for my Arch setup, inspired 
 
 ## Install
 
-### Requirements
-
-- KDE Plasma 6 on Wayland. It uses KWin and Plasma services, so it won't work on X11 or other desktops. For Plasma 5 on X11, see the [`port/plasma5-x11`](https://github.com/Alnyz/dynamic-island/tree/port/plasma5-x11) branch, maintained by [@viktorg1](https://github.com/viktorg1).
-- It uses Plasma's private music and volume modules. A Plasma update can change those and break the music or mixer parts.
-- Browser downloads only show if Plasma's browser integration add-on is installed in the browser.
-
-Packages on Arch:
+You need KDE Plasma 6 on Wayland and Qt 6.8 or newer. Paste this in a terminal:
 
 ```sh
-sudo pacman -S --needed cmake ninja qt6-base qt6-declarative qt6-shadertools \
-    layer-shell-qt kirigami kcalendarcore kguiaddons kconfig kidletime kglobalaccel kwindowsystem \
-    plasma-workspace plasma-pa wireplumber networkmanager bluez-utils spectacle
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Alnyz/dynamic-island/main/install.sh)"
 ```
 
-### Build and run
-
-```sh
-cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX="$HOME/.local"
-cmake --build build
-./build/dynamic-island
-```
-
-To install it and add it to the app menu:
-
-```sh
-cmake --install build
-```
+It works on Arch, Fedora, openSUSE, Debian and Ubuntu, and systems based on them. If it says `curl` is missing, install that first, for example with `sudo apt install curl`. It first shows a list of extras to tick, such as Bluetooth, screenshots and the lens effect for glass. Then it gets the packages it needs (this asks for your password), builds the island and starts it. The island itself goes in `~/.local`, only for you.
 
 To start it at login, turn on Settings → General → Start at login.
+
+To update, run the same command again. To remove it, add `-- --uninstall` at the end:
+
+```sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Alnyz/dynamic-island/main/install.sh)" -- --uninstall
+```
+
+If you'd rather read the script first, or change something, get the whole project and run it from there:
+
+```sh
+git clone https://github.com/Alnyz/dynamic-island.git
+cd dynamic-island
+./install.sh
+```
+
+There, `git pull && ./install.sh` updates it and `./install.sh --uninstall` removes it.
+
+Removing it turns Plasma's own volume box and notification popups back on. Your settings, notes and themes stay, and it tells you where they are.
+
+### Good to know
+
+- It uses KWin and Plasma services, so it won't work on X11 or other desktops. For Plasma 5 on X11, see the [`port/plasma5-x11`](https://github.com/Alnyz/dynamic-island/tree/port/plasma5-x11) branch, maintained by [@viktorg1](https://github.com/viktorg1).
+- It uses Plasma's private music and volume modules. A Plasma update can change those and break the music or mixer parts.
+- Browser downloads only show if Plasma's browser integration add-on is installed in the browser.
+- [Better Blur DX](https://github.com/xarblu/kwin-effects-better-blur-dx), for the lens effect, is made by other people. The script can install it on Arch (from the AUR) and Fedora (from COPR). Elsewhere, follow its own steps. After a Plasma update you may need to install it again.
+
+### Build it yourself
+
+On other systems, install the development packages of Qt 6 (Base, Declarative, Shader Tools), LayerShellQt, D-Bus and KDE Frameworks 6 (KCalendarCore, KConfig, KGlobalAccel, KGuiAddons, KIdleTime, KWindowSystem), plus Kirigami, `plasma-workspace` and `plasma-pa`. Then:
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local"
+cmake --build build
+cmake --install build
+```
 
 Run the tests with:
 

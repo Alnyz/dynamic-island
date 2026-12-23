@@ -19,7 +19,7 @@ For anything bigger than a small fix, open an issue first and say what you plan 
 
 ## Building and testing
 
-The packages and build steps are in the [README](README.md#requirements). In short:
+`./install.sh` gets the packages you need. To build by hand, see the [README](README.md#build-it-yourself). In short:
 
 ```sh
 cmake -S . -B build -G Ninja
