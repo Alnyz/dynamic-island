@@ -1216,7 +1216,7 @@ function quakePlace(wilayah) {
     return m ? m[1].trim() : (wilayah || "")
 }
 
-// New earthquakes near you from BMKG's felt list (gempadirasakan.json): from the last 30 minutes,
+// New earthquakes near you from BMKG's felt list: from the last 30 minutes,
 // not shown yet, and close enough to feel. Returns [{ id, magnitude, km, place }].
 function nearbyQuakes(list, lat, lon, now, fired) {
     const out = []

@@ -374,7 +374,9 @@ Window {
                                        link: "https://www.bmkg.go.id/gempabumi/gempabumi-dirasakan" }, 8000)
                 }
             }
-            xhr.open("GET", "https://data.bmkg.go.id/DataMKG/TEWS/gempadirasakan.json")
+            xhr.open("GET", "https://www.bmkg.go.id/publik/gempa/dirasakan")
+            // BMKG refuses Qt's usual "Mozilla/5.0" with a 403.
+            xhr.setRequestHeader("User-Agent", "Qt")
             xhr.send()
         }
     }
