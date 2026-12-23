@@ -9,7 +9,7 @@ QtObject {
 
     readonly property var defaults: ({
         style: { look: "notch", accent: "#0a84ff", coverTint: false, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1, systemIcons: false, glass: false, glassTint: 50, systemFont: false,
-                 skin: "default", textColor: "", dimTextColor: "", cardColor: "", buttonColor: "", background: "" },
+                 appliedTheme: "default", textColor: "", dimTextColor: "", cardColor: "", buttonColor: "", background: "" },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 },
         behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
@@ -32,11 +32,11 @@ QtObject {
         property bool coverTint: prefs.defaults.style.coverTint
         // The pill's level bars follow the sound instead of a loop.
         property bool liveBars: prefs.defaults.style.liveBars
-        // "dark", "light" or "system" (follows Plasma's colour scheme).
+        // The mode: "dark", "light" or "system" (follows Plasma's colour scheme).
         property string theme: prefs.defaults.style.theme
         // Blur what shows through when the island isn't fully opaque.
         property bool translucent: prefs.defaults.style.translucent
-        // "" for the theme's colour, else "#rrggbb".
+        // "" for the dark or light one, else "#rrggbb".
         property string color: prefs.defaults.style.color
         // Percent, 20..100; -1 until first set (see L.islandOpacity).
         property int opacity: prefs.defaults.style.opacity
@@ -47,8 +47,8 @@ QtObject {
         property int glassTint: prefs.defaults.style.glassTint
         // The system's font instead of Inter.
         property bool systemFont: prefs.defaults.style.systemFont
-        // The last skin applied (SkinStore's key). The settings here are what counts: they can be changed after it.
-        property string skin: prefs.defaults.style.skin
+        // The last theme applied (ThemeStore's key). The settings here are what counts: they can be changed after it.
+        property string appliedTheme: prefs.defaults.style.appliedTheme
         // "" to follow the island's colour, else "#rrggbb".
         property string textColor: prefs.defaults.style.textColor
         property string dimTextColor: prefs.defaults.style.dimTextColor

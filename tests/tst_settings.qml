@@ -21,11 +21,11 @@ TestCase {
         SettingsWindow { page: 3; visible: true; height: 1400 }
     }
 
-    // SkinStore without the disk.
+    // ThemeStore without the disk.
     Component {
         id: storeComp
         QtObject {
-            property var skins: [entry("default", false, { name: "Default" }),
+            property var themes: [entry("default", false, { name: "Default" }),
                 entry("frosted-glass", false, { name: "Frosted Glass", style: { accent: "#64d2ff", cardColor: "#4a505a", opacity: 55, translucent: true }, shape: { radius: 16 } }),
                 entry("nord", false, { name: "Nord", author: "Someone", style: { accent: "#88c0d0", color: "#2e3440" } })]
             property var saves: []
@@ -42,34 +42,34 @@ TestCase {
                     throw new Error("saving never ends")
                 if (saveError)
                     return { key: "", error: saveError, exists: false }
-                if (skins.some(s => s.key === key) && !replace)
+                if (themes.some(s => s.key === key) && !replace)
                     return { key, error: "", exists: true }
-                skins = skins.filter(s => s.key !== key).concat([entry(id, true, { name, author, style: look.style, shape: look.shape })])
+                themes = themes.filter(s => s.key !== key).concat([entry(id, true, { name, author, style: look.style, shape: look.shape })])
                 return { key, error: "", exists: false }
             }
             function remove(id) {
                 removed = removed.concat([id])
-                skins = skins.filter(s => s.key !== "own:" + id)
+                themes = themes.filter(s => s.key !== "own:" + id)
                 return ""
             }
             function folderUrl(id) { return "" }
             function checkPicture(url) { return pictureError }
         }
     }
-    function makeSkins() {
+    function makeThemes() {
         const { prefs, win } = make()
         prefs.reset()
         const store = createTemporaryObject(storeComp, tc)
         win.page = 1
-        win.skinStore = store
+        win.themeStore = store
         waitForRendering(win.contentItem)
-        // The row lays itself out again after a new skin joins it.
+        // The row lays itself out again after a new theme joins it.
         const click = id => {
             waitForRendering(win.contentItem, 200)
-            mouseClick(findChild(win.contentItem, "skin-" + id))
+            mouseClick(findChild(win.contentItem, "theme-" + id))
         }
-        const saved = name => L.parseSkin(store.skins.find(s => s.key === "own:" + name).text, prefs.defaults).look
-        return { prefs, win, store, click, saved, picker: findChild(win.contentItem, "skinPicker") }
+        const saved = name => L.parseTheme(store.themes.find(s => s.key === "own:" + name).text, prefs.defaults).look
+        return { prefs, win, store, click, saved, picker: findChild(win.contentItem, "themePicker") }
     }
 
     function make() {
@@ -200,10 +200,10 @@ TestCase {
         compare(prefs.style.coverTint, true)
     }
 
-    function test_theme_settings() {
+    function test_mode_settings() {
         const { prefs, win } = make()
         win.page = 0
-        const picker = findChild(win.contentItem, "themePicker")
+        const picker = findChild(win.contentItem, "modePicker")
         compare(picker.currentValue, "dark")
         prefs.style.theme = "light"
         compare(picker.currentValue, "light")
@@ -313,10 +313,10 @@ TestCase {
         prefs.prayer.adzan = false
     }
 
-    function test_skins_have_their_own_page() {
-        const { win, picker } = makeSkins()
+    function test_themes_have_their_own_page() {
+        const { win, picker } = makeThemes()
         compare(win.pages[0].label, "Look")
-        compare(win.pages[1].label, "Skins")
+        compare(win.pages[1].label, "Themes")
         verify(picker.visible)
         win.page = 0
         verify(!picker.visible)
@@ -324,8 +324,8 @@ TestCase {
         verify(findChild(win.contentItem, "glass").visible)
     }
 
-    function test_click_applies_a_skin() {
-        const { prefs, store, click, picker } = makeSkins()
+    function test_click_applies_a_theme() {
+        const { prefs, store, click, picker } = makeThemes()
         compare(picker.activeKey, "default")
         click("frosted-glass")
         compare(prefs.style.accent, "#64d2ff")
@@ -333,13 +333,13 @@ TestCase {
         compare(prefs.style.opacity, 55)
         compare(prefs.style.translucent, true)
         compare(prefs.shape.radius, 16)
-        compare(prefs.style.skin, "frosted-glass")
+        compare(prefs.style.appliedTheme, "frosted-glass")
         compare(picker.activeKey, "frosted-glass")
         compare(store.saves.length, 0)
     }
 
     function test_changed_look_is_kept() {
-        const { prefs, store, click, saved } = makeSkins()
+        const { prefs, store, click, saved } = makeThemes()
         prefs.style.accent = "#ff375f"
         click("nord")
         click("frosted-glass")
@@ -355,7 +355,7 @@ TestCase {
     }
 
     function test_changing_my_look_updates_it() {
-        const { prefs, store, click, saved, picker } = makeSkins()
+        const { prefs, store, click, saved, picker } = makeThemes()
         prefs.style.accent = "#ff375f"
         click("nord")
         picker.apply("own:my-look")
@@ -363,33 +363,33 @@ TestCase {
         prefs.shape.radius = 3
         click("nord")
         compare(saved("my-look").shape.radius, 3)
-        verify(!store.skins.some(s => s.key === "own:my-look-2"))
+        verify(!store.themes.some(s => s.key === "own:my-look-2"))
     }
 
     // A folder that can't be read isn't listed, but is still in the way.
     function test_my_look_skips_a_hidden_folder() {
-        const { prefs, store, click, saved } = makeSkins()
+        const { prefs, store, click, saved } = makeThemes()
         const broken = { key: "own:my-look", id: "my-look", own: true, text: "{", background: "" }
-        store.skins = store.skins.concat([broken])
+        store.themes = store.themes.concat([broken])
         prefs.style.accent = "#ff375f"
         click("nord")
         compare(saved("my-look-2").style.accent, "#ff375f")
         compare(prefs.style.accent, "#88c0d0")
     }
 
-    // The same, when that folder is the skin in use: its skin.json was broken by hand.
+    // The same, when that folder is the theme in use: its theme.json was broken by hand.
     function test_broken_my_look_in_use() {
-        const { prefs, store, click, saved } = makeSkins()
-        store.skins = store.skins.concat([{ key: "own:my-look", id: "my-look", own: true, text: "{", background: "" }])
-        prefs.style.skin = "own:my-look"
+        const { prefs, store, click, saved } = makeThemes()
+        store.themes = store.themes.concat([{ key: "own:my-look", id: "my-look", own: true, text: "{", background: "" }])
+        prefs.style.appliedTheme = "own:my-look"
         prefs.style.accent = "#ff375f"
         click("nord")
-        compare(prefs.style.skin, "nord")
+        compare(prefs.style.appliedTheme, "nord")
         compare(saved("my-look-2").style.accent, "#ff375f")
     }
 
     function test_old_config_look_is_kept() {
-        const { prefs, click, saved } = makeSkins()
+        const { prefs, click, saved } = makeThemes()
         prefs.style.opacity = -1
         prefs.style.translucent = true
         click("nord")
@@ -398,61 +398,61 @@ TestCase {
     }
 
     function test_failed_save_keeps_the_look() {
-        const { prefs, win, store, click } = makeSkins()
+        const { prefs, win, store, click } = makeThemes()
         prefs.style.accent = "#ff375f"
         store.saveError = "The disk is full."
         click("nord")
         compare(prefs.style.accent, "#ff375f")
-        compare(prefs.style.skin, "default")
-        const label = findChild(win.contentItem, "skinError")
+        compare(prefs.style.appliedTheme, "default")
+        const label = findChild(win.contentItem, "themeError")
         verify(label.visible)
         compare(label.text, "The disk is full.")
         store.saveError = ""
         click("nord")
         verify(!label.visible)
-        compare(prefs.style.skin, "nord")
+        compare(prefs.style.appliedTheme, "nord")
     }
 
     function test_ring_goes_away_after_a_change() {
-        const { prefs, click, picker } = makeSkins()
+        const { prefs, click, picker } = makeThemes()
         click("nord")
         prefs.shape.radius = 5
         compare(picker.activeKey, "")
     }
 
-    function test_skin_with_the_keyboard() {
-        const { prefs, win } = makeSkins()
+    function test_theme_with_the_keyboard() {
+        const { prefs, win } = makeThemes()
         // Saving "My look" rebuilds the row; the focus stays where it was.
         prefs.style.accent = "#ff375f"
-        findChild(win.contentItem, "skin-nord").forceActiveFocus(Qt.TabFocusReason)
+        findChild(win.contentItem, "theme-nord").forceActiveFocus(Qt.TabFocusReason)
         keyClick(Qt.Key_Space)
-        compare(prefs.style.skin, "nord")
+        compare(prefs.style.appliedTheme, "nord")
         verify(win.activeFocusItem !== null)
-        compare(win.activeFocusItem.objectName, "skin-nord")
+        compare(win.activeFocusItem.objectName, "theme-nord")
     }
 
     function test_save_as_asks_before_replacing() {
-        const { prefs, store, picker } = makeSkins()
+        const { prefs, store, picker } = makeThemes()
         prefs.style.accent = "#ff375f"
         picker.saveAs("Sea", "Me", false)
-        compare(prefs.style.skin, "own:sea")
+        compare(prefs.style.appliedTheme, "own:sea")
         compare(picker.activeKey, "own:sea")
         prefs.style.accent = "#30d158"
         picker.saveAs("Sea", "Me", false)
         verify(picker.asking)
-        // Another name can lead to the same folder; what counts is the skin that would go.
+        // Another name can lead to the same folder; what counts is the theme that would go.
         verify(picker.questionText.includes("“Sea”"))
         picker.saveAs("sea", "Me", false)
         verify(picker.questionText.includes("“Sea”"), picker.questionText)
-        compare(L.parseSkin(store.skins[3].text, prefs.defaults).look.style.accent, "#ff375f")
+        compare(L.parseTheme(store.themes[3].text, prefs.defaults).look.style.accent, "#ff375f")
         picker.confirm()
         compare(store.saves[store.saves.length - 1].replace, true)
-        compare(L.parseSkin(store.skins[3].text, prefs.defaults).look.style.accent, "#30d158")
+        compare(L.parseTheme(store.themes[3].text, prefs.defaults).look.style.accent, "#30d158")
     }
 
-    function test_deleting_a_skin_drops_its_picture() {
-        const { prefs, store, picker } = makeSkins()
-        store.skins = store.skins.concat([store.entry("sea", true, { name: "Sea", style: { accent: "#ff375f", background: "file:///own/sea/background.png" } })])
+    function test_deleting_a_theme_drops_its_picture() {
+        const { prefs, store, picker } = makeThemes()
+        store.themes = store.themes.concat([store.entry("sea", true, { name: "Sea", style: { accent: "#ff375f", background: "file:///own/sea/background.png" } })])
         picker.apply("own:sea")
         compare(prefs.style.background, "file:///own/sea/background.png")
         // Its picture has been replaced since, which changes only the version in the address.
@@ -466,7 +466,7 @@ TestCase {
     }
 
     function test_colour_rows() {
-        const { prefs, win } = makeSkins()
+        const { prefs, win } = makeThemes()
         const row = findChild(win.contentItem, "cardColor"), auto = findChild(row, "automatic")
         verify(!auto.visible)
         row.picked("#3b4252")
@@ -478,7 +478,7 @@ TestCase {
     }
 
     function test_picture_row() {
-        const { prefs, win, store } = makeSkins()
+        const { prefs, win, store } = makeThemes()
         const row = findChild(win.contentItem, "backgroundPicture"), error = findChild(win.contentItem, "pictureError")
         store.pictureError = "The picture is larger than 2 MB."
         row.choose("file:///big.png")
@@ -493,9 +493,9 @@ TestCase {
         compare(prefs.style.background, "")
     }
 
-    function test_skins_hidden_without_a_store() {
+    function test_themes_hidden_without_a_store() {
         const { win } = make()
         win.page = 1
-        verify(!findChild(win.contentItem, "skinPicker").visible)
+        verify(!findChild(win.contentItem, "themePicker").visible)
     }
 }

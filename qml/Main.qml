@@ -45,7 +45,7 @@ Window {
 
     BlurSettings { id: blurSettings }
 
-    SkinStore { id: skinStore }
+    ThemeStore { id: themeStore }
 
     IslandFont { system: prefs.style.systemFont }
 
@@ -56,7 +56,7 @@ Window {
         prayerPlace: prayerTimes.place
         appConfig: AppConfig
         blur: blurSettings
-        skinStore: skinStore
+        themeStore: themeStore
         onTourRequested: {
             settingsWindow.close()
             island.startTour()
@@ -574,7 +574,7 @@ Window {
         lightTheme: prefs.style.theme === "light" || (prefs.style.theme === "system" && Kirigami.Theme.backgroundColor.hslLightness > 0.5)
         customColor: prefs.style.color || "transparent"
         fillOpacity: L.islandOpacity(prefs.style.opacity, prefs.style.translucent) / 100
-        skinColors: ({ text: prefs.style.textColor, dim: prefs.style.dimTextColor, card: prefs.style.cardColor, button: prefs.style.buttonColor })
+        ownColors: ({ text: prefs.style.textColor, dim: prefs.style.dimTextColor, card: prefs.style.cardColor, button: prefs.style.buttonColor })
         background: prefs.style.background
         glass: prefs.style.glass
         glassTint: prefs.style.glassTint

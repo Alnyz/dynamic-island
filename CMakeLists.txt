@@ -20,16 +20,16 @@ qt_add_executable(dynamic-island src/main.cpp)
 file(GLOB ICONS RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS data/icons/*.svg)
 qt_add_qml_module(dynamic-island
     URI Island
-    SOURCES src/inputregion.h src/inputregion.cpp src/notifier.h src/notifier.cpp src/systemstatus.h src/systemstatus.cpp src/systemstats.h src/systemstats.cpp src/appconfig.h src/appconfig.cpp src/calendarsource.h src/calendarsource.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/notesstore.h src/notesstore.cpp src/todostore.h src/todostore.cpp src/covercolor.h src/covercolor.cpp src/blursettings.h src/blursettings.cpp src/windowactivator.h src/windowactivator.cpp src/notificationwatcher.h src/notificationwatcher.cpp src/notificationlog.h src/notificationlog.cpp src/bluetoothwatcher.h src/bluetoothwatcher.cpp src/plasmasettings.h src/plasmasettings.cpp src/camerawatcher.h src/camerawatcher.cpp src/capslockwatcher.h src/capslockwatcher.cpp src/updateswatcher.h src/updateswatcher.cpp src/jobwatcher.h src/jobwatcher.cpp src/fullscreenwatcher.h src/fullscreenwatcher.cpp src/panelshortcut.h src/panelshortcut.cpp src/mpriseeks.h src/mpriseeks.cpp src/islandfont.h src/islandfont.cpp src/soundplayer.h src/soundplayer.cpp src/skinstore.h src/skinstore.cpp
-    QML_FILES qml/Main.qml qml/logic.js qml/PlayerSource.qml qml/MprisPlayers.qml qml/Bars.qml qml/Island.qml qml/ControlButton.qml qml/GlyphIcon.qml qml/CoverArt.qml qml/MusicPlayer.qml qml/HomePanel.qml qml/TimerModel.qml qml/TimerCard.qml qml/QuickButtons.qml qml/weather.js qml/WeatherSource.qml qml/WeatherCard.qml qml/MonthCalendar.qml qml/UpNext.qml qml/MusicCard.qml qml/Prefs.qml qml/Tape.qml qml/TimerTab.qml qml/Pill.qml qml/PixelCat.qml qml/IdleArt.qml qml/VolumeSlider.qml qml/Mixer.qml qml/SoundSource.qml qml/SettingsWindow.qml qml/ClipboardTab.qml qml/NotesTab.qml qml/AlertView.qml qml/ShelfTab.qml qml/QuickLinksTab.qml qml/ColorTab.qml qml/JobsModel.qml qml/NotificationHistory.qml qml/NotificationsTab.qml qml/TodoList.qml qml/LyricsSource.qml qml/LyricsView.qml qml/UpdatesTab.qml qml/Slide.qml qml/TourCard.qml qml/PillMenu.qml qml/PeekSeekBar.qml qml/LivePosition.qml qml/CoverFlyer.qml qml/BluetoothDevices.qml qml/PrayerCard.qml qml/PrayerSource.qml qml/SystemTab.qml qml/SkinPicker.qml
+    SOURCES src/inputregion.h src/inputregion.cpp src/notifier.h src/notifier.cpp src/systemstatus.h src/systemstatus.cpp src/systemstats.h src/systemstats.cpp src/appconfig.h src/appconfig.cpp src/calendarsource.h src/calendarsource.cpp src/clipboardhistory.h src/clipboardhistory.cpp src/notesstore.h src/notesstore.cpp src/todostore.h src/todostore.cpp src/covercolor.h src/covercolor.cpp src/blursettings.h src/blursettings.cpp src/windowactivator.h src/windowactivator.cpp src/notificationwatcher.h src/notificationwatcher.cpp src/notificationlog.h src/notificationlog.cpp src/bluetoothwatcher.h src/bluetoothwatcher.cpp src/plasmasettings.h src/plasmasettings.cpp src/camerawatcher.h src/camerawatcher.cpp src/capslockwatcher.h src/capslockwatcher.cpp src/updateswatcher.h src/updateswatcher.cpp src/jobwatcher.h src/jobwatcher.cpp src/fullscreenwatcher.h src/fullscreenwatcher.cpp src/panelshortcut.h src/panelshortcut.cpp src/mpriseeks.h src/mpriseeks.cpp src/islandfont.h src/islandfont.cpp src/soundplayer.h src/soundplayer.cpp src/themestore.h src/themestore.cpp
+    QML_FILES qml/Main.qml qml/logic.js qml/PlayerSource.qml qml/MprisPlayers.qml qml/Bars.qml qml/Island.qml qml/ControlButton.qml qml/GlyphIcon.qml qml/CoverArt.qml qml/MusicPlayer.qml qml/HomePanel.qml qml/TimerModel.qml qml/TimerCard.qml qml/QuickButtons.qml qml/weather.js qml/WeatherSource.qml qml/WeatherCard.qml qml/MonthCalendar.qml qml/UpNext.qml qml/MusicCard.qml qml/Prefs.qml qml/Tape.qml qml/TimerTab.qml qml/Pill.qml qml/PixelCat.qml qml/IdleArt.qml qml/VolumeSlider.qml qml/Mixer.qml qml/SoundSource.qml qml/SettingsWindow.qml qml/ClipboardTab.qml qml/NotesTab.qml qml/AlertView.qml qml/ShelfTab.qml qml/QuickLinksTab.qml qml/ColorTab.qml qml/JobsModel.qml qml/NotificationHistory.qml qml/NotificationsTab.qml qml/TodoList.qml qml/LyricsSource.qml qml/LyricsView.qml qml/UpdatesTab.qml qml/Slide.qml qml/TourCard.qml qml/PillMenu.qml qml/PeekSeekBar.qml qml/LivePosition.qml qml/CoverFlyer.qml qml/BluetoothDevices.qml qml/PrayerCard.qml qml/PrayerSource.qml qml/SystemTab.qml qml/ThemePicker.qml
     RESOURCES ${ICONS}
 )
 target_include_directories(dynamic-island PRIVATE src)
 qt_add_resources(dynamic-island "kwin" PREFIX "/" FILES data/kwin/fullscreen.js data/prayer.svg)
 qt_add_resources(dynamic-island "fonts" PREFIX "/" FILES data/fonts/Inter-Light.ttf data/fonts/Inter-Regular.ttf data/fonts/Inter-Medium.ttf data/fonts/Inter-SemiBold.ttf data/fonts/Inter-Bold.ttf)
-# Skins ship inside the app, so they can't mix with the user's own in a ~/.local install.
-file(GLOB_RECURSE SKINS RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS skins/*.json skins/*.png skins/*.jpg skins/*.jpeg skins/*.webp)
-qt_add_resources(dynamic-island "skins" PREFIX "/" FILES ${SKINS})
+# Themes ship inside the app, so they can't mix with the user's own in a ~/.local install.
+file(GLOB_RECURSE THEMES RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS themes/*.json themes/*.png themes/*.jpg themes/*.jpeg themes/*.webp)
+qt_add_resources(dynamic-island "themes" PREFIX "/" FILES ${THEMES})
 qt_add_shaders(dynamic-island "shaders" PREFIX "/" FILES shaders/aurora.frag shaders/wave.frag shaders/fireflies.frag shaders/picture.frag)
 target_link_libraries(dynamic-island PRIVATE Qt6::Widgets Qt6::Quick Qt6::DBus Qt6::Network Qt6::Concurrent KF6::CalendarCore KF6::GuiAddons KF6::ConfigCore KF6::IdleTime KF6::GlobalAccel KF6::WindowSystem PkgConfig::DBUS1 LayerShellQt::Interface)
 
@@ -42,7 +42,7 @@ enable_testing()
 find_program(QMLTESTRUNNER qmltestrunner HINTS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib/qt6/bin REQUIRED)
 add_test(NAME qml COMMAND ${QMLTESTRUNNER} -input ${CMAKE_SOURCE_DIR}/tests -import ${CMAKE_BINARY_DIR})
 # Hidden window: the tests simulate the mouse, and a visible one pops up on screen and catches the real pointer.
-# The skins test reads skins/*/skin.json.
+# The themes test reads themes/*/theme.json.
 set_tests_properties(qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QML_XHR_ALLOW_FILE_READ=1")
 
 configure_file(data/dynamic-island.desktop.in dynamic-island.desktop @ONLY)
@@ -83,11 +83,11 @@ target_include_directories(tst_notes PRIVATE src)
 target_link_libraries(tst_notes PRIVATE Qt6::Test Qt6::Qml)
 add_test(NAME cpp_notes COMMAND tst_notes)
 
-qt_add_executable(tst_skinstore tests/cpp/tst_skinstore.cpp src/skinstore.cpp src/skinstore.h)
-target_include_directories(tst_skinstore PRIVATE src)
-target_compile_definitions(tst_skinstore PRIVATE SKINS_DIR="${CMAKE_SOURCE_DIR}/skins")
-target_link_libraries(tst_skinstore PRIVATE Qt6::Test Qt6::Gui Qt6::Qml)
-add_test(NAME cpp_skinstore COMMAND tst_skinstore)
+qt_add_executable(tst_themestore tests/cpp/tst_themestore.cpp src/themestore.cpp src/themestore.h)
+target_include_directories(tst_themestore PRIVATE src)
+target_compile_definitions(tst_themestore PRIVATE THEMES_DIR="${CMAKE_SOURCE_DIR}/themes")
+target_link_libraries(tst_themestore PRIVATE Qt6::Test Qt6::Gui Qt6::Qml)
+add_test(NAME cpp_themestore COMMAND tst_themestore)
 
 qt_add_executable(tst_todo tests/cpp/tst_todo.cpp src/todostore.cpp src/todostore.h)
 target_include_directories(tst_todo PRIVATE src)

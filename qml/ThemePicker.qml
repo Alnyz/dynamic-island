@@ -6,19 +6,19 @@ import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 import "logic.js" as L
 
-// Settings → Skins: a preview each, plus saving, importing and deleting the user's own.
-// store is SkinStore, or a fake in tests.
+// Settings → Themes: a preview each, plus saving, importing and deleting the user's own.
+// store is ThemeStore, or a fake in tests.
 ColumnLayout {
     id: picker
 
     required property var prefs
     property var store: null
 
-    // Skins that can be read: [{ key, id, own, name, author, look }].
-    readonly property var skins: {
+    // Themes that can be read: [{ key, id, own, name, author, look }].
+    readonly property var themes: {
         const out = []
-        for (const s of store && prefs ? store.skins : []) {
-            const read = L.parseSkin(s.text, prefs.defaults)
+        for (const s of store && prefs ? store.themes : []) {
+            const read = L.parseTheme(s.text, prefs.defaults)
             if (!read)
                 continue
             read.look.style.background = s.background
@@ -26,29 +26,29 @@ ColumnLayout {
         }
         return out
     }
-    // The applied skin, until something about the look is changed.
+    // The applied theme, until something about the look is changed.
     readonly property string activeKey: {
-        const skin = prefs ? find(prefs.style.skin) : null
-        return skin && L.sameLook(L.currentLook(prefs), skin.look) ? skin.key : ""
+        const theme = prefs ? find(prefs.style.appliedTheme) : null
+        return theme && L.sameLook(L.currentLook(prefs), theme.look) ? theme.key : ""
     }
     property string error: ""
 
-    function find(key) { return skins.find(s => s.key === key) || null }
+    function find(key) { return themes.find(s => s.key === key) || null }
 
-    // A look that is in no skin is saved first, so one click never loses what the user set up.
+    // A look that is in no theme is saved first, so one click never loses what the user set up.
     function keepLook() {
         const look = L.currentLook(prefs)
-        if (skins.some(s => L.sameLook(s.look, look)))
+        if (themes.some(s => L.sameLook(s.look, look)))
             return ""
-        const known = skins.slice()
-        let active = prefs.style.skin
+        const known = themes.slice()
+        let active = prefs.style.appliedTheme
         for (;;) {
             const name = L.myLookName(active, known)
             const key = "own:" + name.toLowerCase().replace(/ /g, "-")
             const saved = store.save(name, "", look, key === active && find(key) !== null)
             if (!saved.exists)
                 return saved.error
-            // A folder that isn't listed, because its skin can't be read. Leave it alone, even if it's the one in use.
+            // A folder that isn't listed, because its theme can't be read. Leave it alone, even if it's the one in use.
             active = ""
             known.push({ key: key, name: name })
         }
@@ -56,11 +56,11 @@ ColumnLayout {
 
     function apply(key) {
         error = keepLook()
-        const skin = find(key)
-        if (error || !skin)
+        const theme = find(key)
+        if (error || !theme)
             return
-        L.applyLook(prefs, skin.look)
-        prefs.style.skin = key
+        L.applyLook(prefs, theme.look)
+        prefs.style.appliedTheme = key
     }
 
     // Saving a look first rebuilds the previews; the one picked with the keyboard keeps the focus.
@@ -76,12 +76,12 @@ ColumnLayout {
         error = saved.error
         if (saved.exists)
             askReplace(saved.key, () => saveAs(name, author, true))
-        const skin = saved.exists || saved.error ? null : find(saved.key)
-        if (!skin)
+        const theme = saved.exists || saved.error ? null : find(saved.key)
+        if (!theme)
             return
-        prefs.style.skin = skin.key
-        prefs.style.background = skin.look.style.background
-        openFolder(skin.id)
+        prefs.style.appliedTheme = theme.key
+        prefs.style.background = theme.look.style.background
+        openFolder(theme.id)
     }
 
     function importFrom(folder, replace) {
@@ -91,18 +91,18 @@ ColumnLayout {
             askReplace(read.key, () => importFrom(folder, true))
     }
 
-    // Names the skin that would go: another name can lead to the same folder.
+    // Names the theme that would go: another name can lead to the same folder.
     function askReplace(key, action) {
         const old = find(key)
-        ask("This replaces your skin “" + (old ? old.name : key.replace("own:", "")) + "”.", "Replace", action)
+        ask("This replaces your theme “" + (old ? old.name : key.replace("own:", "")) + "”.", "Replace", action)
     }
 
     function askRemove(key) {
-        const skin = find(key)
-        ask("Delete your skin “" + skin.name + "”?", "Delete", () => {
-            error = store.remove(skin.id)
+        const theme = find(key)
+        ask("Delete your theme “" + theme.name + "”?", "Delete", () => {
+            error = store.remove(theme.id)
             // Its picture went with it.
-            if (!error && skin.look.style.background && L.samePicture(prefs.style.background, skin.look.style.background))
+            if (!error && theme.look.style.background && L.samePicture(prefs.style.background, theme.look.style.background))
                 prefs.style.background = ""
         })
     }
@@ -131,7 +131,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Kirigami.Units.largeSpacing
         Repeater {
-            model: picker.skins
+            model: picker.themes
             delegate: Preview {}
         }
     }
@@ -139,13 +139,13 @@ ColumnLayout {
     RowLayout {
         spacing: Kirigami.Units.smallSpacing
         QQC.Button {
-            text: "Save as skin…"
+            text: "Save as theme…"
             icon.name: "document-save-as"
             onClicked: {
-                skinName.text = ""
-                skinAuthor.text = ""
+                themeName.text = ""
+                themeAuthor.text = ""
                 saveDialog.open()
-                skinName.forceActiveFocus()
+                themeName.forceActiveFocus()
             }
         }
         QQC.Button {
@@ -156,7 +156,7 @@ ColumnLayout {
     }
 
     QQC.Label {
-        objectName: "skinError"
+        objectName: "themeError"
         visible: picker.error !== ""
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
@@ -166,37 +166,37 @@ ColumnLayout {
 
     FolderDialog {
         id: folderDialog
-        title: "Choose a skin's folder"
+        title: "Choose a theme's folder"
         onAccepted: picker.importFrom(selectedFolder, false)
     }
 
     QQC.Dialog {
         id: saveDialog
-        title: "Save as skin"
+        title: "Save as theme"
         parent: QQC.Overlay.overlay
         anchors.centerIn: parent
         modal: true
         width: 380
         standardButtons: QQC.Dialog.Save | QQC.Dialog.Cancel
-        onAccepted: picker.saveAs(skinName.text.trim(), skinAuthor.text.trim(), false)
+        onAccepted: picker.saveAs(themeName.text.trim(), themeAuthor.text.trim(), false)
         Binding {
             target: saveDialog.standardButton(QQC.Dialog.Save)
             property: "enabled"
-            value: skinName.text.trim() !== ""
+            value: themeName.text.trim() !== ""
         }
         Kirigami.FormLayout {
             QQC.TextField {
-                id: skinName
+                id: themeName
                 Kirigami.FormData.label: "Name:"
                 maximumLength: 40
                 onAccepted: if (text.trim()) saveDialog.accept()
             }
             QQC.TextField {
-                id: skinAuthor
+                id: themeAuthor
                 Kirigami.FormData.label: "Made by:"
                 placeholderText: "Optional"
                 maximumLength: 40
-                onAccepted: if (skinName.text.trim()) saveDialog.accept()
+                onAccepted: if (themeName.text.trim()) saveDialog.accept()
             }
         }
     }
@@ -244,9 +244,9 @@ ColumnLayout {
         readonly property var look: modelData.look.style
         readonly property var shape: modelData.look.shape
         readonly property bool active: picker.activeKey === modelData.key
-        readonly property bool light: look.theme === "light" || (look.theme === "system" && Kirigami.Theme.backgroundColor.hslLightness > 0.5)
+        readonly property bool light: look.mode === "light" || (look.mode === "system" && Kirigami.Theme.backgroundColor.hslLightness > 0.5)
         readonly property var solid: L.themeColors(light, look.color)
-        readonly property var colors: L.skinColors(look.glass ? L.glassColors(solid) : solid,
+        readonly property var colors: L.ownColors(look.glass ? L.glassColors(solid) : solid,
             { text: look.textColor, dim: look.dimTextColor, card: look.cardColor, button: look.buttonColor }, look.glass)
 
         function openMenu(x, y) {
@@ -254,7 +254,7 @@ ColumnLayout {
             menu.popup(preview, x, y)
         }
 
-        objectName: "skin-" + (modelData.own ? "own-" : "") + modelData.id
+        objectName: "theme-" + (modelData.own ? "own-" : "") + modelData.id
         text: modelData.name
         width: 124
         focusPolicy: Qt.StrongFocus

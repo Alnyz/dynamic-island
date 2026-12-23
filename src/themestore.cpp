@@ -1,4 +1,4 @@
-#include "skinstore.h"
+#include "themestore.h"
 
 #include <QBuffer>
 #include <QCryptographicHash>
@@ -23,14 +23,14 @@ bool validId(const QString &id)
     return valid.match(id).hasMatch();
 }
 
-// A folder name for a skin's name. Names with no Latin letters get one made from the name itself.
+// A folder name for a theme's name. Names with no Latin letters get one made from the name itself.
 QString idFor(const QString &name)
 {
     static const QRegularExpression other(u"[^a-z0-9]+"_s);
     static const QRegularExpression edges(u"^-+|-+$"_s);
     QString id = name.toLower().replace(other, u"-"_s).remove(edges).left(40).remove(edges);
     if (id.isEmpty())
-        id = u"skin-"_s + QString::fromLatin1(QCryptographicHash::hash(name.toUtf8(), QCryptographicHash::Sha1).toHex().left(8));
+        id = u"theme-"_s + QString::fromLatin1(QCryptographicHash::hash(name.toUtf8(), QCryptographicHash::Sha1).toHex().left(8));
     return id;
 }
 
@@ -44,14 +44,14 @@ QUrl urlOf(const QString &path)
     return path.startsWith(u':') ? QUrl(u"qrc"_s + path) : QUrl::fromLocalFile(path);
 }
 
-// Reads a picture a skin may use; gives an error for the user, or "". The type comes from the
+// Reads a picture a theme may use; gives an error for the user, or "". The type comes from the
 // content, since a file can be called anything.
 QString readPicture(const QString &path, QByteArray &data, QString &suffix)
 {
     QFile file(path);
     if (!QFileInfo(path).isFile() || !file.open(QIODevice::ReadOnly))
         return u"The picture can't be opened."_s;
-    if (file.size() > SkinStore::kMaxPictureBytes)
+    if (file.size() > ThemeStore::kMaxPictureBytes)
         return u"The picture is larger than 2 MB."_s;
     data = file.readAll();
     QBuffer buffer(&data);
@@ -64,7 +64,7 @@ QString readPicture(const QString &path, QByteArray &data, QString &suffix)
     const QSize size = reader.size();
     if (size.isEmpty())
         return u"The picture can't be opened."_s;
-    if (size.width() > SkinStore::kMaxPictureSide || size.height() > SkinStore::kMaxPictureSide)
+    if (size.width() > ThemeStore::kMaxPictureSide || size.height() > ThemeStore::kMaxPictureSide)
         return u"The picture is larger than 2560 pixels on a side."_s;
     suffix = format == "jpeg" ? u"jpg"_s : QString::fromLatin1(format);
     return {};
@@ -78,24 +78,24 @@ struct Folder {
 
 QString readFolder(const QString &path, Folder &out)
 {
-    const QFileInfo info(path + u"/skin.json"_s);
+    const QFileInfo info(path + u"/theme.json"_s);
     QFile file(info.filePath());
     if (!info.isFile() || info.isSymLink() || !file.open(QIODevice::ReadOnly))
-        return u"There is no skin.json in this folder."_s;
-    if (file.size() > SkinStore::kMaxJsonBytes)
-        return u"Its skin.json is larger than 64 KB."_s;
+        return u"There is no theme.json in this folder."_s;
+    if (file.size() > ThemeStore::kMaxJsonBytes)
+        return u"Its theme.json is larger than 64 KB."_s;
     out.json = file.readAll();
-    const QJsonObject skin = QJsonDocument::fromJson(out.json).object();
-    if (skin.isEmpty())
-        return u"Its skin.json can't be read."_s;
-    if (skin.value("name"_L1).toString().trimmed().isEmpty())
-        return u"Its skin.json has no name."_s;
-    out.pictureName = skin.value("style"_L1).toObject().value("background"_L1).toString();
+    const QJsonObject theme = QJsonDocument::fromJson(out.json).object();
+    if (theme.isEmpty())
+        return u"Its theme.json can't be read."_s;
+    if (theme.value("name"_L1).toString().trimmed().isEmpty())
+        return u"Its theme.json has no name."_s;
+    out.pictureName = theme.value("style"_L1).toObject().value("background"_L1).toString();
     if (out.pictureName.isEmpty())
         return {};
     // Only a file of its own: never a path out of the folder, or a link to somewhere else.
     if (out.pictureName.contains(u'/') || QFileInfo(path + u'/' + out.pictureName).isSymLink())
-        return u"Its picture must be a file inside the skin's folder."_s;
+        return u"Its picture must be a file inside the theme's folder."_s;
     QString suffix;
     return readPicture(path + u'/' + out.pictureName, out.picture, suffix);
 }
@@ -112,12 +112,12 @@ bool put(const QString &path, const QByteArray &data)
 }
 }
 
-SkinStore::SkinStore(QObject *parent)
-    : SkinStore(u":/skins"_s, QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/dynamic-island/skins"_s, parent)
+ThemeStore::ThemeStore(QObject *parent)
+    : ThemeStore(u":/themes"_s, QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/dynamic-island/themes"_s, parent)
 {
 }
 
-SkinStore::SkinStore(const QString &shippedDir, const QString &ownDir, QObject *parent)
+ThemeStore::ThemeStore(const QString &shippedDir, const QString &ownDir, QObject *parent)
     : QObject(parent)
     , m_shippedDir(shippedDir)
     , m_ownDir(ownDir)
@@ -125,7 +125,7 @@ SkinStore::SkinStore(const QString &shippedDir, const QString &ownDir, QObject *
     scan();
 }
 
-void SkinStore::scan()
+void ThemeStore::scan()
 {
     QVariantList found;
     const auto add = [&found](const QString &dir, bool own) {
@@ -159,15 +159,15 @@ void SkinStore::scan()
     };
     add(m_shippedDir, false);
     add(m_ownDir, true);
-    m_skins = found;
-    Q_EMIT skinsChanged();
+    m_themes = found;
+    Q_EMIT themesChanged();
 }
 
-QVariantMap SkinStore::save(const QString &name, const QString &author, const QVariantMap &look, bool replace)
+QVariantMap ThemeStore::save(const QString &name, const QString &author, const QVariantMap &look, bool replace)
 {
     const QString title = name.trimmed();
     if (title.isEmpty())
-        return failed(u"The skin needs a name."_s);
+        return failed(u"The theme needs a name."_s);
     QVariantMap style = look.value(u"style"_s).toMap();
     const QString source = pathOf(QUrl(style.value(u"background"_s).toString()));
     QByteArray picture;
@@ -190,7 +190,7 @@ QVariantMap SkinStore::save(const QString &name, const QString &author, const QV
     return write(idFor(title), QJsonDocument(json).toJson(), pictureName, picture, replace);
 }
 
-QVariantMap SkinStore::importFolder(const QUrl &folder, bool replace)
+QVariantMap ThemeStore::importFolder(const QUrl &folder, bool replace)
 {
     const QString path = QDir::cleanPath(folder.toLocalFile());
     Folder read;
@@ -200,20 +200,20 @@ QVariantMap SkinStore::importFolder(const QUrl &folder, bool replace)
     return write(idFor(QFileInfo(path).fileName()), read.json, read.pictureName, read.picture, replace);
 }
 
-// The new folder is complete before it takes the old one's place, so a full disk never leaves half a skin.
-QVariantMap SkinStore::write(const QString &id, const QByteArray &json, const QString &pictureName, const QByteArray &picture, bool replace)
+// The new folder is complete before it takes the old one's place, so a full disk never leaves half a theme.
+QVariantMap ThemeStore::write(const QString &id, const QByteArray &json, const QString &pictureName, const QByteArray &picture, bool replace)
 {
     const QString target = m_ownDir + u'/' + id;
     const bool exists = QFileInfo::exists(target);
     if (exists && !replace)
         return {{u"key"_s, u"own:"_s + id}, {u"error"_s, QString()}, {u"exists"_s, true}};
-    const QString error = u"The skin can't be saved in "_s + m_ownDir + u'.';
+    const QString error = u"The theme can't be saved in "_s + m_ownDir + u'.';
     QDir dir;
     if (!dir.mkpath(m_ownDir))
         return failed(error);
     QTemporaryDir work(m_ownDir + u"/.new-XXXXXX"_s);
     const QString fresh = work.filePath(u"new"_s), old = work.filePath(u"old"_s);
-    if (!work.isValid() || !dir.mkdir(fresh) || !put(fresh + u"/skin.json"_s, json)
+    if (!work.isValid() || !dir.mkdir(fresh) || !put(fresh + u"/theme.json"_s, json)
         || (!pictureName.isEmpty() && !put(fresh + u'/' + pictureName, picture)))
         return failed(error);
     if (exists && !dir.rename(target, old))
@@ -227,23 +227,23 @@ QVariantMap SkinStore::write(const QString &id, const QByteArray &json, const QS
     return {{u"key"_s, u"own:"_s + id}, {u"error"_s, QString()}, {u"exists"_s, false}};
 }
 
-QString SkinStore::remove(const QString &id)
+QString ThemeStore::remove(const QString &id)
 {
     const QString path = m_ownDir + u'/' + id;
     if (!validId(id) || !QFileInfo::exists(path))
-        return u"There is no such skin."_s;
+        return u"There is no such theme."_s;
     // A linked folder belongs to somewhere else; only the link goes.
     const bool gone = QFileInfo(path).isSymLink() ? QFile::remove(path) : QDir(path).removeRecursively();
     scan();
-    return gone ? QString() : u"The skin can't be deleted."_s;
+    return gone ? QString() : u"The theme can't be deleted."_s;
 }
 
-QUrl SkinStore::folderUrl(const QString &id) const
+QUrl ThemeStore::folderUrl(const QString &id) const
 {
     return validId(id) ? QUrl::fromLocalFile(m_ownDir + u'/' + id) : QUrl();
 }
 
-QString SkinStore::checkPicture(const QUrl &file) const
+QString ThemeStore::checkPicture(const QUrl &file) const
 {
     QByteArray data;
     QString suffix;

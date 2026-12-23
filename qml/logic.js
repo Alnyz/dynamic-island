@@ -607,7 +607,7 @@ function bluetoothSummary(devices) {
     return { badge: shown ? String(shown.battery) : "", label: names.length ? "Bluetooth · " + names.join(", ") : "Bluetooth" }
 }
 
-// The island's colours for each theme, as Qt palette roles.
+// The island's colours for dark and light, as Qt palette roles.
 // The island's opacity in percent. opacity < 0 means never set: islands that had the old
 // see-through switch on keep its 78%, others are solid.
 function islandOpacity(opacity, translucent) {
@@ -631,7 +631,7 @@ function wantsDarkText(background) {
     return contrastRatio(background, "#000000") > contrastRatio(background, "#ffffff")
 }
 
-// The island's colours for a theme, or built around a custom background colour: its surfaces are
+// The island's colours for dark or light, or built around a custom background colour: its surfaces are
 // shades of it, and its text is dark or light, whichever reads better on it.
 function themeColors(light, custom) {
     if (custom) {
@@ -660,7 +660,7 @@ function themeColors(light, custom) {
     }
 }
 
-// A theme's colours on glass: its surfaces are thin layers of the text colour, so what is behind
+// The island's colours on glass: its surfaces are thin layers of the text colour, so what is behind
 // the island shows through them, and the greys move closer to the text to stay readable.
 function glassColors(t) {
     const ink = Qt.color(t.windowText)
@@ -671,31 +671,34 @@ function glassColors(t) {
     })
 }
 
-// What a skin can set. Blur strength is KWin's, shared by every window, so it isn't here.
-const SKIN_STYLE = ["look", "theme", "accent", "color", "textColor", "dimTextColor", "cardColor", "buttonColor",
-                    "opacity", "translucent", "glass", "glassTint", "coverTint", "systemIcons", "systemFont", "background"]
-const SKIN_SHAPE = ["height", "idleWidth", "compactWidth", "radius", "ears"]
-const SKIN_CHOICES = { look: ["notch", "pill"], theme: ["dark", "light", "system"] }
+// What a theme can set. Blur strength is KWin's, shared by every window, so it isn't here.
+const THEME_STYLE = ["look", "mode", "accent", "color", "textColor", "dimTextColor", "cardColor", "buttonColor",
+                     "opacity", "translucent", "glass", "glassTint", "coverTint", "systemIcons", "systemFont", "background"]
+const THEME_SHAPE = ["height", "idleWidth", "compactWidth", "radius", "ears"]
+const THEME_CHOICES = { look: ["notch", "pill"], mode: ["dark", "light", "system"] }
 // The same ranges as the sliders in Settings.
-const SKIN_RANGES = { opacity: [20, 100], glassTint: [0, 100], height: [24, 48], idleWidth: [100, 320],
-                      compactWidth: [160, 420], radius: [0, 20], ears: [0, 16] }
+const THEME_RANGES = { opacity: [20, 100], glassTint: [0, 100], height: [24, 48], idleWidth: [100, 320],
+                       compactWidth: [160, 420], radius: [0, 20], ears: [0, 16] }
 
-// One value of a skin, or the app's default when it isn't usable: skins come from strangers.
-function skinValue(key, value, fallback) {
+// The settings already call the mode "theme".
+const themePref = key => key === "mode" ? "theme" : key
+
+// One value of a theme, or the app's default when it isn't usable: themes come from strangers.
+function themeValue(key, value, fallback) {
     if (typeof value !== typeof fallback)
         return fallback
-    if (SKIN_CHOICES[key])
-        return SKIN_CHOICES[key].includes(value) ? value : fallback
-    if (SKIN_RANGES[key])
-        return isFinite(value) ? Math.max(SKIN_RANGES[key][0], Math.min(SKIN_RANGES[key][1], Math.round(value))) : fallback
+    if (THEME_CHOICES[key])
+        return THEME_CHOICES[key].includes(value) ? value : fallback
+    if (THEME_RANGES[key])
+        return isFinite(value) ? Math.max(THEME_RANGES[key][0], Math.min(THEME_RANGES[key][1], Math.round(value))) : fallback
     if (typeof value === "string" && key !== "background")
         return /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback
     return value
 }
 
-// skin.json as { name, author, look: { style, shape } }, or null when it can't be used. The
+// theme.json as { name, author, look: { style, shape } }, or null when it can't be used. The
 // background is still the picture's file name.
-function parseSkin(text, defaults) {
+function parseTheme(text, defaults) {
     let raw
     try {
         raw = JSON.parse(text)
@@ -710,44 +713,44 @@ function parseSkin(text, defaults) {
     const read = (group, keys) => {
         const from = raw[group] || {}, out = {}
         for (const k of keys)
-            out[k] = skinValue(k, from[k], defaults[group][k])
+            out[k] = themeValue(k, from[k], defaults[group][themePref(k)])
         return out
     }
-    const look = { style: read("style", SKIN_STYLE), shape: read("shape", SKIN_SHAPE) }
+    const look = { style: read("style", THEME_STYLE), shape: read("shape", THEME_SHAPE) }
     look.style.opacity = islandOpacity(look.style.opacity, look.style.translucent)
     return { name: name, author: words(raw.author), look: look }
 }
 
 function currentLook(prefs) {
     const look = { style: {}, shape: {} }
-    for (const k of SKIN_STYLE)
-        look.style[k] = prefs.style[k]
-    for (const k of SKIN_SHAPE)
+    for (const k of THEME_STYLE)
+        look.style[k] = prefs.style[themePref(k)]
+    for (const k of THEME_SHAPE)
         look.shape[k] = prefs.shape[k]
     look.style.opacity = islandOpacity(look.style.opacity, look.style.translucent)
     return look
 }
 
-// SkinStore ends a picture's address with "?v=" and its time, so an updated picture is loaded again.
+// ThemeStore ends a picture's address with "?v=" and its time, so an updated picture is loaded again.
 function samePicture(a, b) {
     return a.split("?")[0] === b.split("?")[0]
 }
 
 function sameLook(a, b) {
     const same = (x, y) => x === y || typeof x === "string" && x.startsWith("#") && x.toLowerCase() === String(y).toLowerCase()
-    return SKIN_STYLE.every(k => k === "background" ? samePicture(a.style[k], b.style[k]) : same(a.style[k], b.style[k])) && SKIN_SHAPE.every(k => a.shape[k] === b.shape[k])
+    return THEME_STYLE.every(k => k === "background" ? samePicture(a.style[k], b.style[k]) : same(a.style[k], b.style[k])) && THEME_SHAPE.every(k => a.shape[k] === b.shape[k])
 }
 
 function applyLook(prefs, look) {
-    for (const k of SKIN_STYLE)
-        prefs.style[k] = look.style[k]
-    for (const k of SKIN_SHAPE)
+    for (const k of THEME_STYLE)
+        prefs.style[themePref(k)] = look.style[k]
+    for (const k of THEME_SHAPE)
         prefs.shape[k] = look.shape[k]
 }
 
-// Where a look of the user's own is kept before a skin replaces it: the "My look" in use, else a new one.
-function myLookName(activeKey, skins) {
-    const taken = key => skins.find(s => s.key === key)
+// Where a look of the user's own is kept before a theme replaces it: the "My look" in use, else a new one.
+function myLookName(activeKey, themes) {
+    const taken = key => themes.find(s => s.key === key)
     // Named by its folder: the name inside could have been edited, and would lead to another folder.
     const active = activeKey.match(/^own:my-look(?:-(\d+))?$/)
     if (active && taken(activeKey))
@@ -758,8 +761,8 @@ function myLookName(activeKey, skins) {
     return "My look" + (n > 1 ? " " + n : "")
 }
 
-// Puts a skin's own colours over a theme's; "" keeps the theme's. On glass the surfaces stay as see-through as before.
-function skinColors(t, over, glass) {
+// Puts a theme's own colours over the ones picked for the island; "" keeps those. On glass the surfaces stay as see-through as before.
+function ownColors(t, over, glass) {
     if (!over.text && !over.dim && !over.card && !over.button)
         return t
     const faded = (c, a) => { const q = Qt.color(c); return Qt.rgba(q.r, q.g, q.b, a) }

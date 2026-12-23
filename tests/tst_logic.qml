@@ -606,32 +606,32 @@ TestCase {
             verify(g[k].a > 0 && g[k].a < 0.5, k)
     }
 
-    readonly property var skinDefaults: ({
+    readonly property var themeDefaults: ({
         style: { look: "notch", accent: "#0a84ff", coverTint: false, theme: "dark", translucent: false, color: "", opacity: -1,
-                 systemIcons: false, glass: false, glassTint: 50, systemFont: false, skin: "default",
+                 systemIcons: false, glass: false, glassTint: 50, systemFont: false, appliedTheme: "default",
                  textColor: "", dimTextColor: "", cardColor: "", buttonColor: "", background: "" },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 }
     })
 
-    function test_skin_missing_values_take_defaults() {
-        const s = L.parseSkin('{"name":"Plain"}', skinDefaults)
+    function test_theme_missing_values_take_defaults() {
+        const s = L.parseTheme('{"name":"Plain"}', themeDefaults)
         compare(s.name, "Plain")
         compare(s.author, "")
         compare(s.look.style.accent, "#0a84ff")
         compare(s.look.style.opacity, 100)
         compare(s.look.shape.height, 32)
-        compare(Object.keys(s.look.style).sort(), L.SKIN_STYLE.slice().sort())
+        compare(Object.keys(s.look.style).sort(), L.THEME_STYLE.slice().sort())
     }
 
-    function test_skin_bad_values() {
-        const s = L.parseSkin(JSON.stringify({
+    function test_theme_bad_values() {
+        const s = L.parseTheme(JSON.stringify({
             name: "Odd", evil: 1,
-            style: { look: "square", theme: 3, accent: "", color: "red", cardColor: "#12345", textColor: "#ABCDEF", opacity: 5,
-                     glass: "yes", glassTint: 400, liveBars: false, skin: "x" },
+            style: { look: "square", mode: 3, accent: "", color: "red", cardColor: "#12345", textColor: "#ABCDEF", opacity: 5,
+                     glass: "yes", glassTint: 400, liveBars: false, appliedTheme: "x" },
             shape: { height: 9999, radius: -3, ears: "8", idleWidth: 180.6 }
-        }), skinDefaults)
+        }), themeDefaults)
         compare(s.look.style.look, "notch")
-        compare(s.look.style.theme, "dark")
+        compare(s.look.style.mode, "dark")
         compare(s.look.style.accent, "#0a84ff")
         compare(s.look.style.color, "")
         compare(s.look.style.cardColor, "")
@@ -640,36 +640,46 @@ TestCase {
         compare(s.look.style.glass, false)
         compare(s.look.style.glassTint, 100)
         compare(s.look.style.liveBars, undefined)
-        compare(s.look.style.skin, undefined)
+        compare(s.look.style.appliedTheme, undefined)
         compare(s.look.shape.height, 48)
         compare(s.look.shape.radius, 0)
         compare(s.look.shape.ears, 8)
         compare(s.look.shape.idleWidth, 181)
     }
 
-    function test_skin_unreadable_data() {
+    // A theme file says "mode"; in the settings it is style.theme.
+    function test_theme_mode() {
+        const prefs = JSON.parse(JSON.stringify(themeDefaults))
+        L.applyLook(prefs, L.parseTheme('{"name":"L","style":{"mode":"light"}}', themeDefaults).look)
+        compare(prefs.style.theme, "light")
+        compare(prefs.style.mode, undefined)
+        compare(L.currentLook(prefs).style.mode, "light")
+        compare(L.currentLook(prefs).style.theme, undefined)
+    }
+
+    function test_theme_unreadable_data() {
         return [{ tag: "broken", text: "{" }, { tag: "list", text: "[]" }, { tag: "null", text: "null" },
                 { tag: "no name", text: "{}" }, { tag: "blank name", text: '{"name":"  "}' }, { tag: "number name", text: '{"name":5}' }]
     }
-    function test_skin_unreadable(d) { compare(L.parseSkin(d.text, skinDefaults), null) }
+    function test_theme_unreadable(d) { compare(L.parseTheme(d.text, themeDefaults), null) }
 
     function test_look_round_trip() {
-        const prefs = JSON.parse(JSON.stringify(skinDefaults))
-        const skin = L.parseSkin('{"name":"N","style":{"accent":"#88c0d0","opacity":70},"shape":{"radius":4}}', skinDefaults)
-        verify(!L.sameLook(L.currentLook(prefs), skin.look))
-        L.applyLook(prefs, skin.look)
+        const prefs = JSON.parse(JSON.stringify(themeDefaults))
+        const theme = L.parseTheme('{"name":"N","style":{"accent":"#88c0d0","opacity":70},"shape":{"radius":4}}', themeDefaults)
+        verify(!L.sameLook(L.currentLook(prefs), theme.look))
+        L.applyLook(prefs, theme.look)
         compare(prefs.style.accent, "#88c0d0")
         compare(prefs.shape.radius, 4)
-        verify(L.sameLook(L.currentLook(prefs), skin.look))
+        verify(L.sameLook(L.currentLook(prefs), theme.look))
         prefs.style.accent = "#88C0D0"
-        verify(L.sameLook(L.currentLook(prefs), skin.look))
+        verify(L.sameLook(L.currentLook(prefs), theme.look))
         prefs.style.liveBars = false
-        verify(L.sameLook(L.currentLook(prefs), skin.look))
+        verify(L.sameLook(L.currentLook(prefs), theme.look))
     }
 
     // A picture's address carries a version, so an updated one is loaded again; it's still the same look.
     function test_same_look_with_an_updated_picture() {
-        const a = L.parseSkin('{"name":"A"}', skinDefaults).look, b = JSON.parse(JSON.stringify(a))
+        const a = L.parseTheme('{"name":"A"}', themeDefaults).look, b = JSON.parse(JSON.stringify(a))
         a.style.background = "file:///s/background.png?v=1"
         b.style.background = "file:///s/background.png?v=2"
         verify(L.sameLook(a, b))
@@ -678,17 +688,17 @@ TestCase {
     }
 
     // Labels turn HTML in a text into pictures from the internet, so none may get there.
-    function test_skin_names_hold_no_html() {
-        const s = L.parseSkin(JSON.stringify({ name: 'Hi<img src="http://a.b/c">', author: "<b>me</b>" }), skinDefaults)
+    function test_theme_names_hold_no_html() {
+        const s = L.parseTheme(JSON.stringify({ name: 'Hi<img src="http://a.b/c">', author: "<b>me</b>" }), themeDefaults)
         verify(!s.name.includes("<") && !s.author.includes("<"))
         verify(s.name.startsWith("Hi"))
-        compare(L.parseSkin('{"name":"<"}', skinDefaults), null)
+        compare(L.parseTheme('{"name":"<"}', themeDefaults), null)
     }
 
     // Old settings files have no opacity yet; the look keeps what is on screen.
     function test_look_of_old_config() {
-        const prefs = JSON.parse(JSON.stringify(skinDefaults))
-        const plain = L.parseSkin('{"name":"Default"}', skinDefaults)
+        const prefs = JSON.parse(JSON.stringify(themeDefaults))
+        const plain = L.parseTheme('{"name":"Default"}', themeDefaults)
         verify(L.sameLook(L.currentLook(prefs), plain.look))
         prefs.style.translucent = true
         compare(L.currentLook(prefs).style.opacity, 78)
@@ -705,16 +715,16 @@ TestCase {
         compare(L.myLookName("own:my-look", [two]), "My look")
     }
 
-    function test_skin_colours() {
+    function test_own_colours() {
         const t = L.themeColors(false, "#2e3440")
-        compare(L.skinColors(t, { text: "", dim: "", card: "", button: "" }, false), t)
-        const c = L.skinColors(t, { text: "#eceff4", dim: "#d8dee9", card: "#3b4252", button: "#434c5e" }, false)
+        compare(L.ownColors(t, { text: "", dim: "", card: "", button: "" }, false), t)
+        const c = L.ownColors(t, { text: "#eceff4", dim: "#d8dee9", card: "#3b4252", button: "#434c5e" }, false)
         for (const k of ["windowText", "text", "brightText"]) compare(Qt.color(c[k]), Qt.color("#eceff4"))
         compare(Qt.color(c.placeholderText), Qt.color("#d8dee9"))
         compare(Qt.color(c.base), Qt.color("#3b4252"))
         compare(Qt.color(c.button), Qt.color("#434c5e"))
         compare(c.window, t.window)
-        const g = L.skinColors(L.glassColors(t), { text: "", dim: "", card: "#ff0000", button: "#00ff00" }, true)
+        const g = L.ownColors(L.glassColors(t), { text: "", dim: "", card: "#ff0000", button: "#00ff00" }, true)
         fuzzyCompare(g.base.a, 0.09, 0.01); compare(g.base.r, 1)
         fuzzyCompare(g.alternateBase.a, 0.14, 0.01)
         fuzzyCompare(g.button.a, 0.19, 0.01); compare(g.button.g, 1)

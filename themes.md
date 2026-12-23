@@ -1,30 +1,30 @@
-# Skin settings
+# Theme settings
 
-A skin is a folder with a `skin.json` and, if you want, a picture. This page lists what you can put in `skin.json`. To add your skin to the app, see [Making a skin](CONTRIBUTING.md#making-a-skin).
+A theme is a folder with a `theme.json` and, if you want, a picture. This page lists what you can put in `theme.json`. To add your theme to the app, see [Making a theme](CONTRIBUTING.md#making-a-theme).
 
 ## Start here
 
-The quickest way is to set up the look in Settings → Look and Settings → Skins, then press "Save as skin…". The island writes the `skin.json` for you.
+The quickest way is to set up the look in Settings → Look and Settings → Themes, then press "Save as theme…". The island writes the `theme.json` for you.
 
-To write one by hand, make a folder in `~/.local/share/dynamic-island/skins/`. Its name may only have lowercase letters, digits and dashes:
+To write one by hand, make a folder in `~/.local/share/dynamic-island/themes/`. Its name may only have lowercase letters, digits and dashes:
 
 ```
-~/.local/share/dynamic-island/skins/
-└── my-skin/
-    ├── skin.json
+~/.local/share/dynamic-island/themes/
+└── my-theme/
+    ├── theme.json
     └── background.png    (optional)
 ```
 
-Only `name` is required, so this is a working skin:
+Only `name` is required, so this is a working theme:
 
 ```json
 {
-  "name": "My skin",
+  "name": "My theme",
   "style": { "accent": "#ff9e64" }
 }
 ```
 
-Applying a skin sets everything on this page. Whatever you leave out goes back to its default, not to what the person had before.
+Applying a theme sets everything on this page. Whatever you leave out goes back to its default, not to what the person had before.
 
 ## The top level
 
@@ -45,8 +45,8 @@ Write colours as `"#rrggbb"`. Short ones like `"#fff"`, names like `"red"` and c
 
 | Key | What it changes | Default |
 |---|---|---|
-| `theme` | `"dark"`, `"light"` or `"system"` (Plasma's colour scheme) | `"dark"` |
-| `color` | The island itself, instead of the theme's colour | `""` |
+| `mode` | `"dark"`, `"light"` or `"system"` (Plasma's colour scheme) | `"dark"` |
+| `color` | The island itself, instead of the dark or light one | `""` |
 | `accent` | Highlights, such as switched-on buttons | `"#0a84ff"` |
 | `textColor` | Main text and icons | `""` |
 | `dimTextColor` | Fainter text, such as hints and small labels | `""` |
@@ -54,7 +54,7 @@ Write colours as `"#rrggbb"`. Short ones like `"#fff"`, names like `"red"` and c
 | `buttonColor` | Buttons | `""` |
 | `coverTint` | `true` gives the music controls the album cover's colour | `false` |
 
-`""` lets the island pick the colour. With `color` set, it picks text, cards and buttons to go with it, so `accent` and `color` can be enough for a whole skin.
+`""` lets the island pick the colour. With `color` set, it picks text, cards and buttons to go with it, so `accent` and `color` can be enough for a whole theme.
 
 ### See-through and glass
 
@@ -67,7 +67,7 @@ Write colours as `"#rrggbb"`. Short ones like `"#fff"`, names like `"red"` and c
 
 With `glass` on, `opacity` and `translucent` do nothing, and `cardColor` and `buttonColor` become a thin see-through layer. `glassTint` only counts with `glass` on.
 
-The blur needs KWin's blur effect. A skin can't set how strong it is, because that affects every window.
+The blur needs KWin's blur effect. A theme can't set how strong it is, because that affects every window.
 
 ### Picture
 
@@ -76,7 +76,7 @@ The blur needs KWin's blur effect. A skin can't set how strong it is, because th
 | `background` | A picture behind everything, by file name: `"background.png"` | `""` (none) |
 
 - It must be a PNG, JPEG or WebP, up to 2 MB and 2560 pixels a side.
-- It must be in the skin's own folder. Paths, links to other files and web addresses don't work.
+- It must be in the theme's own folder. Paths, links to other files and web addresses don't work.
 - It covers `color`, and gets as see-through as `opacity` or `glass` makes the island. Set `color` to something close to the picture anyway: the text, cards and buttons you leave out are picked to go with it.
 
 ### Icons, font and style
@@ -107,7 +107,7 @@ Whole numbers, in pixels.
   "author": "Your name",
   "style": {
     "look": "pill",
-    "theme": "dark",
+    "mode": "dark",
     "color": "#1f1b3a",
     "accent": "#ff9e64",
     "textColor": "#fff1e0",
@@ -137,19 +137,19 @@ This one needs a `background.png` next to it. Take that line out if you have no 
 
 ## Trying your changes
 
-The island reads skins when it starts. After editing a `skin.json` by hand:
+The island reads themes when it starts. After editing a `theme.json` by hand:
 
-1. Click another skin in Settings → Skins.
+1. Click another theme in Settings → Themes.
 2. Restart the island.
 3. Click yours.
 
-If you skip the first step, the look from before your edit is kept as an extra "My look" skin. You can delete it.
+If you skip the first step, the look from before your edit is kept as an extra "My look" theme. You can delete it.
 
 ## When something is wrong
 
-- The skin isn't in the list: `skin.json` isn't valid JSON, has no `name` or is over 64 KB, the picture is missing or breaks a rule above, or the folder's name has other characters in it. "Import folder…" tells you which of these it is, and fixes the folder's name.
+- The theme isn't in the list: `theme.json` isn't valid JSON, has no `name` or is over 64 KB, the picture is missing or breaks a rule above, or the folder's name has other characters in it. "Import folder…" tells you which of these it is, and fixes the folder's name.
 - One setting does nothing: its name or value is wrong, so the default is used. Numbers and `true`/`false` go without quotes. A number that is too low or too high becomes the nearest allowed one.
 
-## What a skin can't change
+## What a theme can't change
 
-Blur strength, the lens effect on glass, whether the music bars follow the sound, and the clock format stay as each person set them. A skin can't run code.
+Blur strength, the lens effect on glass, whether the music bars follow the sound, and the clock format stay as each person set them. A theme can't run code.

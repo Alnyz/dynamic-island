@@ -17,8 +17,8 @@ QQC.ApplicationWindow {
     property var appConfig: null
     // BlurSettings: KWin's blur strength. Passed in, like appConfig, so tests load without it.
     property var blur: null
-    // SkinStore, passed in for the same reason; without it the skins aren't shown.
-    property var skinStore: null
+    // ThemeStore, passed in for the same reason; without it the themes aren't shown.
+    property var themeStore: null
     signal tourRequested()
 
     title: "Dynamic Island settings"
@@ -102,7 +102,7 @@ QQC.ApplicationWindow {
     }
     readonly property var pages: [
             { label: "Look", icon: "preferences-desktop-theme-global" },
-            { label: "Skins", icon: "preferences-desktop-color" },
+            { label: "Themes", icon: "preferences-desktop-color" },
             { label: "Behaviour", icon: "preferences-system-windows-behavior" },
             { label: "Alerts", icon: "preferences-desktop-notification" },
             { label: "When idle", icon: "preferences-desktop-screensaver" },
@@ -264,7 +264,7 @@ QQC.ApplicationWindow {
                         onToggled: win.prefs.style.systemFont = checked
                     }
                     QQC.ComboBox {
-                        objectName: "themePicker"
+                        objectName: "modePicker"
                         Kirigami.FormData.label: "Colours:"
                         textRole: "label"
                         valueRole: "key"
@@ -285,7 +285,7 @@ QQC.ApplicationWindow {
                                 width: 26
                                 height: 26
                                 radius: 13
-                                // The first one is the theme's own colour, shown half dark, half light.
+                                // The first one follows dark or light, shown half dark, half light.
                                 color: modelData || "#000000"
                                 border.width: current ? 3 : 1
                                 border.color: current ? Kirigami.Theme.highlightColor : Kirigami.Theme.disabledTextColor
@@ -300,7 +300,7 @@ QQC.ApplicationWindow {
                                     color: "#f2f2f7"
                                 }
                                 QQC.ToolTip.visible: swatchArea.containsMouse
-                                QQC.ToolTip.text: modelData === "" ? "The theme's colour" : modelData
+                                QQC.ToolTip.text: modelData === "" ? "Follow dark or light" : modelData
                                 MouseArea {
                                     id: swatchArea
                                     anchors.fill: parent
@@ -460,15 +460,15 @@ QQC.ApplicationWindow {
                 }
             }
             Page {
-                title: "Skins"
-                SkinPicker {
-                    id: skinPicker
-                    objectName: "skinPicker"
+                title: "Themes"
+                ThemePicker {
+                    id: themePicker
+                    objectName: "themePicker"
                     Layout.fillWidth: true
                     Layout.leftMargin: Kirigami.Units.largeSpacing * 3
                     Layout.rightMargin: Kirigami.Units.largeSpacing * 3
                     prefs: win.prefs
-                    store: win.skinStore
+                    store: win.themeStore
                 }
                 Kirigami.FormLayout {
                     Layout.fillWidth: true
@@ -481,7 +481,7 @@ QQC.ApplicationWindow {
                         wrapMode: Text.WordWrap
                         opacity: 0.7
                         font: Kirigami.Theme.smallFont
-                        text: "A skin saves these and everything about the style, colours and sizes in Look."
+                        text: "A theme saves these and everything about the style, colours and sizes in Look."
                     }
                     ColorRow { Kirigami.FormData.label: "Text colour:"; key: "textColor" }
                     ColorRow { Kirigami.FormData.label: "Secondary text:"; key: "dimTextColor" }
@@ -491,11 +491,11 @@ QQC.ApplicationWindow {
                         id: pictureRow
                         objectName: "backgroundPicture"
                         Kirigami.FormData.label: "Background picture:"
-                        visible: win.skinStore !== null
+                        visible: win.themeStore !== null
                         spacing: 8
                         property string error: ""
                         function choose(url) {
-                            error = win.skinStore.checkPicture(url)
+                            error = win.themeStore.checkPicture(url)
                             if (!error)
                                 win.prefs.style.background = url.toString()
                         }
@@ -1359,7 +1359,7 @@ QQC.ApplicationWindow {
         }
     }
 
-    // One of the skin's own colours; "" follows the island's colour.
+    // One of the theme's own colours; "" follows the island's colour.
     component ColorRow: RowLayout {
         id: colorRow
         required property string key

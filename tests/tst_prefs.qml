@@ -59,13 +59,13 @@ TestCase {
         compare(p.prayer.lastPlace, '{"lat":1,"lon":2,"country":"ID"}')
     }
 
-    function test_reset_clears_the_skin() {
-        const p = createTemporaryObject(prefsComp, tc, { location: tc.file + "-skin" })
-        p.style.skin = "nord"
+    function test_reset_clears_the_theme() {
+        const p = createTemporaryObject(prefsComp, tc, { location: tc.file + "-theme" })
+        p.style.appliedTheme = "nord"
         p.style.cardColor = "#3b4252"
         p.style.background = "file:///x.png"
         p.reset()
-        compare(p.style.skin, "default")
+        compare(p.style.appliedTheme, "default")
         compare(p.style.cardColor, "")
         compare(p.style.background, "")
     }

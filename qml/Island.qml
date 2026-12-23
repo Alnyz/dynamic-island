@@ -18,9 +18,9 @@ Item {
     // The player's cover as PlayerSource holds it; player.artUrl itself can blink out.
     property string artUrl: ""
     // The cover's colour (CoverColor), when there is one; music controls use musicTint.
-    // Theme: light or dark colours for everything inside, and a see-through fill KWin blurs behind.
+    // Light or dark colours for everything inside, and a see-through fill KWin blurs behind.
     property bool lightTheme: false
-    // A background colour of the user's own (transparent for the theme's), how opaque the island
+    // A background colour of the user's own (transparent for the dark or light one), how opaque the island
     // is (0..1), and whether KWin blurs what shows through.
     property color customColor: "transparent"
     property real fillOpacity: 1
@@ -30,10 +30,10 @@ Item {
     property real glassTint: 50
     readonly property bool translucent: glass || fillOpacity < 0.999
     readonly property var solidTheme: L.themeColors(lightTheme, customColor.a > 0 ? customColor : "")
-    // A skin's own colours ("" follows the theme) and picture.
-    property var skinColors: ({ text: "", dim: "", card: "", button: "" })
+    // A theme's own colours ("" follows the island's colour) and picture.
+    property var ownColors: ({ text: "", dim: "", card: "", button: "" })
     property url background: ""
-    readonly property var theme: L.skinColors(glass ? L.glassColors(solidTheme) : solidTheme, skinColors, glass)
+    readonly property var theme: L.ownColors(glass ? L.glassColors(solidTheme) : solidTheme, ownColors, glass)
     // Dark text on a custom colour counts as the light look (it gets the faint edge too).
     readonly property bool lightLook: customColor.a > 0 ? theme.light === true : lightTheme
     palette.window: theme.window
@@ -464,7 +464,7 @@ Item {
         PathLine { x: island.width - edge.inner; y: edge.startY }
     }
 
-    // A skin's picture over the island's colour, as wide as the shape with its curves. Never shown
+    // A theme's picture over the island's colour, as wide as the shape with its curves. Never shown
     // itself: the shape below is filled with it.
     Loader {
         id: picture
@@ -487,7 +487,7 @@ Item {
                     source: island.background
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
-                    // An updated skin keeps its file name.
+                    // An updated theme keeps its file name.
                     cache: false
                 }
             }
@@ -537,7 +537,7 @@ Item {
             fillGradient: island.glass && !picture.fill ? glassFill : null
             fillItem: picture.fill
             fillTransform: PlanarTransform.fromTranslate(-notch.ear, 0)
-            // A thin edge in the cover's colour while the music turn shows; a faint one in the light theme.
+            // A thin edge in the cover's colour while the music turn shows; a faint one on a light island.
             readonly property bool tintEdge: island.coverTinted && island.musicShown
             strokeWidth: tintEdge || island.lightLook ? 1 : -1
             strokeColor: tintEdge ? Qt.rgba(island.coverTint.r, island.coverTint.g, island.coverTint.b, 0.55) : Qt.rgba(0, 0, 0, 0.14)

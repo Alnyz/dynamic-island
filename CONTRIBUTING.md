@@ -44,7 +44,7 @@ All tests must pass before a pull request is merged. A change to how something b
 
 - `qml/`: the interface. `Island.qml` is the pill and the panel, `Main.qml` wires the sources to it.
 - `qml/logic.js`: plain functions with no interface (layouts, parsing, timing). Put logic here when you can; it's the easiest part to test, in `tests/tst_logic.qml`.
-- `skins/`: the skins that come with the island, a folder each. They're built into the app.
+- `themes/`: the themes that come with the island, a folder each. They're built into the app.
 - `src/`: small C++ helpers for things QML can't do (D-Bus, files, the window region). Each one is a QML type; add new files to `qt_add_qml_module` in `CMakeLists.txt`.
 - Plasma's private MPRIS module is used only in `qml/MprisPlayers.qml`. Keep it that way, so a Plasma update that changes the module breaks one file, not many.
 
@@ -54,14 +54,14 @@ All tests must pass before a pull request is merged. A change to how something b
 - **Light on the system.** The island runs all day. Decorative extras, like the level bars and the idle animations, should not keep it redrawing when nothing changes. If your change animates something, check the island's CPU use before and after (`top -p $(pgrep -x dynamic-island)`).
 - **Plain comments.** Comments say why something is done, in plain words. Match the style of the code around your change.
 
-## Making a skin
+## Making a theme
 
-1. Set up the look in Settings → Look and Settings → Skins, then press "Save as skin…". Its folder opens.
-2. Copy that folder to `skins/`. The folder's name may only have lowercase letters, digits and dashes.
-3. Build and run the tests. They read every skin, so a typo shows up there. (To run `tests/tst_skins.qml` on its own, set `QML_XHR_ALLOW_FILE_READ=1`.)
+1. Set up the look in Settings → Look and Settings → Themes, then press "Save as theme…". Its folder opens.
+2. Copy that folder to `themes/`. The folder's name may only have lowercase letters, digits and dashes.
+3. Build and run the tests. They read every theme, so a typo shows up there. (To run `tests/tst_themes.qml` on its own, set `QML_XHR_ALLOW_FILE_READ=1`.)
 4. Open a pull request with a screenshot of the island closed and open.
 
-A skin is a `skin.json` and, if you want, a picture:
+A theme is a `theme.json` and, if you want, a picture:
 
 ```json
 {
@@ -72,7 +72,7 @@ A skin is a `skin.json` and, if you want, a picture:
 }
 ```
 
-Only `name` is required. [Skin settings](skins.md) lists everything you can set, with the allowed values and defaults.
+Only `name` is required. [Theme settings](themes.md) lists everything you can set, with the allowed values and defaults.
 
 The picture must be your own or free to share. Say where it's from in the pull request.
 

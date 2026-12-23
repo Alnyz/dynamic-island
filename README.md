@@ -115,24 +115,24 @@ The panel has buttons for battery, volume, Wi-Fi, Bluetooth (with a badge for a 
 
 ### Look
 
-- Skins: one click in Settings → Skins changes the whole island. Frosted Glass, Nord, Catppuccin Mocha, Dracula, Gruvbox and Dusk come with it. See [Skins](#skins).
+- Themes: one click in Settings → Themes changes the whole island. Frosted Glass, Nord, Catppuccin Mocha, Dracula, Gruvbox and Dusk come with it. See [Themes](#themes).
 - A notch joined to the top edge, or a floating pill. Switching between them animates.
 - Dark or light colours, Plasma's colour scheme, or any colour you pick. Text turns dark or light to stay readable.
 - An opacity slider makes it see-through, with KWin's blur behind it if you want. The blur strength slider changes KWin's own setting, so it affects every blurred window.
-- A glass theme: solid at the top and clear towards the bottom, with a tint slider. With Better Blur DX it can also bend what is behind its edges, like a lens.
+- A glass look: solid at the top and clear towards the bottom, with a tint slider. With Better Blur DX it can also bend what is behind its edges, like a lens.
 
 ## Settings
 
-Open Settings with the gear button in the panel. It covers skins, style and accent colour, sizes, a 12-hour clock, behaviour, which alerts to show, the idle pill, calendars, weather, quick buttons and quick links.
+Open Settings with the gear button in the panel. It covers themes, style and accent colour, sizes, a 12-hour clock, behaviour, which alerts to show, the idle pill, calendars, weather, quick buttons and quick links.
 
-### Skins
+### Themes
 
-- Click a skin in Settings → Skins to apply it. You can still change any setting afterwards. If your look isn't saved as a skin yet, it's kept as "My look" first, so you can go back to it.
-- To make one, set the colours and sizes you want in Look, add text, card and button colours or a background picture in Skins, and press "Save as skin…". "Import folder…" adds a skin someone sent you. Right-click one of your own to open its folder or delete it.
-- Skins hold only settings and a picture, never code.
-- Frosted Glass needs KWin's blur effect. How strong the frost looks follows the blur strength slider, which skins don't change because it affects every window.
-- You can also write a skin by hand. [Skin settings](skins.md) lists everything it can change.
-- To add yours to the app, see [Making a skin](CONTRIBUTING.md#making-a-skin).
+- Click a theme in Settings → Themes to apply it. You can still change any setting afterwards. If your look isn't saved as a theme yet, it's kept as "My look" first, so you can go back to it.
+- To make one, set the colours and sizes you want in Look, add text, card and button colours or a background picture in Themes, and press "Save as theme…". "Import folder…" adds a theme someone sent you. Right-click one of your own to open its folder or delete it.
+- Themes hold only settings and a picture, never code.
+- Frosted Glass needs KWin's blur effect. How strong the frost looks follows the blur strength slider, which themes don't change because it affects every window.
+- You can also write a theme by hand. [Theme settings](themes.md) lists everything it can change.
+- To add yours to the app, see [Making a theme](CONTRIBUTING.md#making-a-theme).
 
 ### Calendar
 
@@ -161,7 +161,7 @@ Weather comes from [Open-Meteo](https://open-meteo.com). Your location is found 
 - Settings: `~/.config/dynamic-island.conf` (only you can read it, since it can hold calendar addresses)
 - Clipboard history: `~/.local/share/dynamic-island/clipboard`
 - Notes: `~/.local/share/dynamic-island/notes`, one text file per note
-- Your own skins: `~/.local/share/dynamic-island/skins`, one folder per skin
+- Your own themes: `~/.local/share/dynamic-island/themes`, one folder per theme
 - To-Do list: `~/.local/share/dynamic-island/todo.json`
 - Saved notifications: `~/.local/share/dynamic-island/notifications.json` (only you can read it, since it holds message text)
 
