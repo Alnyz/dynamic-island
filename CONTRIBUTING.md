@@ -56,7 +56,7 @@ All tests must pass before a pull request is merged. A change to how something b
 
 ## Making a skin
 
-1. Set up the look in Settings → Look and press "Save as skin…". Its folder opens.
+1. Set up the look in Settings → Look and Settings → Skins, then press "Save as skin…". Its folder opens.
 2. Copy that folder to `skins/`. The folder's name may only have lowercase letters, digits and dashes.
 3. Build and run the tests. They read every skin, so a typo shows up there. (To run `tests/tst_skins.qml` on its own, set `QML_XHR_ALLOW_FILE_READ=1`.)
 4. Open a pull request with a screenshot of the island closed and open.

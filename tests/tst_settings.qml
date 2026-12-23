@@ -18,7 +18,7 @@ TestCase {
     Component {
         id: winComp
         // Tall enough that the whole Alerts page fits without scrolling.
-        SettingsWindow { page: 2; visible: true; height: 1400 }
+        SettingsWindow { page: 3; visible: true; height: 1400 }
     }
 
     // SkinStore without the disk.
@@ -60,7 +60,7 @@ TestCase {
         const { prefs, win } = make()
         prefs.reset()
         const store = createTemporaryObject(storeComp, tc)
-        win.page = 0
+        win.page = 1
         win.skinStore = store
         waitForRendering(win.contentItem)
         // The row lays itself out again after a new skin joins it.
@@ -123,7 +123,7 @@ TestCase {
     function test_lyric_source_switch() {
         const { prefs, win } = make()
         prefs.behaviour.lyricSourcesOff = []
-        win.page = 1
+        win.page = 2
         waitForRendering(win.contentItem)
         const box = findChild(win.contentItem, "lyricSource_qq")
         verify(box.checked)
@@ -155,7 +155,7 @@ TestCase {
         const row = findChild(win.contentItem, "searchResult" + win.results.indexOf(hit))
         verify(row)
         mouseClick(row)
-        compare(win.page, 9)
+        compare(win.page, 10)
         compare(win.query, "")
     }
 
@@ -257,7 +257,7 @@ TestCase {
 
     function test_holiday_settings() {
         const { prefs, win } = make()
-        win.page = 4
+        win.page = 5
         const picker = findChild(win.contentItem, "holidayCountry")
         prefs.calendar.holidays = "auto"
         compare(picker.currentValue, "auto")
@@ -274,7 +274,7 @@ TestCase {
     function test_prayer_settings() {
         const { prefs, win } = make()
         win.prayerPlace = { lat: -6.18, lon: 106.63, country: "ID" }
-        win.page = 6
+        win.page = 7
         const on = findChild(win.contentItem, "prayerEnabled")
         verify(!on.checked)
         verify(!findChild(win.contentItem, "prayerMethod").enabled)
@@ -293,7 +293,7 @@ TestCase {
 
     function test_own_adzan_recording() {
         const { prefs, win } = make()
-        win.page = 6
+        win.page = 7
         prefs.prayer.enabled = true
         prefs.prayer.adzan = true
         const builtIn = findChild(win.contentItem, "adzanBuiltIn")
@@ -311,6 +311,17 @@ TestCase {
         compare(prefs.prayer.adzanSubuhFile, "")
         prefs.prayer.enabled = false
         prefs.prayer.adzan = false
+    }
+
+    function test_skins_have_their_own_page() {
+        const { win, picker } = makeSkins()
+        compare(win.pages[0].label, "Look")
+        compare(win.pages[1].label, "Skins")
+        verify(picker.visible)
+        win.page = 0
+        verify(!picker.visible)
+        verify(!findChild(win.contentItem, "cardColor").visible)
+        verify(findChild(win.contentItem, "glass").visible)
     }
 
     function test_click_applies_a_skin() {
@@ -484,7 +495,7 @@ TestCase {
 
     function test_skins_hidden_without_a_store() {
         const { win } = make()
-        win.page = 0
+        win.page = 1
         verify(!findChild(win.contentItem, "skinPicker").visible)
     }
 }

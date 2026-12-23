@@ -115,7 +115,7 @@ The panel has buttons for battery, volume, Wi-Fi, Bluetooth (with a badge for a 
 
 ### Look
 
-- Skins: one click in Settings → Look changes the whole island. Frosted Glass, Nord, Catppuccin Mocha, Dracula, Gruvbox and Dusk come with it. See [Skins](#skins).
+- Skins: one click in Settings → Skins changes the whole island. Frosted Glass, Nord, Catppuccin Mocha, Dracula, Gruvbox and Dusk come with it. See [Skins](#skins).
 - A notch joined to the top edge, or a floating pill. Switching between them animates.
 - Dark or light colours, Plasma's colour scheme, or any colour you pick. Text turns dark or light to stay readable.
 - An opacity slider makes it see-through, with KWin's blur behind it if you want. The blur strength slider changes KWin's own setting, so it affects every blurred window.
@@ -127,8 +127,8 @@ Open Settings with the gear button in the panel. It covers skins, style and acce
 
 ### Skins
 
-- Click a skin in Settings → Look to apply it. You can still change any setting afterwards. If your look isn't saved as a skin yet, it's kept as "My look" first, so you can go back to it.
-- To make one, set the colours, sizes and background picture you want and press "Save as skin…". "Import folder…" adds a skin someone sent you. Right-click one of your own to open its folder or delete it.
+- Click a skin in Settings → Skins to apply it. You can still change any setting afterwards. If your look isn't saved as a skin yet, it's kept as "My look" first, so you can go back to it.
+- To make one, set the colours and sizes you want in Look, add text, card and button colours or a background picture in Skins, and press "Save as skin…". "Import folder…" adds a skin someone sent you. Right-click one of your own to open its folder or delete it.
 - Skins hold only settings and a picture, never code.
 - Frosted Glass needs KWin's blur effect. How strong the frost looks follows the blur strength slider, which skins don't change because it affects every window.
 - To add yours to the app, see [Making a skin](CONTRIBUTING.md#making-a-skin).

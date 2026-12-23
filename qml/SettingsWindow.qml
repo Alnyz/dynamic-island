@@ -102,6 +102,7 @@ QQC.ApplicationWindow {
     }
     readonly property var pages: [
             { label: "Look", icon: "preferences-desktop-theme-global" },
+            { label: "Skins", icon: "preferences-desktop-color" },
             { label: "Behaviour", icon: "preferences-system-windows-behavior" },
             { label: "Alerts", icon: "preferences-desktop-notification" },
             { label: "When idle", icon: "preferences-desktop-screensaver" },
@@ -199,15 +200,6 @@ QQC.ApplicationWindow {
             currentIndex: win.page
             Page {
                 title: "Look"
-                SkinPicker {
-                    id: skinPicker
-                    objectName: "skinPicker"
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Kirigami.Units.largeSpacing * 3
-                    Layout.rightMargin: Kirigami.Units.largeSpacing * 3
-                    prefs: win.prefs
-                    store: win.skinStore
-                }
                 Kirigami.FormLayout {
                     Layout.fillWidth: true
                     QQC.ButtonGroup { id: lookGroup }
@@ -330,54 +322,6 @@ QQC.ApplicationWindow {
                         title: "Choose the island's colour"
                         selectedColor: win.prefs.style.color || "#000000"
                         onAccepted: win.prefs.style.color = selectedColor.toString().slice(0, 7)
-                    }
-                    ColorRow { Kirigami.FormData.label: "Text colour:"; key: "textColor" }
-                    ColorRow { Kirigami.FormData.label: "Secondary text:"; key: "dimTextColor" }
-                    ColorRow { Kirigami.FormData.label: "Card colour:"; key: "cardColor" }
-                    ColorRow { Kirigami.FormData.label: "Button colour:"; key: "buttonColor" }
-                    RowLayout {
-                        id: pictureRow
-                        objectName: "backgroundPicture"
-                        Kirigami.FormData.label: "Background picture:"
-                        visible: win.skinStore !== null
-                        spacing: 8
-                        property string error: ""
-                        function choose(url) {
-                            error = win.skinStore.checkPicture(url)
-                            if (!error)
-                                win.prefs.style.background = url.toString()
-                        }
-                        QQC.Label {
-                            Layout.maximumWidth: 200
-                            elide: Text.ElideMiddle
-                            text: decodeURIComponent(win.prefs.style.background.split("?")[0].split("/").pop()) || "None"
-                        }
-                        QQC.Button {
-                            text: "Choose…"
-                            icon.name: "document-open"
-                            onClicked: pictureDialog.open()
-                        }
-                        QQC.Button {
-                            objectName: "removePicture"
-                            visible: win.prefs.style.background !== ""
-                            text: "Remove"
-                            icon.name: "edit-clear"
-                            onClicked: win.prefs.style.background = ""
-                        }
-                    }
-                    QQC.Label {
-                        objectName: "pictureError"
-                        visible: pictureRow.error !== ""
-                        Layout.maximumWidth: 380
-                        wrapMode: Text.WordWrap
-                        color: Kirigami.Theme.negativeTextColor
-                        text: pictureRow.error
-                    }
-                    FileDialog {
-                        id: pictureDialog
-                        title: "Choose a background picture"
-                        nameFilters: ["Pictures (*.png *.jpg *.jpeg *.webp)"]
-                        onAccepted: pictureRow.choose(selectedFile)
                     }
                     QQC.CheckBox {
                         objectName: "glass"
@@ -512,6 +456,80 @@ QQC.ApplicationWindow {
                         text: "12-hour (3:45 PM)"
                         checked: win.prefs.panel.hour12
                         onToggled: win.prefs.panel.hour12 = checked
+                    }
+                }
+            }
+            Page {
+                title: "Skins"
+                SkinPicker {
+                    id: skinPicker
+                    objectName: "skinPicker"
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.largeSpacing * 3
+                    Layout.rightMargin: Kirigami.Units.largeSpacing * 3
+                    prefs: win.prefs
+                    store: win.skinStore
+                }
+                Kirigami.FormLayout {
+                    Layout.fillWidth: true
+                    Item {
+                        Kirigami.FormData.isSection: true
+                        Kirigami.FormData.label: "Make your own"
+                    }
+                    QQC.Label {
+                        Layout.maximumWidth: 380
+                        wrapMode: Text.WordWrap
+                        opacity: 0.7
+                        font: Kirigami.Theme.smallFont
+                        text: "A skin saves these and everything about the style, colours and sizes in Look."
+                    }
+                    ColorRow { Kirigami.FormData.label: "Text colour:"; key: "textColor" }
+                    ColorRow { Kirigami.FormData.label: "Secondary text:"; key: "dimTextColor" }
+                    ColorRow { Kirigami.FormData.label: "Card colour:"; key: "cardColor" }
+                    ColorRow { Kirigami.FormData.label: "Button colour:"; key: "buttonColor" }
+                    RowLayout {
+                        id: pictureRow
+                        objectName: "backgroundPicture"
+                        Kirigami.FormData.label: "Background picture:"
+                        visible: win.skinStore !== null
+                        spacing: 8
+                        property string error: ""
+                        function choose(url) {
+                            error = win.skinStore.checkPicture(url)
+                            if (!error)
+                                win.prefs.style.background = url.toString()
+                        }
+                        QQC.Label {
+                            Layout.maximumWidth: 200
+                            elide: Text.ElideMiddle
+                            text: decodeURIComponent(win.prefs.style.background.split("?")[0].split("/").pop()) || "None"
+                        }
+                        QQC.Button {
+                            text: "Choose…"
+                            icon.name: "document-open"
+                            onClicked: pictureDialog.open()
+                        }
+                        QQC.Button {
+                            objectName: "removePicture"
+                            visible: win.prefs.style.background !== ""
+                            text: "Remove"
+                            icon.name: "edit-clear"
+                            onClicked: win.prefs.style.background = ""
+                        }
+                    }
+                    QQC.Label {
+                        objectName: "pictureError"
+                        visible: pictureRow.error !== ""
+                        Layout.maximumWidth: 380
+                        wrapMode: Text.WordWrap
+                        color: Kirigami.Theme.negativeTextColor
+                        text: pictureRow.error
+                    }
+                    FileDialog {
+                        id: pictureDialog
+                        title: "Choose a background picture"
+                        nameFilters: ["Pictures (*.png *.jpg *.jpeg *.webp)"]
+                        onAccepted: pictureRow.choose(selectedFile)
                     }
                 }
             }

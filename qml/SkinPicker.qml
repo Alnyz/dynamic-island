@@ -6,7 +6,7 @@ import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 import "logic.js" as L
 
-// Skins in Settings → Look: a preview each, plus saving, importing and deleting the user's own.
+// Settings → Skins: a preview each, plus saving, importing and deleting the user's own.
 // store is SkinStore, or a fake in tests.
 ColumnLayout {
     id: picker
