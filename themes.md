@@ -1,6 +1,6 @@
 # Theme settings
 
-A theme is a folder with a `theme.json` and, if you want, a picture. This page lists what you can put in `theme.json`. To add your theme to the app, see [Making a theme](CONTRIBUTING.md#making-a-theme).
+A theme is a folder with a `theme.json` and, if you want, a picture. This page lists what you can put in `theme.json`, and how to [share your theme](#share-your-theme) or [use someone else's](#use-someone-elses-theme).
 
 ## Start here
 
@@ -144,6 +144,24 @@ The island reads themes when it starts. After editing a `theme.json` by hand:
 3. Click yours.
 
 If you skip the first step, the look from before your edit is kept as an extra "My look" theme. You can delete it.
+
+## Share your theme
+
+Post it in [Themes on GitHub Discussions](https://github.com/Alnyz/dynamic-island/discussions/categories/themes):
+
+1. In Settings → Themes, right-click your theme and choose "Open folder".
+2. Go up one folder, right-click your theme's folder and compress it to a zip.
+3. Start a new discussion in Themes. Add the zip and a screenshot of the island closed and open.
+
+If your theme has a picture, it must be your own or free to share.
+
+To have your theme come with the app, open a pull request. See [Making a theme](CONTRIBUTING.md#making-a-theme).
+
+## Use someone else's theme
+
+1. Download the zip from [Themes](https://github.com/Alnyz/dynamic-island/discussions/categories/themes) and unpack it.
+2. In Settings → Themes, press "Import folder…" and choose the folder that has the `theme.json` in it.
+3. Click the theme to apply it.
 
 ## When something is wrong
 

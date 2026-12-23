@@ -1,0 +1,30 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use your theme's name as the title. [How to share a theme](https://github.com/Alnyz/dynamic-island/blob/main/themes.md#share-your-theme) explains how to make the zip.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag in one of the island closed and one of it open.
+    validations:
+      required: true
+  - type: textarea
+    id: theme
+    attributes:
+      label: Theme
+      description: Drag in the zip of your theme's folder.
+    validations:
+      required: true
+  - type: input
+    id: picture
+    attributes:
+      label: Where is the picture from?
+      description: Only if your theme has a background picture. It must be your own or free to share.
+      placeholder: I drew it, or a link to where you found it
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: For example, if it needs KWin's blur effect.

@@ -56,6 +56,8 @@ All tests must pass before a pull request is merged. A change to how something b
 
 ## Making a theme
 
+These steps are for themes that come with the app. To just share one, post it in [Discussions](themes.md#share-your-theme).
+
 1. Set up the look in Settings → Look and Settings → Themes, then press "Save as theme…". Its folder opens.
 2. Copy that folder to `themes/`. The folder's name may only have lowercase letters, digits and dashes.
 3. Build and run the tests. They read every theme, so a typo shows up there. (To run `tests/tst_themes.qml` on its own, set `QML_XHR_ALLOW_FILE_READ=1`.)

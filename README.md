@@ -132,6 +132,7 @@ Open Settings with the gear button in the panel. It covers themes, style and acc
 - Themes hold only settings and a picture, never code.
 - Frosted Glass needs KWin's blur effect. How strong the frost looks follows the blur strength slider, which themes don't change because it affects every window.
 - You can also write a theme by hand. [Theme settings](themes.md) lists everything it can change.
+- Find themes other people made, or share yours, in [Themes on GitHub Discussions](https://github.com/Alnyz/dynamic-island/discussions/categories/themes). [How to share a theme](themes.md#share-your-theme) has the steps.
 - To add yours to the app, see [Making a theme](CONTRIBUTING.md#making-a-theme).
 
 ### Calendar
