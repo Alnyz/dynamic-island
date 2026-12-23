@@ -195,9 +195,9 @@ TestCase {
         const { prefs, win } = make()
         win.page = 0
         const box = findChild(win.contentItem, "coverTint")
-        verify(box.checked)
+        verify(!box.checked)
         mouseClick(box)
-        compare(prefs.style.coverTint, false)
+        compare(prefs.style.coverTint, true)
     }
 
     function test_theme_settings() {
