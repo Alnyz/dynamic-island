@@ -667,6 +667,24 @@ TestCase {
         verify(L.sameLook(L.currentLook(prefs), skin.look))
     }
 
+    // A picture's address carries a version, so an updated one is loaded again; it's still the same look.
+    function test_same_look_with_an_updated_picture() {
+        const a = L.parseSkin('{"name":"A"}', skinDefaults).look, b = JSON.parse(JSON.stringify(a))
+        a.style.background = "file:///s/background.png?v=1"
+        b.style.background = "file:///s/background.png?v=2"
+        verify(L.sameLook(a, b))
+        b.style.background = "file:///t/background.png?v=1"
+        verify(!L.sameLook(a, b))
+    }
+
+    // Labels turn HTML in a text into pictures from the internet, so none may get there.
+    function test_skin_names_hold_no_html() {
+        const s = L.parseSkin(JSON.stringify({ name: 'Hi<img src="http://a.b/c">', author: "<b>me</b>" }), skinDefaults)
+        verify(!s.name.includes("<") && !s.author.includes("<"))
+        verify(s.name.startsWith("Hi"))
+        compare(L.parseSkin('{"name":"<"}', skinDefaults), null)
+    }
+
     // Old settings files have no opacity yet; the look keeps what is on screen.
     function test_look_of_old_config() {
         const prefs = JSON.parse(JSON.stringify(skinDefaults))

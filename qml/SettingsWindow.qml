@@ -350,7 +350,7 @@ QQC.ApplicationWindow {
                         QQC.Label {
                             Layout.maximumWidth: 200
                             elide: Text.ElideMiddle
-                            text: decodeURIComponent(win.prefs.style.background.split("/").pop()) || "None"
+                            text: decodeURIComponent(win.prefs.style.background.split("?")[0].split("/").pop()) || "None"
                         }
                         QQC.Button {
                             text: "Choose…"

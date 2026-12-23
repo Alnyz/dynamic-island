@@ -38,6 +38,8 @@ TestCase {
             function save(name, author, look, replace) {
                 const id = name.toLowerCase().replace(/ /g, "-"), key = "own:" + id
                 saves = saves.concat([{ name, author, look, replace }])
+                if (saves.length > 20)
+                    throw new Error("saving never ends")
                 if (saveError)
                     return { key: "", error: saveError, exists: false }
                 if (skins.some(s => s.key === key) && !replace)
@@ -364,6 +366,17 @@ TestCase {
         compare(prefs.style.accent, "#88c0d0")
     }
 
+    // The same, when that folder is the skin in use: its skin.json was broken by hand.
+    function test_broken_my_look_in_use() {
+        const { prefs, store, click, saved } = makeSkins()
+        store.skins = store.skins.concat([{ key: "own:my-look", id: "my-look", own: true, text: "{", background: "" }])
+        prefs.style.skin = "own:my-look"
+        prefs.style.accent = "#ff375f"
+        click("nord")
+        compare(prefs.style.skin, "nord")
+        compare(saved("my-look-2").style.accent, "#ff375f")
+    }
+
     function test_old_config_look_is_kept() {
         const { prefs, click, saved } = makeSkins()
         prefs.style.opacity = -1
@@ -416,6 +429,10 @@ TestCase {
         prefs.style.accent = "#30d158"
         picker.saveAs("Sea", "Me", false)
         verify(picker.asking)
+        // Another name can lead to the same folder; what counts is the skin that would go.
+        verify(picker.questionText.includes("“Sea”"))
+        picker.saveAs("sea", "Me", false)
+        verify(picker.questionText.includes("“Sea”"), picker.questionText)
         compare(L.parseSkin(store.skins[3].text, prefs.defaults).look.style.accent, "#ff375f")
         picker.confirm()
         compare(store.saves[store.saves.length - 1].replace, true)
@@ -427,6 +444,8 @@ TestCase {
         store.skins = store.skins.concat([store.entry("sea", true, { name: "Sea", style: { accent: "#ff375f", background: "file:///own/sea/background.png" } })])
         picker.apply("own:sea")
         compare(prefs.style.background, "file:///own/sea/background.png")
+        // Its picture has been replaced since, which changes only the version in the address.
+        prefs.style.background = "file:///own/sea/background.png?v=1"
         picker.askRemove("own:sea")
         compare(store.removed.length, 0)
         picker.confirm()

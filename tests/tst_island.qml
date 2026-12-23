@@ -1060,7 +1060,7 @@ Item {
             const { island } = make(null)
             const fill = findChild(island, "islandFill")
             compare(fill.fillItem, null)
-            island.background = Qt.resolvedUrl("data/skin.png")
+            island.background = Qt.resolvedUrl("data/skin.png") + "?v=1"
             tryVerify(() => fill.fillItem !== null)
             // Wide enough for the notch's curves, which reach past the sides.
             compare(fill.fillItem.width, island.width + 2 * island.blurEar)

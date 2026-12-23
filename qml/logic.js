@@ -702,7 +702,9 @@ function parseSkin(text, defaults) {
     } catch (e) {
         return null
     }
-    const name = raw && typeof raw.name === "string" ? raw.name.trim().slice(0, 40) : ""
+    // No "<": a label would read HTML in it, and could fetch a picture from the internet.
+    const words = t => typeof t === "string" ? t.replace(/</g, "").trim().slice(0, 40) : ""
+    const name = raw ? words(raw.name) : ""
     if (!name)
         return null
     const read = (group, keys) => {
@@ -713,7 +715,7 @@ function parseSkin(text, defaults) {
     }
     const look = { style: read("style", SKIN_STYLE), shape: read("shape", SKIN_SHAPE) }
     look.style.opacity = islandOpacity(look.style.opacity, look.style.translucent)
-    return { name: name, author: typeof raw.author === "string" ? raw.author.trim().slice(0, 40) : "", look: look }
+    return { name: name, author: words(raw.author), look: look }
 }
 
 function currentLook(prefs) {
@@ -726,9 +728,14 @@ function currentLook(prefs) {
     return look
 }
 
+// SkinStore ends a picture's address with "?v=" and its time, so an updated picture is loaded again.
+function samePicture(a, b) {
+    return a.split("?")[0] === b.split("?")[0]
+}
+
 function sameLook(a, b) {
     const same = (x, y) => x === y || typeof x === "string" && x.startsWith("#") && x.toLowerCase() === String(y).toLowerCase()
-    return SKIN_STYLE.every(k => same(a.style[k], b.style[k])) && SKIN_SHAPE.every(k => a.shape[k] === b.shape[k])
+    return SKIN_STYLE.every(k => k === "background" ? samePicture(a.style[k], b.style[k]) : same(a.style[k], b.style[k])) && SKIN_SHAPE.every(k => a.shape[k] === b.shape[k])
 }
 
 function applyLook(prefs, look) {

@@ -2,6 +2,7 @@
 
 #include <QBuffer>
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -139,12 +140,20 @@ void SkinStore::scan()
             Folder folder;
             if (!validId(id) || !readFolder(path, folder).isEmpty())
                 continue;
+            QUrl picture;
+            if (!folder.pictureName.isEmpty()) {
+                const QString file = path + u'/' + folder.pictureName;
+                picture = urlOf(file);
+                // A replaced picture has the same name; without a version the old one would stay on screen.
+                if (own)
+                    picture.setQuery(u"v="_s + QString::number(QFileInfo(file).lastModified().toMSecsSinceEpoch()));
+            }
             found.append(QVariantMap{
                 {u"key"_s, own ? u"own:"_s + id : id},
                 {u"id"_s, id},
                 {u"own"_s, own},
                 {u"text"_s, QString::fromUtf8(folder.json)},
-                {u"background"_s, folder.pictureName.isEmpty() ? QString() : urlOf(path + u'/' + folder.pictureName).toString()},
+                {u"background"_s, picture.toString()},
             });
         }
     };

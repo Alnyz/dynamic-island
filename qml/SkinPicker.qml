@@ -41,13 +41,15 @@ ColumnLayout {
         if (skins.some(s => L.sameLook(s.look, look)))
             return ""
         const known = skins.slice()
+        let active = prefs.style.skin
         for (;;) {
-            const name = L.myLookName(prefs.style.skin, known)
+            const name = L.myLookName(active, known)
             const key = "own:" + name.toLowerCase().replace(/ /g, "-")
-            const saved = store.save(name, "", look, key === prefs.style.skin && find(key) !== null)
+            const saved = store.save(name, "", look, key === active && find(key) !== null)
             if (!saved.exists)
                 return saved.error
-            // A folder that isn't listed, because its skin can't be read.
+            // A folder that isn't listed, because its skin can't be read. Leave it alone, even if it's the one in use.
+            active = ""
             known.push({ key: key, name: name })
         }
     }
@@ -73,7 +75,7 @@ ColumnLayout {
         const saved = store.save(name, author, L.currentLook(prefs), replace)
         error = saved.error
         if (saved.exists)
-            ask("Replace your skin “" + name + "”?", "Replace", () => saveAs(name, author, true))
+            askReplace(saved.key, () => saveAs(name, author, true))
         const skin = saved.exists || saved.error ? null : find(saved.key)
         if (!skin)
             return
@@ -86,7 +88,13 @@ ColumnLayout {
         const read = store.importFolder(folder, replace)
         error = read.error
         if (read.exists)
-            ask("You already have this skin. Replace it?", "Replace", () => importFrom(folder, true))
+            askReplace(read.key, () => importFrom(folder, true))
+    }
+
+    // Names the skin that would go: another name can lead to the same folder.
+    function askReplace(key, action) {
+        const old = find(key)
+        ask("This replaces your skin “" + (old ? old.name : key.replace("own:", "")) + "”.", "Replace", action)
     }
 
     function askRemove(key) {
@@ -94,7 +102,7 @@ ColumnLayout {
         ask("Delete your skin “" + skin.name + "”?", "Delete", () => {
             error = store.remove(skin.id)
             // Its picture went with it.
-            if (!error && skin.look.style.background && prefs.style.background === skin.look.style.background)
+            if (!error && skin.look.style.background && L.samePicture(prefs.style.background, skin.look.style.background))
                 prefs.style.background = ""
         })
     }
@@ -107,10 +115,11 @@ ColumnLayout {
 
     // One question at a time, for replacing and deleting.
     readonly property bool asking: question.visible
+    readonly property alias questionText: questionLabel.text
     function ask(text, yes, action) {
         question.action = action
         question.yes = yes
-        questionText.text = text
+        questionLabel.text = text
         question.open()
     }
     function confirm() { question.accept() }
@@ -200,7 +209,7 @@ ColumnLayout {
         anchors.centerIn: parent
         modal: true
         onAccepted: action()
-        QQC.Label { id: questionText }
+        QQC.Label { id: questionLabel; textFormat: Text.PlainText }
         footer: QQC.DialogButtonBox {
             QQC.Button {
                 text: question.yes

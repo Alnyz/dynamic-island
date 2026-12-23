@@ -125,6 +125,22 @@ private Q_SLOTS:
         QCOMPARE(background(store, u"own:sea"_s).width(), 40);
     }
 
+    // The same address would leave the old picture on screen.
+    void testReplacedPictureGetsANewAddress()
+    {
+        QTemporaryDir dir;
+        SkinStore store(QString(), dir.filePath(u"own"_s));
+        picture(dir.filePath(u"a.png"_s), 40);
+        picture(dir.filePath(u"b.png"_s), 60);
+        store.save(u"Sea"_s, QString(), look(QUrl::fromLocalFile(dir.filePath(u"a.png"_s)).toString()), false);
+        const QString first = skin(store, u"own:sea"_s).value(u"background"_s).toString();
+        QTest::qWait(20);
+        store.save(u"Sea"_s, QString(), look(QUrl::fromLocalFile(dir.filePath(u"b.png"_s)).toString()), true);
+        const QString second = skin(store, u"own:sea"_s).value(u"background"_s).toString();
+        QVERIFY(first != second);
+        QCOMPARE(background(store, u"own:sea"_s).width(), 60);
+    }
+
     void testSaveFromShippedPicture()
     {
         QTemporaryDir dir;
