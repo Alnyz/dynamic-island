@@ -1,6 +1,6 @@
 # Skin settings
 
-A skin is a folder with a `skin.json` and, if you want, a picture. This page lists what you can put in `skin.json`. To add your skin to the app, see [Making a skin](../CONTRIBUTING.md#making-a-skin).
+A skin is a folder with a `skin.json` and, if you want, a picture. This page lists what you can put in `skin.json`. To add your skin to the app, see [Making a skin](CONTRIBUTING.md#making-a-skin).
 
 ## Start here
 

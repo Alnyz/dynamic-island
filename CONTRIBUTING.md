@@ -72,7 +72,7 @@ A skin is a `skin.json` and, if you want, a picture:
 }
 ```
 
-Only `name` is required. [Skin settings](docs/skins.md) lists everything you can set, with the allowed values and defaults.
+Only `name` is required. [Skin settings](skins.md) lists everything you can set, with the allowed values and defaults.
 
 The picture must be your own or free to share. Say where it's from in the pull request.
 
