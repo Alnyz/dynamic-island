@@ -1123,6 +1123,9 @@ Item {
             tryVerify(() => findChild(island, "updateRow1") !== null)
             let asked = 0
             island.upgradeRequested.connect(() => asked++)
+            // Keep the pointer on the panel, or it closes itself during the wait.
+            mouseMove(island, island.width / 2, 20)
+            tryCompare(island, "hovered", true)
             wait(Qt.styleHints.mouseDoubleClickInterval + 50)
             mouseClick(findChild(island, "updatesUpgrade"))
             compare(asked, 1)
