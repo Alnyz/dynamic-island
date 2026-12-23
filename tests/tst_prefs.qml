@@ -59,6 +59,17 @@ TestCase {
         compare(p.prayer.lastPlace, '{"lat":1,"lon":2,"country":"ID"}')
     }
 
+    function test_reset_clears_the_skin() {
+        const p = createTemporaryObject(prefsComp, tc, { location: tc.file + "-skin" })
+        p.style.skin = "nord"
+        p.style.cardColor = "#3b4252"
+        p.style.background = "file:///x.png"
+        p.reset()
+        compare(p.style.skin, "default")
+        compare(p.style.cardColor, "")
+        compare(p.style.background, "")
+    }
+
     function test_reset_keeps_calendars() {
         const p = createTemporaryObject(prefsComp, tc)
         p.calendar.icsUrls = ["https://a.example/x.ics"]

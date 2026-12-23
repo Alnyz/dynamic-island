@@ -671,6 +671,111 @@ function glassColors(t) {
     })
 }
 
+// What a skin can set. Blur strength is KWin's, shared by every window, so it isn't here.
+const SKIN_STYLE = ["look", "theme", "accent", "color", "textColor", "dimTextColor", "cardColor", "buttonColor",
+                    "opacity", "translucent", "glass", "glassTint", "coverTint", "systemIcons", "systemFont", "background"]
+const SKIN_SHAPE = ["height", "idleWidth", "compactWidth", "radius", "ears"]
+const SKIN_CHOICES = { look: ["notch", "pill"], theme: ["dark", "light", "system"] }
+// The same ranges as the sliders in Settings.
+const SKIN_RANGES = { opacity: [20, 100], glassTint: [0, 100], height: [24, 48], idleWidth: [100, 320],
+                      compactWidth: [160, 420], radius: [0, 20], ears: [0, 16] }
+
+// One value of a skin, or the app's default when it isn't usable: skins come from strangers.
+function skinValue(key, value, fallback) {
+    if (typeof value !== typeof fallback)
+        return fallback
+    if (SKIN_CHOICES[key])
+        return SKIN_CHOICES[key].includes(value) ? value : fallback
+    if (SKIN_RANGES[key])
+        return isFinite(value) ? Math.max(SKIN_RANGES[key][0], Math.min(SKIN_RANGES[key][1], Math.round(value))) : fallback
+    if (typeof value === "string" && key !== "background")
+        return /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback
+    return value
+}
+
+// skin.json as { name, author, look: { style, shape } }, or null when it can't be used. The
+// background is still the picture's file name.
+function parseSkin(text, defaults) {
+    let raw
+    try {
+        raw = JSON.parse(text)
+    } catch (e) {
+        return null
+    }
+    const name = raw && typeof raw.name === "string" ? raw.name.trim().slice(0, 40) : ""
+    if (!name)
+        return null
+    const read = (group, keys) => {
+        const from = raw[group] || {}, out = {}
+        for (const k of keys)
+            out[k] = skinValue(k, from[k], defaults[group][k])
+        return out
+    }
+    const look = { style: read("style", SKIN_STYLE), shape: read("shape", SKIN_SHAPE) }
+    look.style.opacity = islandOpacity(look.style.opacity, look.style.translucent)
+    return { name: name, author: typeof raw.author === "string" ? raw.author.trim().slice(0, 40) : "", look: look }
+}
+
+function currentLook(prefs) {
+    const look = { style: {}, shape: {} }
+    for (const k of SKIN_STYLE)
+        look.style[k] = prefs.style[k]
+    for (const k of SKIN_SHAPE)
+        look.shape[k] = prefs.shape[k]
+    look.style.opacity = islandOpacity(look.style.opacity, look.style.translucent)
+    return look
+}
+
+function sameLook(a, b) {
+    const same = (x, y) => x === y || typeof x === "string" && x.startsWith("#") && x.toLowerCase() === String(y).toLowerCase()
+    return SKIN_STYLE.every(k => same(a.style[k], b.style[k])) && SKIN_SHAPE.every(k => a.shape[k] === b.shape[k])
+}
+
+function applyLook(prefs, look) {
+    for (const k of SKIN_STYLE)
+        prefs.style[k] = look.style[k]
+    for (const k of SKIN_SHAPE)
+        prefs.shape[k] = look.shape[k]
+}
+
+// Where a look of the user's own is kept before a skin replaces it: the "My look" in use, else a new one.
+function myLookName(activeKey, skins) {
+    const taken = key => skins.find(s => s.key === key)
+    if (/^own:my-look(-\d+)?$/.test(activeKey) && taken(activeKey))
+        return taken(activeKey).name
+    let n = 1
+    while (taken("own:my-look" + (n > 1 ? "-" + n : "")))
+        ++n
+    return "My look" + (n > 1 ? " " + n : "")
+}
+
+// Puts a skin's own colours over a theme's; "" keeps the theme's. On glass the surfaces stay as see-through as before.
+function skinColors(t, over, glass) {
+    if (!over.text && !over.dim && !over.card && !over.button)
+        return t
+    const faded = (c, a) => { const q = Qt.color(c); return Qt.rgba(q.r, q.g, q.b, a) }
+    const on = (bg, c, a) => Qt.tint(bg, faded(c, a))
+    const out = Object.assign({}, t)
+    if (over.text) {
+        out.windowText = out.text = out.brightText = over.text
+        out.placeholderText = on(t.window, over.text, 0.68)
+        out.mid = on(t.window, over.text, 0.55)
+    }
+    if (over.dim) {
+        out.placeholderText = over.dim
+        out.mid = on(t.window, over.dim, 0.8)
+    }
+    if (over.card) {
+        out.base = glass ? faded(over.card, 0.09) : over.card
+        out.alternateBase = glass ? faded(over.card, 0.14) : on(over.card, out.windowText, 0.05)
+    }
+    if (over.button) {
+        out.button = glass ? faded(over.button, 0.19) : over.button
+        out.dark = glass ? faded(over.button, 0.28) : on(over.button, out.windowText, 0.1)
+    }
+    return out
+}
+
 // How solid the glass is at the island's bottom edge. tint: 0 (clear) to 100 (dark).
 // A low island is solid, like the notch; the glass appears as it grows.
 function glassAlpha(tint, height) {

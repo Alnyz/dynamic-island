@@ -8,7 +8,8 @@ QtObject {
     required property string location
 
     readonly property var defaults: ({
-        style: { look: "notch", accent: "#0a84ff", coverTint: true, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1, systemIcons: false, glass: false, glassTint: 50, systemFont: false },
+        style: { look: "notch", accent: "#0a84ff", coverTint: true, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1, systemIcons: false, glass: false, glassTint: 50, systemFont: false,
+                 skin: "default", textColor: "", dimTextColor: "", cardColor: "", buttonColor: "", background: "" },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 },
         behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
@@ -46,6 +47,15 @@ QtObject {
         property int glassTint: prefs.defaults.style.glassTint
         // The system's font instead of Inter.
         property bool systemFont: prefs.defaults.style.systemFont
+        // The last skin applied (SkinStore's key). The settings here are what counts: they can be changed after it.
+        property string skin: prefs.defaults.style.skin
+        // "" to follow the island's colour, else "#rrggbb".
+        property string textColor: prefs.defaults.style.textColor
+        property string dimTextColor: prefs.defaults.style.dimTextColor
+        property string cardColor: prefs.defaults.style.cardColor
+        property string buttonColor: prefs.defaults.style.buttonColor
+        // file: or qrc: URL of a picture behind everything, "" for none.
+        property string background: prefs.defaults.style.background
     }
 
     property Settings shape: Settings {

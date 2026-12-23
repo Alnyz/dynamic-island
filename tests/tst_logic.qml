@@ -606,6 +606,102 @@ TestCase {
             verify(g[k].a > 0 && g[k].a < 0.5, k)
     }
 
+    readonly property var skinDefaults: ({
+        style: { look: "notch", accent: "#0a84ff", coverTint: true, theme: "dark", translucent: false, color: "", opacity: -1,
+                 systemIcons: false, glass: false, glassTint: 50, systemFont: false, skin: "default",
+                 textColor: "", dimTextColor: "", cardColor: "", buttonColor: "", background: "" },
+        shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 }
+    })
+
+    function test_skin_missing_values_take_defaults() {
+        const s = L.parseSkin('{"name":"Plain"}', skinDefaults)
+        compare(s.name, "Plain")
+        compare(s.author, "")
+        compare(s.look.style.accent, "#0a84ff")
+        compare(s.look.style.opacity, 100)
+        compare(s.look.shape.height, 32)
+        compare(Object.keys(s.look.style).sort(), L.SKIN_STYLE.slice().sort())
+    }
+
+    function test_skin_bad_values() {
+        const s = L.parseSkin(JSON.stringify({
+            name: "Odd", evil: 1,
+            style: { look: "square", theme: 3, accent: "", color: "red", cardColor: "#12345", textColor: "#ABCDEF", opacity: 5,
+                     glass: "yes", glassTint: 400, liveBars: false, skin: "x" },
+            shape: { height: 9999, radius: -3, ears: "8", idleWidth: 180.6 }
+        }), skinDefaults)
+        compare(s.look.style.look, "notch")
+        compare(s.look.style.theme, "dark")
+        compare(s.look.style.accent, "#0a84ff")
+        compare(s.look.style.color, "")
+        compare(s.look.style.cardColor, "")
+        compare(s.look.style.textColor, "#abcdef")
+        compare(s.look.style.opacity, 20)
+        compare(s.look.style.glass, false)
+        compare(s.look.style.glassTint, 100)
+        compare(s.look.style.liveBars, undefined)
+        compare(s.look.style.skin, undefined)
+        compare(s.look.shape.height, 48)
+        compare(s.look.shape.radius, 0)
+        compare(s.look.shape.ears, 8)
+        compare(s.look.shape.idleWidth, 181)
+    }
+
+    function test_skin_unreadable_data() {
+        return [{ tag: "broken", text: "{" }, { tag: "list", text: "[]" }, { tag: "null", text: "null" },
+                { tag: "no name", text: "{}" }, { tag: "blank name", text: '{"name":"  "}' }, { tag: "number name", text: '{"name":5}' }]
+    }
+    function test_skin_unreadable(d) { compare(L.parseSkin(d.text, skinDefaults), null) }
+
+    function test_look_round_trip() {
+        const prefs = JSON.parse(JSON.stringify(skinDefaults))
+        const skin = L.parseSkin('{"name":"N","style":{"accent":"#88c0d0","opacity":70},"shape":{"radius":4}}', skinDefaults)
+        verify(!L.sameLook(L.currentLook(prefs), skin.look))
+        L.applyLook(prefs, skin.look)
+        compare(prefs.style.accent, "#88c0d0")
+        compare(prefs.shape.radius, 4)
+        verify(L.sameLook(L.currentLook(prefs), skin.look))
+        prefs.style.accent = "#88C0D0"
+        verify(L.sameLook(L.currentLook(prefs), skin.look))
+        prefs.style.liveBars = false
+        verify(L.sameLook(L.currentLook(prefs), skin.look))
+    }
+
+    // Old settings files have no opacity yet; the look keeps what is on screen.
+    function test_look_of_old_config() {
+        const prefs = JSON.parse(JSON.stringify(skinDefaults))
+        const plain = L.parseSkin('{"name":"Default"}', skinDefaults)
+        verify(L.sameLook(L.currentLook(prefs), plain.look))
+        prefs.style.translucent = true
+        compare(L.currentLook(prefs).style.opacity, 78)
+        verify(!L.sameLook(L.currentLook(prefs), plain.look))
+    }
+
+    function test_my_look_name() {
+        const mine = { key: "own:my-look", name: "My look" }, two = { key: "own:my-look-2", name: "My look 2" }
+        compare(L.myLookName("nord", []), "My look")
+        compare(L.myLookName("nord", [mine]), "My look 2")
+        compare(L.myLookName("own:my-look-2", [mine, two]), "My look 2")
+        // Its folder was deleted meanwhile.
+        compare(L.myLookName("own:my-look", [two]), "My look")
+    }
+
+    function test_skin_colours() {
+        const t = L.themeColors(false, "#2e3440")
+        compare(L.skinColors(t, { text: "", dim: "", card: "", button: "" }, false), t)
+        const c = L.skinColors(t, { text: "#eceff4", dim: "#d8dee9", card: "#3b4252", button: "#434c5e" }, false)
+        for (const k of ["windowText", "text", "brightText"]) compare(Qt.color(c[k]), Qt.color("#eceff4"))
+        compare(Qt.color(c.placeholderText), Qt.color("#d8dee9"))
+        compare(Qt.color(c.base), Qt.color("#3b4252"))
+        compare(Qt.color(c.button), Qt.color("#434c5e"))
+        compare(c.window, t.window)
+        const g = L.skinColors(L.glassColors(t), { text: "", dim: "", card: "#ff0000", button: "#00ff00" }, true)
+        fuzzyCompare(g.base.a, 0.09, 0.01); compare(g.base.r, 1)
+        fuzzyCompare(g.alternateBase.a, 0.14, 0.01)
+        fuzzyCompare(g.button.a, 0.19, 0.01); compare(g.button.g, 1)
+        fuzzyCompare(g.dark.a, 0.28, 0.01)
+    }
+
     function test_island_opacity() {
         compare(L.islandOpacity(-1, false), 100)
         compare(L.islandOpacity(-1, true), 78)
