@@ -156,16 +156,16 @@ Row {
         onClicked: SystemStatus.lock()
     }
     QuickButton {
-        objectName: "qb-shutdown"
-        label: "Shut down"
-        iconName: "system-shutdown-symbolic"
-        onClicked: SystemStatus.shutdown()
-    }
-    QuickButton {
         objectName: "qb-reboot"
         label: "Restart"
         iconName: "system-reboot-symbolic"
         onClicked: SystemStatus.reboot()
+    }
+    QuickButton {
+        objectName: "qb-shutdown"
+        label: "Shut down"
+        iconName: "system-shutdown-symbolic"
+        onClicked: SystemStatus.shutdown()
     }
 
     component QuickButton: Rectangle {

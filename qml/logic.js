@@ -12,8 +12,8 @@ var QUICK_BUTTONS = [
     { key: "awake", label: "Keep screen awake", defaultOn: true, counts: true },
     { key: "screenshot", label: "Screenshot", defaultOn: true, counts: true },
     { key: "lock", label: "Lock screen", defaultOn: true, counts: true },
-    { key: "shutdown", label: "Shutdown", defaultOn: false, counts: true },
-    { key: "reboot", label: "Restart", defaultOn: false, counts: true }
+    { key: "reboot", label: "Restart", defaultOn: false, counts: true },
+    { key: "shutdown", label: "Shutdown", defaultOn: false, counts: true }
 ]
 
 // Returns the round action button keys to show (capped at QUICK_BUTTONS_MAX).

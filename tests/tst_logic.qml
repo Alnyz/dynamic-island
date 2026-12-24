@@ -1206,7 +1206,7 @@ TestCase {
         compare(L.quickButtonsShown(defaults),
                 ["volume", "wifi", "bluetooth", "dnd", "awake", "screenshot", "lock"])
         compare(L.quickButtonsShown(Object.assign({}, defaults, { lock: false, awake: false, shutdown: true, reboot: true })),
-                ["volume", "wifi", "bluetooth", "dnd", "screenshot", "shutdown", "reboot"])
+                ["volume", "wifi", "bluetooth", "dnd", "screenshot", "reboot", "shutdown"])
         // Battery doesn't count toward the 7-button cap.
         compare(L.quickButtonsShown(Object.assign({}, defaults, { battery: false })).length, 7)
         // Manual config overflow stays capped at 7.
