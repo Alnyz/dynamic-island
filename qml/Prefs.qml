@@ -1,5 +1,6 @@
 import QtQuick
 import QtCore
+import "logic.js" as L
 
 QtObject {
     id: prefs
@@ -14,7 +15,7 @@ QtObject {
         behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
         prayer: { enabled: false, method: "auto", adzan: false, adjust: [0, 0, 0, 0, 0] },
-        quickButtons: { hidden: [] },
+        quickButtons: { battery: true, volume: true, wifi: true, bluetooth: true, dnd: true, awake: true, screenshot: true, lock: true },
         panel: { time: true, date: true, hour12: false },
         show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true, internet: true, disk: true, events: true, quakes: true, vpn: true, memory: true, heat: true },
         idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, animateOnHoverOnly: true },
@@ -132,8 +133,27 @@ QtObject {
     property Settings quickButtons: Settings {
         location: prefs.location
         category: "quickButtons"
-        property var hidden: []
+        property bool battery: prefs.defaults.quickButtons.battery
+        property bool volume: prefs.defaults.quickButtons.volume
+        property bool wifi: prefs.defaults.quickButtons.wifi
+        property bool bluetooth: prefs.defaults.quickButtons.bluetooth
+        property bool dnd: prefs.defaults.quickButtons.dnd
+        property bool awake: prefs.defaults.quickButtons.awake
+        property bool screenshot: prefs.defaults.quickButtons.screenshot
+        property bool lock: prefs.defaults.quickButtons.lock
     }
+
+    // Reactive snapshot shared by Main.qml and SettingsWindow.qml.
+    readonly property var quickButtonStates: ({
+        battery: quickButtons.battery,
+        volume: quickButtons.volume,
+        wifi: quickButtons.wifi,
+        bluetooth: quickButtons.bluetooth,
+        dnd: quickButtons.dnd,
+        awake: quickButtons.awake,
+        screenshot: quickButtons.screenshot,
+        lock: quickButtons.lock
+    })
 
     // The animation file is kept on reset, like calendar links: it's the user's own pick.
     property Settings idle: Settings {
@@ -221,5 +241,22 @@ QtObject {
         for (const group in defaults)
             for (const key in defaults[group])
                 prefs[group][key] = defaults[group][key]
+    }
+
+    Component.onCompleted: {
+        // One-time migration from the old quickButtons.hidden list to individual booleans.
+        const legacy = quickButtons.value("hidden")
+        if (legacy === undefined || legacy === null || legacy === "")
+            return
+        const hidden = L.toList(legacy)
+        for (const b of L.QUICK_BUTTONS) {
+            if (b.defaultOn && hidden.includes(b.key)) {
+                quickButtons[b.key] = false
+                quickButtons.setValue(b.key, false)
+            }
+        }
+        // Clear the old key so re-enabling a button later won't be undone on next launch.
+        quickButtons.setValue("hidden", "")
+        quickButtons.sync()
     }
 }

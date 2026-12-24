@@ -7,8 +7,8 @@ Row {
     id: quick
 
     spacing: 4
-    // objectName suffixes ("volume", "wifi", ...) of buttons to leave out.
-    property var hidden: []
+    // Map of button keys ("battery", "volume", ...) to booleans.
+    property var buttons: ({})
     // Connected Bluetooth devices: the emptiest battery shows as a badge on the Bluetooth button.
     property var devices: []
     readonly property var btSummary: L.bluetoothSummary(devices)
@@ -16,7 +16,7 @@ Row {
     signal tabRequested(string tab)
 
     Rectangle {
-        visible: SystemStatus.battery >= 0 && !quick.hidden.includes("battery")
+        visible: SystemStatus.battery >= 0 && !!quick.buttons.battery //sus
         anchors.verticalCenter: parent.verticalCenter
         width: battRow.implicitWidth + 24
         height: 30
@@ -166,7 +166,7 @@ Row {
         signal rightClicked()
         signal scrolled(int delta)
 
-        visible: !quick.hidden.includes(objectName.slice(3))
+        visible: !!quick.buttons[objectName.slice(3)]
         anchors.verticalCenter: parent.verticalCenter
         width: 30
         height: 30

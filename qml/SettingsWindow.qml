@@ -31,7 +31,6 @@ QQC.ApplicationWindow {
 
     readonly property var calendarUrls: L.toList(prefs.calendar.icsUrls)
     readonly property var disabledUrls: L.toList(prefs.calendar.disabled)
-    readonly property var hiddenButtons: L.toList(prefs.quickButtons.hidden)
     readonly property var lyricSourcesOff: L.toList(prefs.behaviour.lyricSourcesOff)
     readonly property var links: L.parseLinks(prefs.tools.links)
     readonly property var knownApps: L.parseKnownApps(prefs.history.known)
@@ -1158,23 +1157,15 @@ QQC.ApplicationWindow {
                 Kirigami.FormLayout {
                     Layout.fillWidth: true
                     Repeater {
-                        model: [
-                            { key: "battery", label: "Battery" },
-                            { key: "volume", label: "Volume" },
-                            { key: "wifi", label: "Wi-Fi" },
-                            { key: "bluetooth", label: "Bluetooth" },
-                            { key: "dnd", label: "Do not disturb" },
-                            { key: "awake", label: "Keep screen awake" },
-                            { key: "screenshot", label: "Screenshot" },
-                            { key: "lock", label: "Lock screen" }
-                        ]
+                        model: L.QUICK_BUTTONS
                         delegate: QQC.CheckBox {
                             required property var modelData
                             required property int index
+                            objectName: "qbSetting-" + modelData.key
                             Kirigami.FormData.label: index === 0 ? "Show:" : ""
                             text: modelData.label
-                            checked: !win.hiddenButtons.includes(modelData.key)
-                            onToggled: win.prefs.quickButtons.hidden = win.toggled(win.hiddenButtons, modelData.key, !checked)
+                            checked: !!win.prefs.quickButtonStates[modelData.key]
+                            onToggled: win.prefs.quickButtons[modelData.key] = checked
                         }
                     }
                 }

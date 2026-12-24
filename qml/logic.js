@@ -1,5 +1,17 @@
 .pragma library
 
+// Quick buttons catalog in display order (battery is a pill, not a round action button).
+var QUICK_BUTTONS = [
+    { key: "battery", label: "Battery", defaultOn: true },
+    { key: "volume", label: "Volume", defaultOn: true },
+    { key: "wifi", label: "Wi-Fi", defaultOn: true },
+    { key: "bluetooth", label: "Bluetooth", defaultOn: true },
+    { key: "dnd", label: "Do not disturb", defaultOn: true },
+    { key: "awake", label: "Keep screen awake", defaultOn: true },
+    { key: "screenshot", label: "Screenshot", defaultOn: true },
+    { key: "lock", label: "Lock screen", defaultOn: true }
+]
+
 // Same values as PlaybackStatus.Status in org.kde.plasma.private.mpris.
 var Status = { Unknown: 0, Stopped: 1, Playing: 2, Paused: 3 }
 

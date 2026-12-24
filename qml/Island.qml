@@ -125,7 +125,7 @@ Item {
     // Follows the notch/pill morph, so the gap from the screen edge opens with it.
     readonly property real pillAmount: notch.p
     property bool openOnHover: false
-    property var quickHidden: []
+    property var quickButtons: ({})
     // Running jobs as JobsModel.summary gives them: { shown, count, percent }.
     property var jobs: ({ shown: [], count: 0, percent: 0 })
     // At most 4 rows when pointed at; past that, 3 rows and a "+N more" row.
@@ -1581,7 +1581,7 @@ Item {
             prayers: island.prayers
             now: island.now
             showQuickButtons: island.systemControls
-            quickHidden: island.quickHidden
+            quickButtons: island.quickButtons
             showTime: island.panelTime
             showDate: island.panelDate
             hour12: island.hour12
