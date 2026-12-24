@@ -638,6 +638,7 @@ Window {
         panelTime: prefs.panel.time
         panelDate: prefs.panel.date
         hour12: prefs.panel.hour12
+        dateFormat: prefs.idle.dateFormat
         battery: SystemStatus.battery
         charging: SystemStatus.charging
         batteryState: SystemStatus.batteryState

@@ -133,6 +133,7 @@ Item {
     property bool panelTime: true
     property bool panelDate: true
     property bool hour12: false
+    property string dateFormat: "ddd d MMM"
     property var now: () => new Date()
     property int battery: -1
     property bool charging: false
@@ -779,7 +780,7 @@ Item {
                 objectName: "glanceDate"
                 visible: parent.kind === "clock" && island.glance.showDate
                 anchors.verticalCenter: parent.verticalCenter
-                text: island.glance.showDate && island.glance.date ? Qt.formatDate(island.glance.date, "ddd d MMM") : ""
+                text: island.glance.showDate && island.glance.date ? Qt.formatDate(island.glance.date, island.dateFormat.trim() || "ddd d MMM") : ""
                 color: palette.windowText
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
