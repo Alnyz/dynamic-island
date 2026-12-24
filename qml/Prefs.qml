@@ -15,7 +15,7 @@ QtObject {
         behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
         prayer: { enabled: false, method: "auto", adzan: false, adjust: [0, 0, 0, 0, 0] },
-        quickButtons: { battery: true, volume: true, wifi: true, bluetooth: true, dnd: true, awake: true, screenshot: true, lock: true },
+        quickButtons: { battery: true, volume: true, wifi: true, bluetooth: true, dnd: true, awake: true, screenshot: true, lock: true, shutdown: false, reboot: false},
         panel: { time: true, date: true, hour12: false },
         show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true, internet: true, disk: true, events: true, quakes: true, vpn: true, memory: true, heat: true },
         idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, animateOnHoverOnly: true },
@@ -141,6 +141,8 @@ QtObject {
         property bool awake: prefs.defaults.quickButtons.awake
         property bool screenshot: prefs.defaults.quickButtons.screenshot
         property bool lock: prefs.defaults.quickButtons.lock
+        property bool shutdown: prefs.default.quickButtons.shutdown
+        property bool reboot: prefs.default.quickButtons.reboot
     }
 
     // Reactive snapshot shared by Main.qml and SettingsWindow.qml.
@@ -152,7 +154,9 @@ QtObject {
         dnd: quickButtons.dnd,
         awake: quickButtons.awake,
         screenshot: quickButtons.screenshot,
-        lock: quickButtons.lock
+        lock: quickButtons.lock,
+        shutdown: quickButtons.shutdown,
+        reboot: quickButtons.reboot
     })
 
     // The animation file is kept on reset, like calendar links: it's the user's own pick.

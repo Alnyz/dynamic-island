@@ -20,12 +20,15 @@ TestCase {
         a.shape.height = 36
         a.calendar.icsUrls = ["https://a.example/x.ics", "https://b.example/y.ics"]
         a.quickButtons.lock = false
+        a.quickButtons.shutdown = true                                 // +
         // Settings writes changes to the file after a short delay.
         wait(700)
         const b = createTemporaryObject(prefsComp, tc)
         compare(b.shape.height, 36)
         compare(L.toList(b.calendar.icsUrls), ["https://a.example/x.ics", "https://b.example/y.ics"])
         compare(b.quickButtons.lock, false)
+        compare(b.quickButtons.shutdown, true)                         // +
+        compare(b.quickButtons.reboot, false)                          // +
     }
 
     Component {
@@ -47,6 +50,8 @@ TestCase {
         compare(p.quickButtons.lock, false)
         compare(p.quickButtons.battery, false)
         compare(p.quickButtons.wifi, true)
+        compare(p.quickButtons.shutdown, false)
+        compare(p.quickButtons.reboot, false)
 
         // Re-enabling a migrated button sticks across restart.
         p.quickButtons.lock = true

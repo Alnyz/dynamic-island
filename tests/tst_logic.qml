@@ -1198,18 +1198,20 @@ TestCase {
         compare(L.gb(11.2e9), "11.2"); compare(L.gb(473e9), "473"); compare(L.gb(54.0e9), "54"); compare(L.gb(15.62e9), "15.6")
     }
 
-    // function test_quick_buttons() {
-    //     compare(L.quickButtonsShown([], []).length, 7)
-    //     // Existing users who hid a default button don't get new ones unexpectedly.
-    //     compare(L.quickButtonsShown(["lock"], []), ["volume", "wifi", "bluetooth", "dnd", "awake", "screenshot"])
-    //     // Swapping two defaults for shutdown and reboot keeps the count at 7.
-    //     compare(L.quickButtonsShown(["lock", "awake"], ["shutdown", "reboot"]),
-    //             ["volume", "wifi", "bluetooth", "dnd", "screenshot", "shutdown", "reboot"])
-    //     // Manual config overflow stays capped at 7.
-    //     compare(L.quickButtonsShown([], ["shutdown", "reboot"]).length, 7)
-    //     verify(!L.quickButtonsShown([], ["shutdown", "reboot"]).includes("shutdown"))
-    //     // Unknown keys don't consume a slot.
-    //     compare(L.quickButtonsShown(["lock"], ["unknown", "shutdown"]),
-    //             ["volume", "wifi", "bluetooth", "dnd", "awake", "screenshot", "shutdown"])
-    // }
+    function test_quick_buttons() {
+        const defaults = {}
+        for (const b of L.QUICK_BUTTONS)
+            defaults[b.key] = b.defaultOn
+
+        compare(L.quickButtonsShown(defaults),
+                ["volume", "wifi", "bluetooth", "dnd", "awake", "screenshot", "lock"])
+        compare(L.quickButtonsShown(Object.assign({}, defaults, { lock: false, awake: false, shutdown: true, reboot: true })),
+                ["volume", "wifi", "bluetooth", "dnd", "screenshot", "shutdown", "reboot"])
+        // Battery doesn't count toward the 7-button cap.
+        compare(L.quickButtonsShown(Object.assign({}, defaults, { battery: false })).length, 7)
+        // Manual config overflow stays capped at 7.
+        const allOn = Object.assign({}, defaults, { shutdown: true, reboot: true })
+        compare(L.quickButtonsShown(allOn).length, 7)
+        verify(!L.quickButtonsShown(allOn).includes("shutdown"))
+    }
 }

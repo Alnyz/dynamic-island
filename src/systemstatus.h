@@ -74,6 +74,8 @@ public:
     Q_INVOKABLE void setKeepAwake(bool on);
     Q_INVOKABLE void screenshot();
     Q_INVOKABLE void lock();
+    Q_INVOKABLE void shutdown();
+    Q_INVOKABLE void reboot();
     // Percent used on the fuller of the drives holding / and the home folder (often the same one).
     Q_INVOKABLE int diskUsedPercent() const;
     // Percent of memory in use: everything but what /proc/meminfo calls available.
