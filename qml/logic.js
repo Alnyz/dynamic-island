@@ -236,13 +236,13 @@ var HOLIDAY_COUNTRIES = [
     { key: "uk", label: "United Kingdom", region: "GB" }, { key: "canadian", label: "Canada", region: "CA" },
     { key: "australian", label: "Australia", region: "AU" }, { key: "new_zealand", label: "New Zealand", region: "NZ" },
     { key: "irish", label: "Ireland", region: "IE" }, { key: "german", label: "Germany", region: "DE" },
-    { key: "french", label: "France", region: "FR" }, { key: "japanese", label: "Japan", region: "JP" },
-    { key: "china", label: "China", region: "CN" }, { key: "singapore", label: "Singapore", region: "SG" },
-    { key: "malaysia", label: "Malaysia", region: "MY" }, { key: "indonesian", label: "Indonesia", region: "ID" },
-    { key: "philippines", label: "Philippines", region: "PH" }, { key: "ae", label: "United Arab Emirates", region: "AE" },
-    { key: "pk", label: "Pakistan", region: "PK" }, { key: "bd", label: "Bangladesh", region: "BD" },
-    { key: "lk", label: "Sri Lanka", region: "LK" }, { key: "np", label: "Nepal", region: "NP" },
-    { key: "sa", label: "South Africa", region: "ZA" }
+    { key: "french", label: "France", region: "FR" }, {key: "italian", label: "Italy", region: "IT"},
+    { key: "japanese", label: "Japan", region: "JP" }, { key: "china", label: "China", region: "CN" }, 
+    { key: "singapore", label: "Singapore", region: "SG" }, { key: "malaysia", label: "Malaysia", region: "MY" }, 
+    { key: "indonesian", label: "Indonesia", region: "ID" }, { key: "philippines", label: "Philippines", region: "PH" }, 
+    { key: "ae", label: "United Arab Emirates", region: "AE" }, { key: "pk", label: "Pakistan", region: "PK" }, 
+    { key: "bd", label: "Bangladesh", region: "BD" }, { key: "lk", label: "Sri Lanka", region: "LK" }, 
+    { key: "np", label: "Nepal", region: "NP" }, { key: "sa", label: "South Africa", region: "ZA" }
 ]
 
 // The holiday calendar to show: pref is a country key, "" for none, or "auto" to go by the
