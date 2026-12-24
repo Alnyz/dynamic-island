@@ -211,6 +211,13 @@ Item {
             compare(findChild(island, "glanceRow").visible, true)
             compare(findChild(island, "glanceTime").visible, false)
             compare(findChild(island, "glanceDate").visible, true)
+
+            // Custom numeric format is locale-independent; blank falls back to the default.
+            island.dateFormat = "dd/MM"
+            compare(findChild(island, "glanceDate").text, "23/10")
+            verify(island.sizes.idle.w >= findChild(island, "glanceRow").implicitWidth + 16)
+            island.dateFormat = "   "
+            compare(findChild(island, "glanceDate").text, Qt.formatDate(when, "ddd d MMM"))
         }
 
         function test_idle_shows_pending_updates() {
