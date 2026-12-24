@@ -401,13 +401,14 @@ function idleGlance(o) {
     if (o.show.todo !== false && o.todo && o.todo.text)
         return { kind: "todo", id: o.todo.id, title: o.todo.text, detail: "" }
     const showTime = !!o.show.time
+    const showDate = !!o.show.date
     const showWeather = !!o.show.weather && !isNaN(o.temperature)
     const showBattery = !!o.show.battery && o.battery >= 0
-    if (!showTime && !showWeather && !showBattery)
+    if (!showTime && !showDate && !showWeather && !showBattery)
         return { kind: "none" }
     const time = clockTime(o.now, o.hour12)
     const updates = o.show.updates && o.updates > 0 ? o.updates : 0
-    return { kind: "clock", time: time, showTime: showTime, showWeather: showWeather, showBattery: showBattery, updates: updates }
+    return {kind: "clock", time: time,date: showDate ? o.now : null,showTime: showTime,showDate: showDate,showWeather: showWeather,showBattery: showBattery,updates: updates}
 }
 
 // Prayer methods: the sun's angle below the horizon for Subuh and Isya, and the minutes each

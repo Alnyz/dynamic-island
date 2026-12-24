@@ -814,6 +814,12 @@ QQC.ApplicationWindow {
                     }
                     QQC.CheckBox {
                         visible: win.prefs.idle.mode === "glances"
+                        text: "Date"
+                        checked: win.prefs.idle.date
+                        onToggled: win.prefs.idle.date = checked
+                    }
+                    QQC.CheckBox {
+                        visible: win.prefs.idle.mode === "glances"
                         text: "Weather"
                         checked: win.prefs.idle.weather
                         onToggled: win.prefs.idle.weather = checked

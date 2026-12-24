@@ -141,7 +141,7 @@ Item {
     property int batteryMinutes: -1
     // "glances", "animation" or "nothing".
     property string idleMode: "glances"
-    property var glances: ({ events: true, battery: true, time: true, weather: true, updates: false, todo: true })
+    property var glances: ({ events: true, battery: true, time: true, date: false, weather: true, updates: false, todo: true })
     // Repo packages waiting for an update; -1 while unknown. updatePackages lists them.
     property int updates: -1
     property var updatePackages: []
@@ -166,6 +166,18 @@ Item {
             temperature: weather ? weather.temperature : NaN, updates: updates, devices: btDevices,
             todo: todos && todos.nextOpen && todos.nextOpen.id ? todos.nextOpen : null
         })
+    }
+    readonly property int clockRowWidth: {
+        const items = (glance.showTime ? 1 : 0) + (glance.showDate ? 1 : 0)
+                    + (glance.showWeather ? 1 : 0) + (glance.updates > 0 ? 1 : 0)
+        const seps = Math.max(0, items - 1) * 15 // spacing 7 + linea 1 + spacing 7
+        return (glance.showTime ? Math.ceil(glanceTime.implicitWidth) : 0)
+            + (glance.showDate ? Math.ceil(glanceDate.implicitWidth) : 0)
+            + (glance.showWeather ? 21 + Math.ceil(glanceWeather.implicitWidth) : 0) // icona 14 + spacing 7
+            + (glance.updates > 0 ? 21 + Math.ceil(updatesCount.implicitWidth) : 0)
+            + seps
+            + (glance.showBattery ? 24 : 0)
+            + 32 // 16px di respiro per lato per non toccare gli angoli arrotondati
     }
     function refreshGlance() { glanceTick++ }
     signal settingsRequested()
@@ -310,6 +322,7 @@ Item {
                     : glance.kind === "event" ? Math.max(idleWidth, glance.link ? 290 : 230)
                     : glance.kind === "todo" ? Math.max(idleWidth, 250)
                     : glance.kind === "deviceLow" ? Math.max(idleWidth, 230)
+                    : glance.kind === "clock" && glance.showDate ? Math.max(idleWidth, clockRowWidth)
                     : glance.kind === "clock" && glance.showBattery && glance.showTime && glance.showWeather ? Math.max(idleWidth, 200) + (glance.updates > 0 ? 44 : 0)
                     : glance.kind === "clock" && glance.updates > 0 ? idleWidth + 44
                     : idleWidth) + indicatorWidth + historyChipWidth, h: barHeight, r: cornerRadius },
@@ -744,6 +757,7 @@ Item {
             }
 
             Text {
+                id: glanceTime
                 objectName: "glanceTime"
                 visible: parent.kind === "clock" && island.glance.showTime
                 anchors.verticalCenter: parent.verticalCenter
@@ -754,7 +768,25 @@ Item {
                 font.features: { "tnum": 1 }
             }
             Rectangle {
-                visible: parent.kind === "clock" && island.glance.showTime && island.glance.showWeather
+                visible: parent.kind === "clock" && island.glance.showTime && island.glance.showDate
+                anchors.verticalCenter: parent.verticalCenter
+                width: 1
+                height: 12
+                color: palette.dark
+            }
+            Text {
+                id: glanceDate
+                objectName: "glanceDate"
+                visible: parent.kind === "clock" && island.glance.showDate
+                anchors.verticalCenter: parent.verticalCenter
+                text: island.glance.showDate && island.glance.date ? Qt.formatDate(island.glance.date, "ddd d MMM") : ""
+                color: palette.windowText
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+                font.features: { "tnum": 1 }
+            }
+            Rectangle {
+                visible: parent.kind === "clock" && island.glance.showWeather && (island.glance.showTime || island.glance.showDate)
                 anchors.verticalCenter: parent.verticalCenter
                 width: 1
                 height: 12
@@ -769,6 +801,7 @@ Item {
                 color: palette.windowText
             }
             Text {
+                id: glanceWeather
                 objectName: "glanceWeather"
                 visible: parent.kind === "clock" && island.glance.showWeather
                 anchors.verticalCenter: parent.verticalCenter
