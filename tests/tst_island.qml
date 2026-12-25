@@ -190,6 +190,36 @@ Item {
             compare(findChild(island, "glanceWeather").text, "32°")
         }
 
+        function test_idle_shows_date() {
+            const { island } = make(null)
+            const when = new Date(2026, 9, 23, 16, 35)
+            island.now = () => when
+            island.refreshGlance()
+            compare(findChild(island, "glanceDate").visible, false)
+
+            // Enabled alongside time and weather; format follows the system locale.
+            island.weather = { temperature: 32, code: 3 }
+            island.glances = { events: true, battery: true, time: true, date: true, weather: true }
+            island.refreshGlance()
+            compare(findChild(island, "glanceDate").visible, true)
+            compare(findChild(island, "glanceDate").text, Qt.formatDate(when, "ddd d MMM"))
+            verify(island.sizes.idle.w >= findChild(island, "glanceRow").implicitWidth + 16)
+
+            // Date alone still keeps the glance row visible without time or weather.
+            island.glances = { events: false, battery: false, time: false, date: true, weather: false, todo: false }
+            island.refreshGlance()
+            compare(findChild(island, "glanceRow").visible, true)
+            compare(findChild(island, "glanceTime").visible, false)
+            compare(findChild(island, "glanceDate").visible, true)
+
+            // Custom numeric format is locale-independent; blank falls back to the default.
+            island.dateFormat = "dd/MM"
+            compare(findChild(island, "glanceDate").text, "23/10")
+            verify(island.sizes.idle.w >= findChild(island, "glanceRow").implicitWidth + 16)
+            island.dateFormat = "   "
+            compare(findChild(island, "glanceDate").text, Qt.formatDate(when, "ddd d MMM"))
+        }
+
         function test_idle_shows_pending_updates() {
             const { island } = make(null)
             island.now = () => new Date(2026, 9, 23, 16, 35)

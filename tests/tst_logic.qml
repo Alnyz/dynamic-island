@@ -313,7 +313,16 @@ TestCase {
         compare(g({ updates: 7, show: Object.assign({}, all, { updates: true }) }).updates, 7)
         compare(g({ updates: -1, show: Object.assign({}, all, { updates: true }) }).updates, 0)
         compare(g({ show: { events: true, battery: true, time: false, weather: false } }).kind, "clock")
-        compare(g({ show: { events: true, battery: false, time: false, weather: false } }).kind, "none")    }
+        compare(g({ show: { events: true, battery: false, time: false, weather: false } }).kind, "none")
+
+        // Date is off by default; when enabled it passes the Date through and keeps the clock glance active on its own.
+        compare(clock.showDate, false)
+        compare(clock.date, null)
+        const withDate = g({ show: Object.assign({}, all, { date: true }) })
+        compare(withDate.showDate, true)
+        compare(withDate.date.getTime(), now.getTime())
+        compare(g({ show: { events: true, battery: false, time: false, date: true, weather: false } }).kind, "clock")
+    }   
 
     function test_device_label() {
         compare(L.deviceLabel("Ryzen HD Audio Controller Speaker", "Speaker"), "Speaker")

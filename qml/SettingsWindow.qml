@@ -814,6 +814,76 @@ QQC.ApplicationWindow {
                     }
                     QQC.CheckBox {
                         visible: win.prefs.idle.mode === "glances"
+                        text: "Date"
+                        checked: win.prefs.idle.date
+                        onToggled: win.prefs.idle.date = checked
+                    }
+                    ColumnLayout {
+                        id: dateFormatBox
+                        visible: win.prefs.idle.mode === "glances" && win.prefs.idle.date
+                        Kirigami.FormData.label: "Date format:"
+                        spacing: Kirigami.Units.smallSpacing
+
+                        readonly property var presets: ["ddd d MMM", "d MMM", "ddd d", "dd/MM", "MM/dd", "yyyy-MM-dd"]
+                        property bool customOpen: presets.indexOf(win.prefs.idle.dateFormat) < 0
+                        readonly property date sampleDate: new Date()
+
+                        QQC.ComboBox {
+                            objectName: "dateFormatCombo"
+                            Layout.preferredWidth: 240
+                            model: dateFormatBox.presets.map(p => ({
+                                key: p,
+                                label: Qt.formatDate(dateFormatBox.sampleDate, p) + " (" + p + ")"
+                            })).concat([{ key: "__custom__", label: "Custom…" }])
+                            textRole: "label"
+                            valueRole: "key"
+                            currentIndex: dateFormatBox.customOpen
+                                ? model.length - 1
+                                : Math.max(0, dateFormatBox.presets.indexOf(win.prefs.idle.dateFormat))
+                            onActivated: {
+                                if (currentValue === "__custom__") {
+                                    customFormat.text = win.prefs.idle.dateFormat
+                                    dateFormatBox.customOpen = true
+                                    customFormat.forceActiveFocus()
+                                } else {
+                                    dateFormatBox.customOpen = false
+                                    win.prefs.idle.dateFormat = currentValue
+                                }
+                            }
+                        }
+
+                        QQC.TextField {
+                            id: customFormat
+                            objectName: "dateFormatCustom"
+                            visible: dateFormatBox.customOpen
+                            Layout.preferredWidth: 240
+                            placeholderText: "ddd d MMM"
+                            text: win.prefs.idle.dateFormat
+                            onTextEdited: win.prefs.idle.dateFormat = text
+                        }
+
+                        ColumnLayout {
+                            visible: dateFormatBox.customOpen
+                            spacing: 2
+
+                            QQC.Label {
+                                Layout.preferredWidth: 240
+                                wrapMode: Text.WordWrap
+                                opacity: 0.7
+                                font: Kirigami.Theme.smallFont
+                                text: "Preview: " + Qt.formatDate(dateFormatBox.sampleDate, win.prefs.idle.dateFormat.trim() || "ddd d MMM")
+                            }
+
+                            Kirigami.UrlButton {
+                                font: Kirigami.Theme.smallFont
+                                text: "Format reference"
+                                url: "https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method"
+                            }
+                        }
+
+                    }
+                    QQC.CheckBox {
+                        visible: win.prefs.idle.mode === "glances"
                         text: "Weather"
                         checked: win.prefs.idle.weather
                         onToggled: win.prefs.idle.weather = checked
