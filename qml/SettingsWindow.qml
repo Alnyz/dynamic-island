@@ -862,15 +862,25 @@ QQC.ApplicationWindow {
                             onTextEdited: win.prefs.idle.dateFormat = text
                         }
 
-                        QQC.Label {
+                        ColumnLayout {
                             visible: dateFormatBox.customOpen
-                            Layout.preferredWidth: 240
-                            wrapMode: Text.WordWrap
-                            opacity: 0.7
-                            font: Kirigami.Theme.smallFont
-                            text: "Preview: " + Qt.formatDate(dateFormatBox.sampleDate, win.prefs.idle.dateFormat.trim() || "ddd d MMM")
-                                + "\nTokens: d, dd, ddd, M, MM, MMM, yy, yyyy"
+                            spacing: 2
+
+                            QQC.Label {
+                                Layout.preferredWidth: 240
+                                wrapMode: Text.WordWrap
+                                opacity: 0.7
+                                font: Kirigami.Theme.smallFont
+                                text: "Preview: " + Qt.formatDate(dateFormatBox.sampleDate, win.prefs.idle.dateFormat.trim() || "ddd d MMM")
+                            }
+
+                            Kirigami.UrlButton {
+                                font: Kirigami.Theme.smallFont
+                                text: "Format reference"
+                                url: "https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method"
+                            }
                         }
+
                     }
                     QQC.CheckBox {
                         visible: win.prefs.idle.mode === "glances"
