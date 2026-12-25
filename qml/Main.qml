@@ -634,7 +634,7 @@ Window {
         cycleInterval: prefs.behaviour.cycleSeconds * 1000
         swipeHold: prefs.behaviour.swipeHoldSeconds * 1000
         openOnHover: prefs.behaviour.openOnHover
-        quickHidden: L.toList(prefs.quickButtons.hidden)
+        quickButtons: prefs.quickButtonStates
         panelTime: prefs.panel.time
         panelDate: prefs.panel.date
         hour12: prefs.panel.hour12

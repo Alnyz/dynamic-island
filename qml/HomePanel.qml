@@ -79,7 +79,7 @@ Item {
     }
     // Off in unit tests: the buttons talk to the real system.
     property bool showQuickButtons: true
-    property var quickHidden: []
+    property var quickButtons: ({})
     property bool showTime: true
     property bool showDate: true
     property var sound: null
@@ -338,11 +338,11 @@ Item {
         source: "QuickButtons.qml"
     }
     Binding {
-        target: quickSlot.item
-        property: "hidden"
-        value: panel.quickHidden
-        when: quickSlot.item !== null
-    }
+    target: quickSlot.item
+    property: "buttons"
+    value: panel.quickButtons
+    when: quickSlot.item !== null
+}
     Connections {
         target: quickSlot.item
         ignoreUnknownSignals: true

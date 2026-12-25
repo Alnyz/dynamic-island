@@ -31,8 +31,9 @@ QQC.ApplicationWindow {
 
     readonly property var calendarUrls: L.toList(prefs.calendar.icsUrls)
     readonly property var disabledUrls: L.toList(prefs.calendar.disabled)
-    readonly property var hiddenButtons: L.toList(prefs.quickButtons.hidden)
     readonly property var lyricSourcesOff: L.toList(prefs.behaviour.lyricSourcesOff)
+    readonly property int activeQuickCount: L.quickButtonsShown(win.prefs.quickButtonStates).length
+    readonly property bool quickLimitReached: activeQuickCount >= L.QUICK_BUTTONS_MAX
     readonly property var links: L.parseLinks(prefs.tools.links)
     readonly property var knownApps: L.parseKnownApps(prefs.history.known)
     readonly property var offApps: L.toList(prefs.history.off)
@@ -1158,24 +1159,28 @@ QQC.ApplicationWindow {
                 Kirigami.FormLayout {
                     Layout.fillWidth: true
                     Repeater {
-                        model: [
-                            { key: "battery", label: "Battery" },
-                            { key: "volume", label: "Volume" },
-                            { key: "wifi", label: "Wi-Fi" },
-                            { key: "bluetooth", label: "Bluetooth" },
-                            { key: "dnd", label: "Do not disturb" },
-                            { key: "awake", label: "Keep screen awake" },
-                            { key: "screenshot", label: "Screenshot" },
-                            { key: "lock", label: "Lock screen" }
-                        ]
+                        model: L.QUICK_BUTTONS
                         delegate: QQC.CheckBox {
                             required property var modelData
                             required property int index
+                            objectName: "qbSetting-" + modelData.key
                             Kirigami.FormData.label: index === 0 ? "Show:" : ""
                             text: modelData.label
-                            checked: !win.hiddenButtons.includes(modelData.key)
-                            onToggled: win.prefs.quickButtons.hidden = win.toggled(win.hiddenButtons, modelData.key, !checked)
+                            checked: !!win.prefs.quickButtonStates[modelData.key]
+                            enabled: !modelData.counts || checked || !win.quickLimitReached
+                            onToggled: win.prefs.quickButtons[modelData.key] = checked
                         }
+                    }
+                    QQC.Label {
+                        objectName: "quickLimitLabel"
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        opacity: win.quickLimitReached ? 1.0 : 0.7
+                        color: win.quickLimitReached ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
+                        font: Kirigami.Theme.smallFont
+                        text: win.quickLimitReached
+                            ? "Action buttons: " + win.activeQuickCount + "/" + L.QUICK_BUTTONS_MAX + " (limit reached). Uncheck one to show another."
+                            : "Action buttons: " + win.activeQuickCount + "/" + L.QUICK_BUTTONS_MAX + " (Battery doesn't count toward the limit)."
                     }
                 }
             }

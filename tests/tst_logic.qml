@@ -1197,4 +1197,21 @@ TestCase {
         compare(L.batteryLine(60, false, -1, -1), "60%")
         compare(L.gb(11.2e9), "11.2"); compare(L.gb(473e9), "473"); compare(L.gb(54.0e9), "54"); compare(L.gb(15.62e9), "15.6")
     }
+
+    function test_quick_buttons() {
+        const defaults = {}
+        for (const b of L.QUICK_BUTTONS)
+            defaults[b.key] = b.defaultOn
+
+        compare(L.quickButtonsShown(defaults),
+                ["volume", "wifi", "bluetooth", "dnd", "awake", "screenshot", "lock"])
+        compare(L.quickButtonsShown(Object.assign({}, defaults, { lock: false, awake: false, shutdown: true, reboot: true })),
+                ["volume", "wifi", "bluetooth", "dnd", "screenshot", "reboot", "shutdown"])
+        // Battery doesn't count toward the 7-button cap.
+        compare(L.quickButtonsShown(Object.assign({}, defaults, { battery: false })).length, 7)
+        // Manual config overflow stays capped at 7.
+        const allOn = Object.assign({}, defaults, { shutdown: true, reboot: true })
+        compare(L.quickButtonsShown(allOn).length, 7)
+        verify(!L.quickButtonsShown(allOn).includes("shutdown"))
+    }
 }

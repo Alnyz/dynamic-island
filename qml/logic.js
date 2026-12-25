@@ -1,5 +1,31 @@
 .pragma library
 
+// Quick buttons catalog in display order.
+// The panel holds at most QUICK_BUTTONS_MAX round action buttons; battery is a pill and doesn't count.
+var QUICK_BUTTONS_MAX = 7
+var QUICK_BUTTONS = [
+    { key: "battery", label: "Battery", defaultOn: true, counts: false },
+    { key: "volume", label: "Volume", defaultOn: true, counts: true },
+    { key: "wifi", label: "Wi-Fi", defaultOn: true, counts: true },
+    { key: "bluetooth", label: "Bluetooth", defaultOn: true, counts: true },
+    { key: "dnd", label: "Do not disturb", defaultOn: true, counts: true },
+    { key: "awake", label: "Keep screen awake", defaultOn: true, counts: true },
+    { key: "screenshot", label: "Screenshot", defaultOn: true, counts: true },
+    { key: "lock", label: "Lock screen", defaultOn: true, counts: true },
+    { key: "reboot", label: "Restart", defaultOn: false, counts: true },
+    { key: "shutdown", label: "Shutdown", defaultOn: false, counts: true }
+]
+
+// Returns the round action button keys to show (capped at QUICK_BUTTONS_MAX).
+function quickButtonsShown(enabled) {
+    if (!enabled)
+        return []
+    return QUICK_BUTTONS
+        .filter(b => b.counts && !!enabled[b.key])
+        .map(b => b.key)
+        .slice(0, QUICK_BUTTONS_MAX)
+}
+
 // Same values as PlaybackStatus.Status in org.kde.plasma.private.mpris.
 var Status = { Unknown: 0, Stopped: 1, Playing: 2, Paused: 3 }
 
