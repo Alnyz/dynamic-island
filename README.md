@@ -75,11 +75,11 @@ cd build && ctest
 | Swipe on the touchpad | Switches between music and the timer |
 | Right-click the pill | Quick menu: pause notifications for an hour, start a 5, 10 or 25 minute timer, hide the island for an hour, open Settings |
 | Press Meta+Shift+V | Opens clipboard history with the search box ready |
-| Press Meta+Shift+N | Hides the island until you press it again, restarts included |
+| Press Meta+Shift+N | Draws the island up into the top edge until you press it again, restarts included |
 
 When you open the panel with Meta+N, the keyboard works too: 1 to 9 or Tab switch tabs, Space plays or pauses, and ← and → seek 5 seconds.
 
-While hidden, the island shows no alerts, and Plasma's own volume box and notification popups come back. Timers keep running, and Meta+N brings the island back too.
+While hidden, the island shows no alerts, and Plasma's own volume box and notification popups come back. Timers keep running, and Meta+N brings the island back too. Set how long the animation takes, or turn it off with 0, in Settings → Behaviour.
 
 You can change these shortcuts in System Settings → Shortcuts → Dynamic Island. To use Meta+V for clipboard history, first take Meta+V off Plasma's own clipboard popup there.
 

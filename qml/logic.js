@@ -797,6 +797,31 @@ function glassAlpha(tint, height) {
     return 1 - (1 - bottom) * clear
 }
 
+// The island as a drop while it hides or shows. t runs from 0, gone into the top edge, to 1, its
+// own shape (full: { w, h, r }): a drop stretches down out of the edge, then spreads with a small
+// wobble. Played backwards it gathers into the drop and is drawn up again. The drop is sized by
+// barHeight, so it stays small when full is the open panel.
+function dropShape(t, full, barHeight) {
+    // The share of t spent forming the drop, and its size next to the closed pill's height.
+    const split = 0.45
+    const bead = { w: barHeight * 0.7, h: barHeight * 1.35 }
+    let w, h, k = 0
+    if (t < split) {
+        const out = 1 - Math.pow(1 - t / split, 3)
+        w = bead.w * (0.4 + 0.6 * out)
+        h = bead.h * out
+    } else {
+        k = (t - split) / (1 - split)
+        // A spring that overshoots a little, eased in too, or the drop would jump wide at once.
+        const u = Math.pow(k, 1.6)
+        const spring = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2)
+        w = bead.w + (full.w - bead.w) * spring
+        h = bead.h + (full.h - bead.h) * spring
+    }
+    const round = Math.min(w, h) / 2
+    return { w: w, h: h, r: round + (Math.min(full.r, round) - round) * k }
+}
+
 // Rows of the right-click menu on the pill. s: { dnd, hidden }.
 function pillMenu(s) {
     return [

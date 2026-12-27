@@ -160,15 +160,16 @@ Window {
         }
     }
 
-    // Hidden by its shortcut, the island is out of the way altogether: no window and no alerts,
-    // and Plasma's own volume box and popups come back.
+    // Hidden by its shortcut, the island is out of the way altogether: no alerts, Plasma's own volume
+    // box and popups come back, and the window goes once the island is drawn up into the edge.
     readonly property bool hidden: prefs.behaviour.hidden
     onHiddenChanged: if (hidden) {
+        island.open = false
         island.menuOpen = false
         island.alert = null
     }
     // Plasma's edit mode takes the window away too. main.cpp reads this before showing it.
-    readonly property bool away: hidden || SystemStatus.editMode
+    readonly property bool away: (hidden && island.drop === 0) || SystemStatus.editMode
     onAwayChanged: {
         island.open = false
         visible = !away
@@ -587,7 +588,9 @@ Window {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
         // The pill floats a little below the screen edge.
-        y: 6 * island.pillAmount
+        y: 6 * island.pillAmount * Math.min(1, island.drop * 2)
+        gone: root.hidden
+        dropMs: prefs.behaviour.dropMs
         pill: prefs.style.look === "pill"
         palette.accent: prefs.style.accent
         player: source.player
@@ -792,6 +795,8 @@ Window {
     Component.onCompleted: {
         // The first To-Do version's list, moved over once.
         todoStore.importLegacy()
+        // Not before now: an island hidden at login starts out gone rather than animating away.
+        island.dropAnimated = true
         updateInputRegion()
         PlasmaSettings.setOsdEnabled(!islandLevels)
         PlasmaSettings.setPopupsEnabled(!islandNotifications)

@@ -11,7 +11,7 @@ QtObject {
         style: { look: "notch", accent: "#0a84ff", coverTint: false, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1, systemIcons: false, glass: false, glassTint: 50, systemFont: false,
                  appliedTheme: "default", textColor: "", dimTextColor: "", cardColor: "", buttonColor: "", background: "" },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 },
-        behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
+        behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, dropMs: 560, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
         prayer: { enabled: false, method: "auto", adzan: false, adjust: [0, 0, 0, 0, 0] },
         quickButtons: { hidden: [] },
@@ -83,6 +83,9 @@ QtObject {
         property var lyricSourcesOff: prefs.defaults.behaviour.lyricSourcesOff
         // Pause music when headphones or Bluetooth audio go away, so it doesn't move to the speakers.
         property bool pauseOnUnplug: prefs.defaults.behaviour.pauseOnUnplug
+        // How long the island's drop animation takes when Meta+Shift+N shows it (hiding takes three
+        // quarters of it); 0 is instant.
+        property int dropMs: prefs.defaults.behaviour.dropMs
         // The first-run tour has been seen or skipped.
         property bool tourSeen: false
         // Hidden with Meta+Shift+N until shown again, restarts included; reset leaves it alone.
