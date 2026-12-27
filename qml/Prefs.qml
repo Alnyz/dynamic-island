@@ -85,6 +85,8 @@ QtObject {
         property bool pauseOnUnplug: prefs.defaults.behaviour.pauseOnUnplug
         // The first-run tour has been seen or skipped.
         property bool tourSeen: false
+        // Hidden with Meta+Shift+N until shown again, restarts included; reset leaves it alone.
+        property bool hidden: false
     }
 
     // Calendar links are not part of reset: they are the user's data, not a look.

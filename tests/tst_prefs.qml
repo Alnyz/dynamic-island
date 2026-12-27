@@ -28,6 +28,17 @@ TestCase {
         compare(L.toList(b.quickButtons.hidden), ["lock"])
     }
 
+    function test_hidden_survives_restart_and_reset() {
+        const a = createTemporaryObject(prefsComp, tc, { location: tc.file + "-hidden" })
+        compare(a.behaviour.hidden, false)
+        a.behaviour.hidden = true
+        a.reset()
+        compare(a.behaviour.hidden, true)
+        wait(700)
+        const b = createTemporaryObject(prefsComp, tc, { location: tc.file + "-hidden" })
+        compare(b.behaviour.hidden, true)
+    }
+
     function test_full_screen_defaults() {
         const p = createTemporaryObject(prefsComp, tc, { location: tc.file + "-fs" })
         verify(p.fullScreen.levels)

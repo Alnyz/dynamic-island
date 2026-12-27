@@ -59,6 +59,7 @@ Window {
         themeStore: themeStore
         onTourRequested: {
             settingsWindow.close()
+            prefs.behaviour.hidden = false
             island.startTour()
         }
     }
@@ -67,7 +68,7 @@ Window {
 
     SoundSource {
         id: soundSource
-        monitorOutput: prefs.style.liveBars && island.wantsLevel
+        monitorOutput: prefs.style.liveBars && island.wantsLevel && !root.hidden
     }
 
     ClipboardHistory { id: clipboardHistory }
@@ -96,7 +97,7 @@ Window {
         onNotified: n => {
             // Saved before the pop-up switch: history keeps notifications even with island pop-ups off.
             history.add(n)
-            if (!prefs.show.notifications)
+            if (!root.islandNotifications)
                 return
             PlasmaSettings.hidePopupsFor(n.desktopEntry)
             if (!island.open && !SystemStatus.dndActive(fullScreen.active))
@@ -142,11 +143,41 @@ Window {
         function onSwitched() { island.open = false }
     }
     PanelShortcut {
-        onActivated: island.toggleFromKeyboard()
-        onClipboardActivated: island.openTabFromKeyboard("clipboard")
+        // Opening the panel brings a hidden island back.
+        onActivated: {
+            prefs.behaviour.hidden = false
+            island.toggleFromKeyboard()
+        }
+        onClipboardActivated: {
+            prefs.behaviour.hidden = false
+            island.openTabFromKeyboard("clipboard")
+        }
+        // Showing also ends "Hide for 1 hour".
+        onVisibilityActivated: {
+            const show = root.hidden || island.hiddenByUser
+            island.hiddenByUser = false
+            prefs.behaviour.hidden = !show
+        }
+    }
+
+    // Hidden by its shortcut, the island is out of the way altogether: no window and no alerts,
+    // and Plasma's own volume box and popups come back.
+    readonly property bool hidden: prefs.behaviour.hidden
+    onHiddenChanged: if (hidden) {
+        island.menuOpen = false
+        island.alert = null
+    }
+    // Plasma's edit mode takes the window away too. main.cpp reads this before showing it.
+    readonly property bool away: hidden || SystemStatus.editMode
+    onAwayChanged: {
+        island.open = false
+        visible = !away
+        updateInputRegion()
     }
 
     function alert(a, ms) {
+        if (hidden)
+            return false
         // The prayer alert keeps the pill while it shows: others wait, and level boxes would be stale by then.
         if (island.alert && island.alert.kind === "prayer" && a.kind !== "prayer") {
             if (["volume", "brightness", "capslock", "numlock"].includes(a.kind))
@@ -234,8 +265,8 @@ Window {
     }
 
     // Plasma's own box and popups go away while the island shows the same thing.
-    readonly property bool islandLevels: prefs.show.levels
-    readonly property bool islandNotifications: prefs.show.notifications
+    readonly property bool islandLevels: prefs.show.levels && !hidden
+    readonly property bool islandNotifications: prefs.show.notifications && !hidden
     onIslandLevelsChanged: PlasmaSettings.setOsdEnabled(!islandLevels)
     onIslandNotificationsChanged: PlasmaSettings.setPopupsEnabled(!islandNotifications)
 
@@ -453,8 +484,8 @@ Window {
             if (!due)
                 return
             root.firedPrayers = root.firedPrayers.concat([L.dayKeyOf(due.ms) + due.key]).slice(-20)
-            // No sound without an alert to stop it: skipped together under do not disturb or a full-screen app.
-            if (SystemStatus.dndActive(fullScreen.active) || (fullScreen.active && !prefs.fullScreen.prayer))
+            // No sound without an alert to stop it: skipped together while hidden, under do not disturb or a full-screen app.
+            if (root.hidden || SystemStatus.dndActive(fullScreen.active) || (fullScreen.active && !prefs.fullScreen.prayer))
                 return
             const own = L.adzanFor(due.key, prefs.prayer.adzanFile, prefs.prayer.adzanSubuhFile)
             root.ownAdzanPlaying = prefs.prayer.adzan && !!own && SoundPlayer.play(own)
@@ -506,7 +537,7 @@ Window {
 
     LyricsSource {
         id: lyricsSource
-        enabled: prefs.behaviour.lyrics
+        enabled: prefs.behaviour.lyrics && !root.hidden
         // The pill asks too, while it shows the current line in place of the title.
         wantedPill: island.wantsLyrics
         off: L.toList(prefs.behaviour.lyricSourcesOff)
@@ -691,7 +722,7 @@ Window {
     // The tour waits until startup's burst of alerts is over.
     Timer {
         interval: 4000
-        running: !prefs.behaviour.tourSeen
+        running: !prefs.behaviour.tourSeen && !root.hidden
         onTriggered: island.startTour()
     }
 
@@ -749,13 +780,6 @@ Window {
 
     Connections {
         target: SystemStatus
-        function onChanged() {
-            if (root.visible === SystemStatus.editMode) {
-                island.open = false
-                root.visible = !SystemStatus.editMode
-                root.updateInputRegion()
-            }
-        }
         function onAboutToScreenshot() { island.open = false }
         function onColorPicked(hex) {
             prefs.tools.colors = L.pushColor(L.toList(prefs.tools.colors), hex)
