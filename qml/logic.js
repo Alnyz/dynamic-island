@@ -286,7 +286,7 @@ function mergeEvents(a, b) {
     return (a || []).concat(b || []).sort((x, y) => new Date(x.start) - new Date(y.start))
 }
 
-var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 // "Today", "Tomorrow", "Yesterday", or "Thu 12 Nov" for any other day.
 function dayName(date, now) {
@@ -298,7 +298,7 @@ function dayName(date, now) {
         return "Tomorrow"
     if (days === -1)
         return "Yesterday"
-    return WEEKDAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()]
+    return WEEKDAYS[d.getDay()].slice(0, 3) + " " + d.getDate() + " " + MONTHS[d.getMonth()]
 }
 
 // "Today · 45 min"; without the day (a picked day's list has it in its heading) just "45 min".
