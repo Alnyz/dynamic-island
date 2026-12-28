@@ -78,7 +78,8 @@ void PlasmaSettings::setPopupsEnabled(bool on)
                 hidePopups(app);
         } else if (app.readEntry(kHiddenKey, false)) {
             app.deleteEntry("ShowPopups", KConfig::Notify);
-            app.deleteEntry(kHiddenKey);
+            // Kept as false: an app with no entries left would drop out of groupList().
+            app.writeEntry(kHiddenKey, false);
         }
     }
     rc.sync();

@@ -380,6 +380,19 @@ private Q_SLOTS:
         QCOMPARE(s.popupsEnabled(QStringLiteral("brave-browser")), true);
     }
 
+    // An app with nothing else saved must stay listed, or hiding popups again would miss it.
+    void testPlasmaSettingsRemembersAppsBetweenSwitches()
+    {
+        QTemporaryDir dir;
+        PlasmaSettings s(dir.path());
+        s.hidePopupsFor(QStringLiteral("org.kde.kwin"));
+
+        s.setPopupsEnabled(true);
+        QCOMPARE(s.popupsEnabled(QStringLiteral("org.kde.kwin")), true);
+        s.setPopupsEnabled(false);
+        QCOMPARE(s.popupsEnabled(QStringLiteral("org.kde.kwin")), false);
+    }
+
     // Earlier versions switched every app off without noting which ones.
     void testPlasmaSettingsRestoresUnmarkedSwitches()
     {
