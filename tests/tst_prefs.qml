@@ -21,11 +21,13 @@ TestCase {
         a.calendar.icsUrls = ["https://a.example/x.ics", "https://b.example/y.ics"]
         a.quickButtons.lock = false
         a.quickButtons.shutdown = true                                 // +
+        a.calendar.weekStart = "monday"
         // Settings writes changes to the file after a short delay.
         wait(700)
         const b = createTemporaryObject(prefsComp, tc)
         compare(b.shape.height, 36)
         compare(L.toList(b.calendar.icsUrls), ["https://a.example/x.ics", "https://b.example/y.ics"])
+        compare(b.calendar.weekStart, "monday")
         compare(b.quickButtons.lock, false)
         compare(b.quickButtons.shutdown, true)                         // +
         compare(b.quickButtons.reboot, false)                          // +
@@ -59,6 +61,17 @@ TestCase {
         const p2 = createTemporaryObject(prefsComp, tc, { location: f })
         compare(p2.quickButtons.lock, true)
         compare(p2.quickButtons.battery, false)
+    }
+
+    function test_hidden_survives_restart_and_reset() {
+        const a = createTemporaryObject(prefsComp, tc, { location: tc.file + "-hidden" })
+        compare(a.behaviour.hidden, false)
+        a.behaviour.hidden = true
+        a.reset()
+        compare(a.behaviour.hidden, true)
+        wait(700)
+        const b = createTemporaryObject(prefsComp, tc, { location: tc.file + "-hidden" })
+        compare(b.behaviour.hidden, true)
     }
 
     function test_full_screen_defaults() {

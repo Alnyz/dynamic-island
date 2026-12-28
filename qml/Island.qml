@@ -93,6 +93,7 @@ Item {
     // Holiday calendar (CalendarSource) for the panel's calendar and Up next.
     property var holidays: null
     property bool observances: true
+    property int weekStart: 0
     // Ticks a task off from the idle pill.
     signal todoDone(string id)
     // NotificationHistory for the Notifications tab, and its new count for the tab's badge.
@@ -133,6 +134,7 @@ Item {
     property bool panelTime: true
     property bool panelDate: true
     property bool hour12: false
+    property string dateFormat: "ddd d MMM"
     property var now: () => new Date()
     property int battery: -1
     property bool charging: false
@@ -141,7 +143,7 @@ Item {
     property int batteryMinutes: -1
     // "glances", "animation" or "nothing".
     property string idleMode: "glances"
-    property var glances: ({ events: true, battery: true, time: true, weather: true, updates: false, todo: true })
+    property var glances: ({ events: true, battery: true, time: true, date: false, weather: true, updates: false, todo: true })
     // Repo packages waiting for an update; -1 while unknown. updatePackages lists them.
     property int updates: -1
     property var updatePackages: []
@@ -166,6 +168,18 @@ Item {
             temperature: weather ? weather.temperature : NaN, updates: updates, devices: btDevices,
             todo: todos && todos.nextOpen && todos.nextOpen.id ? todos.nextOpen : null
         })
+    }
+    readonly property int clockRowWidth: {
+        const items = (glance.showTime ? 1 : 0) + (glance.showDate ? 1 : 0)
+                    + (glance.showWeather ? 1 : 0) + (glance.updates > 0 ? 1 : 0)
+        const seps = Math.max(0, items - 1) * 15 // spacing 7 + linea 1 + spacing 7
+        return (glance.showTime ? Math.ceil(glanceTime.implicitWidth) : 0)
+            + (glance.showDate ? Math.ceil(glanceDate.implicitWidth) : 0)
+            + (glance.showWeather ? 21 + Math.ceil(glanceWeather.implicitWidth) : 0) // icona 14 + spacing 7
+            + (glance.updates > 0 ? 21 + Math.ceil(updatesCount.implicitWidth) : 0)
+            + seps
+            + (glance.showBattery ? 24 : 0)
+            + 32 // 16px di respiro per lato per non toccare gli angoli arrotondati
     }
     function refreshGlance() { glanceTick++ }
     signal settingsRequested()
@@ -299,7 +313,7 @@ Item {
     readonly property bool cyclePaused: swipePause.running
     property int wheelAccum: 0
     property bool swipeUsed: false
-    readonly property string mode: L.islandState(activities.length > 0, hovered, open, alert !== null, menuOpen, tourActive)
+    readonly property string mode: dropping ? "drop" : L.islandState(activities.length > 0, hovered, open, alert !== null, menuOpen, tourActive)
     readonly property bool playing: player !== null && player.playbackStatus === L.Status.Playing
 
     // The music peek is taller when the song has a length, to fit its seek bar.
@@ -310,6 +324,7 @@ Item {
                     : glance.kind === "event" ? Math.max(idleWidth, glance.link ? 290 : 230)
                     : glance.kind === "todo" ? Math.max(idleWidth, 250)
                     : glance.kind === "deviceLow" ? Math.max(idleWidth, 230)
+                    : glance.kind === "clock" && glance.showDate ? Math.max(idleWidth, clockRowWidth)
                     : glance.kind === "clock" && glance.showBattery && glance.showTime && glance.showWeather ? Math.max(idleWidth, 200) + (glance.updates > 0 ? 44 : 0)
                     : glance.kind === "clock" && glance.updates > 0 ? idleWidth + 44
                     : idleWidth) + indicatorWidth + historyChipWidth, h: barHeight, r: cornerRadius },
@@ -325,7 +340,46 @@ Item {
     property bool coveredByFullScreen: false
     property real sliverWidth: 120
     readonly property bool tucked: (coveredByFullScreen || hiddenByUser) && (mode === "idle" || mode === "compact" || mode === "peek")
-    readonly property var size: mode === "alert" ? L.alertSize(alert.kind, barHeight, cornerRadius, alert)
+    // Hidden by its shortcut (gone), the island is drawn up into the top edge like a drop, and drops
+    // back out when shown. "Hide for 1 hour" (hiddenByUser) instead leaves a sliver for alerts.
+    // drop is 1 for the whole island and 0 once it's gone.
+    property bool gone: false
+    property real drop: 1
+    // gone, once the shape it left from has been noted.
+    property bool hiding: false
+    // The panel, peek or alert it was hidden from; null to drop back into the closed pill.
+    property var dropFrom: null
+    // Off until Main has loaded, so an island hidden at login doesn't animate away.
+    property bool dropAnimated: false
+    // How long dropping back takes; drawing up takes three quarters of it.
+    property int dropMs: 560
+    // Opening the panel cuts the drop short, and it grows from where it was.
+    readonly property bool dropping: !open && (hiding || drop < 1)
+    // What it drops out of and back into: the closed pill, not hovered.
+    readonly property string restMode: L.islandState(activities.length > 0, false, false, false, false, false)
+    // The pill look rounds more than the notch; the drop has to land on the same corners.
+    readonly property var restShape: ({ w: sizes[restMode].w, h: sizes[restMode].h,
+                                        r: pill ? Math.max(sizes[restMode].r, barHeight / 2) : sizes[restMode].r })
+    onGoneChanged: {
+        // Turned round part way, it goes back along the shape it came from.
+        if (drop === 1)
+            dropFrom = { w: width, h: height, r: notch.r }
+        else if (drop === 0)
+            dropFrom = null
+        hiding = gone
+        dropAnim.stop()
+        dropAnim.to = gone ? 0 : 1
+        // Behind a full-screen app it is folded away already, so there is nothing to see.
+        if (!dropAnimated || coveredByFullScreen) {
+            drop = dropAnim.to
+            return
+        }
+        dropAnim.duration = dropMs * (gone ? 0.75 : 1) * Math.abs(dropAnim.to - drop)
+        dropAnim.start()
+    }
+    NumberAnimation { id: dropAnim; target: island; property: "drop" }
+    readonly property var size: dropping ? L.dropShape(drop, dropFrom || restShape, barHeight)
+                              : mode === "alert" ? L.alertSize(alert.kind, barHeight, cornerRadius, alert)
                               : tucked ? { w: sliverWidth, h: 0, r: 6 }
                               : sizes[mode]
     // In front of the full-screen app while it has something to show, until it has folded away.
@@ -336,18 +390,23 @@ Item {
     width: size.w
     height: size.h
     // Tucked behind a full-screen app the pill is a zero-height sliver; its contents mustn't spill out.
-    clip: tucked
+    clip: tucked || dropping
 
     // Folding away uses no spring, so it never dips below the top edge. A pill growing or
     // shrinking for a lyric line settles quietly instead.
+    // A drop sets its own shape frame by frame.
     Behavior on width {
+        enabled: !island.dropping
         NumberAnimation {
             duration: island.showsLyricLine ? 240 : (island.tucked ? 260 : 420)
             easing.type: island.showsLyricLine ? Easing.OutCubic : (island.tucked ? Easing.InCubic : Easing.OutBack)
             easing.overshoot: 1.2
         }
     }
-    Behavior on height { NumberAnimation { duration: island.tucked ? 260 : 420; easing.type: island.tucked ? Easing.InCubic : Easing.OutBack; easing.overshoot: 1.2 } }
+    Behavior on height {
+        enabled: !island.dropping
+        NumberAnimation { duration: island.tucked ? 260 : 420; easing.type: island.tucked ? Easing.InCubic : Easing.OutBack; easing.overshoot: 1.2 }
+    }
 
     // The position timer only runs while playing, so fetch once on open.
     onModeChanged: {
@@ -405,7 +464,7 @@ Item {
     // island closes when the pointer stays away for a moment instead.
     Timer {
         interval: 300
-        running: island.openOnHover && island.hovered && !island.open && !island.menuOpen && island.mode !== "tour"
+        running: island.openOnHover && island.hovered && !island.gone && !island.open && !island.menuOpen && island.mode !== "tour"
         onTriggered: island.open = true
     }
 
@@ -508,11 +567,14 @@ Item {
         property real p: island.pill ? 1 : 0
         Behavior on p { NumberAnimation { duration: 450; easing.type: Easing.InOutCubic } }
         property real notchR: island.size.r
-        property real pillR: Math.min(island.size.h / 2, Math.max(island.size.r, island.barHeight / 2))
-        Behavior on notchR { NumberAnimation { duration: 350 } }
-        Behavior on pillR { NumberAnimation { duration: 350 } }
+        property real pillR: island.dropping ? island.size.r
+                             : Math.min(island.size.h / 2, Math.max(island.size.r, island.barHeight / 2))
+        Behavior on notchR { enabled: !island.dropping; NumberAnimation { duration: 350 } }
+        Behavior on pillR { enabled: !island.dropping; NumberAnimation { duration: 350 } }
         readonly property real r: notchR + (pillR - notchR) * p
-        readonly property real ear: island.earSize * Math.max(0, 1 - 2 * p)
+        // The curves shrink along with a low drop, or they would reach below it.
+        readonly property real earScale: island.dropping ? Math.min(1, island.height / island.barHeight) : 1
+        readonly property real ear: island.earSize * Math.max(0, 1 - 2 * p) * earScale
         readonly property real topR: r * Math.max(0, 2 * p - 1)
         // Only one of the two is ever non-zero, so one arc serves both.
         readonly property real corner: ear + topR
@@ -566,7 +628,8 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         onPressed: island.pressedForTrace()
         onClicked: mouse => {
-            if (island.mode === "tour")
+            // On its way up it takes no more clicks, or the panel would open and then vanish.
+            if (island.mode === "tour" || island.gone)
                 return
             if (mouse.button === Qt.RightButton) {
                 if (!island.open) {
@@ -744,6 +807,7 @@ Item {
             }
 
             Text {
+                id: glanceTime
                 objectName: "glanceTime"
                 visible: parent.kind === "clock" && island.glance.showTime
                 anchors.verticalCenter: parent.verticalCenter
@@ -754,7 +818,25 @@ Item {
                 font.features: { "tnum": 1 }
             }
             Rectangle {
-                visible: parent.kind === "clock" && island.glance.showTime && island.glance.showWeather
+                visible: parent.kind === "clock" && island.glance.showTime && island.glance.showDate
+                anchors.verticalCenter: parent.verticalCenter
+                width: 1
+                height: 12
+                color: palette.dark
+            }
+            Text {
+                id: glanceDate
+                objectName: "glanceDate"
+                visible: parent.kind === "clock" && island.glance.showDate
+                anchors.verticalCenter: parent.verticalCenter
+                text: island.glance.showDate && island.glance.date ? Qt.formatDate(island.glance.date, island.dateFormat.trim() || "ddd d MMM") : ""
+                color: palette.windowText
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+                font.features: { "tnum": 1 }
+            }
+            Rectangle {
+                visible: parent.kind === "clock" && island.glance.showWeather && (island.glance.showTime || island.glance.showDate)
                 anchors.verticalCenter: parent.verticalCenter
                 width: 1
                 height: 12
@@ -769,6 +851,7 @@ Item {
                 color: palette.windowText
             }
             Text {
+                id: glanceWeather
                 objectName: "glanceWeather"
                 visible: parent.kind === "clock" && island.glance.showWeather
                 anchors.verticalCenter: parent.verticalCenter
@@ -1560,6 +1643,7 @@ Item {
             lyrics: island.lyrics
             holidays: island.holidays
             observances: island.observances
+            weekStart: island.weekStart
             history: island.history
             newNotifications: island.newNotifications
             onNotificationsLeft: island.notificationsLeft()

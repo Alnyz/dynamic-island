@@ -364,6 +364,37 @@ private Q_SLOTS:
         QCOMPARE(s.popupsEnabled(QStringLiteral("org.telegram.desktop")), true);
     }
 
+    void testPlasmaSettingsKeepsUserSwitches()
+    {
+        QTemporaryDir dir;
+        QFile rc(dir.filePath(QStringLiteral("plasmanotifyrc")));
+        QVERIFY(rc.open(QIODevice::WriteOnly));
+        rc.write("[Applications][discord]\nShowPopups=false\n\n[Applications][brave-browser]\nSeen=true\n");
+        rc.close();
+        PlasmaSettings s(dir.path());
+
+        s.setPopupsEnabled(false);
+        s.setPopupsEnabled(false);
+        s.setPopupsEnabled(true);
+        QCOMPARE(s.popupsEnabled(QStringLiteral("discord")), false);
+        QCOMPARE(s.popupsEnabled(QStringLiteral("brave-browser")), true);
+    }
+
+    // Earlier versions switched every app off without noting which ones.
+    void testPlasmaSettingsRestoresUnmarkedSwitches()
+    {
+        QTemporaryDir dir;
+        QFile rc(dir.filePath(QStringLiteral("plasmanotifyrc")));
+        QVERIFY(rc.open(QIODevice::WriteOnly));
+        rc.write("[Applications][discord]\nShowPopups=false\n\n[Applications][brave-browser]\nShowPopups=false\n");
+        rc.close();
+        PlasmaSettings s(dir.path());
+
+        s.setPopupsEnabled(true);
+        QCOMPARE(s.popupsEnabled(QStringLiteral("discord")), true);
+        QCOMPARE(s.popupsEnabled(QStringLiteral("brave-browser")), true);
+    }
+
     void testJobReadProps()
     {
         DBusMessage *m = jobUpdate();

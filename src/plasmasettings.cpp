@@ -4,6 +4,34 @@
 #include <KConfigGroup>
 #include <QStandardPaths>
 
+#include <algorithm>
+
+namespace
+{
+// Marks a popup switch the island turned off, so the ones the user turned off stay off.
+constexpr const char *kHiddenKey = "HiddenByIsland";
+
+void hidePopups(KConfigGroup &app)
+{
+    app.writeEntry("ShowPopups", false, KConfig::Notify);
+    app.writeEntry(kHiddenKey, true);
+}
+
+// Earlier versions set no mark, and left every app off: take those switches as the island's.
+void adoptOldSwitches(KConfigGroup &apps)
+{
+    const QStringList names = apps.groupList();
+    const bool allOff = std::all_of(names.begin(), names.end(), [&apps](const QString &name) {
+        const KConfigGroup app = apps.group(name);
+        return !app.readEntry("ShowPopups", true) && !app.hasKey(kHiddenKey);
+    });
+    if (!allOff)
+        return;
+    for (const QString &name : names)
+        apps.group(name).writeEntry(kHiddenKey, true);
+}
+}
+
 PlasmaSettings::PlasmaSettings(QObject *parent)
     : PlasmaSettings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation), parent)
 {
@@ -42,12 +70,16 @@ void PlasmaSettings::setPopupsEnabled(bool on)
 {
     KConfig rc(file(QStringLiteral("plasmanotifyrc")), KConfig::NoGlobals);
     KConfigGroup apps(&rc, QStringLiteral("Applications"));
+    adoptOldSwitches(apps);
     for (const QString &name : apps.groupList()) {
         KConfigGroup app(&apps, name);
-        if (on)
+        if (!on) {
+            if (app.readEntry("ShowPopups", true))
+                hidePopups(app);
+        } else if (app.readEntry(kHiddenKey, false)) {
             app.deleteEntry("ShowPopups", KConfig::Notify);
-        else
-            app.writeEntry("ShowPopups", false, KConfig::Notify);
+            app.deleteEntry(kHiddenKey);
+        }
     }
     rc.sync();
 }
@@ -57,7 +89,8 @@ void PlasmaSettings::hidePopupsFor(const QString &desktopEntry)
     if (desktopEntry.isEmpty() || !popupsEnabled(desktopEntry))
         return;
     KConfig rc(file(QStringLiteral("plasmanotifyrc")), KConfig::NoGlobals);
-    KConfigGroup(&rc, QStringLiteral("Applications")).group(desktopEntry).writeEntry("ShowPopups", false, KConfig::Notify);
+    KConfigGroup app = KConfigGroup(&rc, QStringLiteral("Applications")).group(desktopEntry);
+    hidePopups(app);
     rc.sync();
 }
 

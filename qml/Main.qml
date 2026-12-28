@@ -59,6 +59,7 @@ Window {
         themeStore: themeStore
         onTourRequested: {
             settingsWindow.close()
+            prefs.behaviour.hidden = false
             island.startTour()
         }
     }
@@ -67,7 +68,7 @@ Window {
 
     SoundSource {
         id: soundSource
-        monitorOutput: prefs.style.liveBars && island.wantsLevel
+        monitorOutput: prefs.style.liveBars && island.wantsLevel && !root.hidden
     }
 
     ClipboardHistory { id: clipboardHistory }
@@ -96,7 +97,7 @@ Window {
         onNotified: n => {
             // Saved before the pop-up switch: history keeps notifications even with island pop-ups off.
             history.add(n)
-            if (!prefs.show.notifications)
+            if (!root.islandNotifications)
                 return
             PlasmaSettings.hidePopupsFor(n.desktopEntry)
             if (!island.open && !SystemStatus.dndActive(fullScreen.active))
@@ -142,11 +143,42 @@ Window {
         function onSwitched() { island.open = false }
     }
     PanelShortcut {
-        onActivated: island.toggleFromKeyboard()
-        onClipboardActivated: island.openTabFromKeyboard("clipboard")
+        // Opening the panel brings a hidden island back.
+        onActivated: {
+            prefs.behaviour.hidden = false
+            island.toggleFromKeyboard()
+        }
+        onClipboardActivated: {
+            prefs.behaviour.hidden = false
+            island.openTabFromKeyboard("clipboard")
+        }
+        // Showing also ends "Hide for 1 hour".
+        onVisibilityActivated: {
+            const show = root.hidden || island.hiddenByUser
+            island.hiddenByUser = false
+            prefs.behaviour.hidden = !show
+        }
+    }
+
+    // Hidden by its shortcut, the island is out of the way altogether: no alerts, Plasma's own volume
+    // box and popups come back, and the window goes once the island is drawn up into the edge.
+    readonly property bool hidden: prefs.behaviour.hidden
+    onHiddenChanged: if (hidden) {
+        island.open = false
+        island.menuOpen = false
+        island.alert = null
+    }
+    // Plasma's edit mode takes the window away too. main.cpp reads this before showing it.
+    readonly property bool away: (hidden && island.drop === 0) || SystemStatus.editMode
+    onAwayChanged: {
+        island.open = false
+        visible = !away
+        updateInputRegion()
     }
 
     function alert(a, ms) {
+        if (hidden)
+            return false
         // The prayer alert keeps the pill while it shows: others wait, and level boxes would be stale by then.
         if (island.alert && island.alert.kind === "prayer" && a.kind !== "prayer") {
             if (["volume", "brightness", "capslock", "numlock"].includes(a.kind))
@@ -234,8 +266,8 @@ Window {
     }
 
     // Plasma's own box and popups go away while the island shows the same thing.
-    readonly property bool islandLevels: prefs.show.levels
-    readonly property bool islandNotifications: prefs.show.notifications
+    readonly property bool islandLevels: prefs.show.levels && !hidden
+    readonly property bool islandNotifications: prefs.show.notifications && !hidden
     onIslandLevelsChanged: PlasmaSettings.setOsdEnabled(!islandLevels)
     onIslandNotificationsChanged: PlasmaSettings.setPopupsEnabled(!islandNotifications)
 
@@ -453,8 +485,8 @@ Window {
             if (!due)
                 return
             root.firedPrayers = root.firedPrayers.concat([L.dayKeyOf(due.ms) + due.key]).slice(-20)
-            // No sound without an alert to stop it: skipped together under do not disturb or a full-screen app.
-            if (SystemStatus.dndActive(fullScreen.active) || (fullScreen.active && !prefs.fullScreen.prayer))
+            // No sound without an alert to stop it: skipped together while hidden, under do not disturb or a full-screen app.
+            if (root.hidden || SystemStatus.dndActive(fullScreen.active) || (fullScreen.active && !prefs.fullScreen.prayer))
                 return
             const own = L.adzanFor(due.key, prefs.prayer.adzanFile, prefs.prayer.adzanSubuhFile)
             root.ownAdzanPlaying = prefs.prayer.adzan && !!own && SoundPlayer.play(own)
@@ -506,7 +538,7 @@ Window {
 
     LyricsSource {
         id: lyricsSource
-        enabled: prefs.behaviour.lyrics
+        enabled: prefs.behaviour.lyrics && !root.hidden
         // The pill asks too, while it shows the current line in place of the title.
         wantedPill: island.wantsLyrics
         off: L.toList(prefs.behaviour.lyricSourcesOff)
@@ -556,7 +588,9 @@ Window {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
         // The pill floats a little below the screen edge.
-        y: 6 * island.pillAmount
+        y: 6 * island.pillAmount * Math.min(1, island.drop * 2)
+        gone: root.hidden
+        dropMs: prefs.behaviour.dropMs
         pill: prefs.style.look === "pill"
         palette.accent: prefs.style.accent
         player: source.player
@@ -613,6 +647,7 @@ Window {
         lyrics: lyricsSource
         holidays: holidaySource
         observances: prefs.calendar.observances
+        weekStart: L.weekStartDay(prefs.calendar.weekStart, Qt.locale().firstDayOfWeek)
         onTodoDone: id => todoStore.setDone(id, true)
         history: history
         newNotifications: history.newCount
@@ -638,12 +673,13 @@ Window {
         panelTime: prefs.panel.time
         panelDate: prefs.panel.date
         hour12: prefs.panel.hour12
+        dateFormat: prefs.idle.dateFormat
         battery: SystemStatus.battery
         charging: SystemStatus.charging
         batteryState: SystemStatus.batteryState
         batteryMinutes: SystemStatus.batteryMinutes
         idleMode: prefs.idle.mode
-        glances: ({ events: prefs.idle.events, battery: prefs.idle.battery, time: prefs.idle.time, weather: prefs.idle.weather, updates: prefs.idle.updates, todo: prefs.idle.todo, meetings: prefs.show.meetings })
+        glances: ({ events: prefs.idle.events, battery: prefs.idle.battery, time: prefs.idle.time, date: prefs.idle.date, weather: prefs.idle.weather, updates: prefs.idle.updates, todo: prefs.idle.todo, meetings: prefs.show.meetings })
         prayers: prefs.prayer.enabled ? prayerTimes : null
         updates: updatesWatcher.count
         updatePackages: updatesWatcher.packages
@@ -691,7 +727,7 @@ Window {
     // The tour waits until startup's burst of alerts is over.
     Timer {
         interval: 4000
-        running: !prefs.behaviour.tourSeen
+        running: !prefs.behaviour.tourSeen && !root.hidden
         onTriggered: island.startTour()
     }
 
@@ -749,13 +785,6 @@ Window {
 
     Connections {
         target: SystemStatus
-        function onChanged() {
-            if (root.visible === SystemStatus.editMode) {
-                island.open = false
-                root.visible = !SystemStatus.editMode
-                root.updateInputRegion()
-            }
-        }
         function onAboutToScreenshot() { island.open = false }
         function onColorPicked(hex) {
             prefs.tools.colors = L.pushColor(L.toList(prefs.tools.colors), hex)
@@ -768,6 +797,8 @@ Window {
     Component.onCompleted: {
         // The first To-Do version's list, moved over once.
         todoStore.importLegacy()
+        // Not before now: an island hidden at login starts out gone rather than animating away.
+        island.dropAnimated = true
         updateInputRegion()
         PlasmaSettings.setOsdEnabled(!islandLevels)
         PlasmaSettings.setPopupsEnabled(!islandNotifications)

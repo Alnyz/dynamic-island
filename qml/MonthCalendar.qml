@@ -13,10 +13,12 @@ Column {
     property var holidayDays: ({})
     property int year: new Date().getFullYear()
     property int month0: new Date().getMonth()
-    readonly property var cells: L.monthGrid(year, month0)
+    readonly property var cells: L.monthGrid(year, month0, weekStart)
     property var eventDays: ({})
     // The day clicked to see its events ({y, m, d}), or null; a second click lets it go.
     property var selected: null
+    // 0 = Sunday .. 6 = Saturday.
+    property int weekStart: 0
     signal dayPicked(var day)
     function pick(cell) {
         if (selected && selected.y === cell.y && selected.m === cell.m && selected.d === cell.d)
@@ -103,7 +105,7 @@ Column {
         readonly property real cellW: cal.width / 7
 
         Repeater {
-            model: ["S", "M", "T", "W", "T", "F", "S"]
+            model: L.weekdayHeaders(cal.weekStart)
             delegate: Text {
                 required property string modelData
                 width: parent.cellW

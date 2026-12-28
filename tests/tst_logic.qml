@@ -197,6 +197,48 @@ TestCase {
         compare([g[41].m, g[41].d, g[41].inMonth], [8, 5, false])
     }
 
+    function test_week_start() {
+      compare(L.weekStartDay("auto", 1), 1)
+      compare(L.weekStartDay("auto", 7), 0)
+      compare(L.weekStartDay("auto", 6), 6)
+      compare(L.weekStartDay("auto", 5), 5)
+      compare(L.weekStartDay("auto", undefined), 0)
+      compare(L.weekStartDay("monday", 7), 1)
+      compare(L.weekStartDay("sunday", 1), 0)
+      compare(L.weekStartDay("saturday", 1), 6)
+      compare(L.weekStartDay("invalid", 1), 1)
+
+      compare(L.weekStartLabel(0), "Sunday")
+      compare(L.weekStartLabel(1), "Monday")
+      compare(L.weekStartLabel(5), "Friday")
+      compare(L.weekStartLabel(6), "Saturday")
+
+      compare(L.weekdayHeaders(0), ["S", "M", "T", "W", "T", "F", "S"])
+      compare(L.weekdayHeaders(1), ["M", "T", "W", "T", "F", "S", "S"])
+      compare(L.weekdayHeaders(6), ["S", "S", "M", "T", "W", "T", "F"])
+
+      // Oct 2026 (Oct 1 is Thursday) starting Monday.
+      const oct = L.monthGrid(2026, 9, 1)
+      compare(oct.length, 35)
+      compare([oct[0].y, oct[0].m, oct[0].d, oct[0].inMonth], [2026, 8, 28, false])
+      compare([oct[3].m, oct[3].d, oct[3].inMonth], [9, 1, true])
+      compare([oct[34].m, oct[34].d, oct[34].inMonth], [10, 1, false])
+
+      // Feb 2026 (Feb 1 is Sunday) starting Monday needs 5 rows.
+      const feb = L.monthGrid(2026, 1, 1)
+      compare(feb.length, 35)
+      compare([feb[0].m, feb[0].d, feb[0].inMonth], [0, 26, false])
+      compare([feb[6].m, feb[6].d, feb[6].inMonth], [1, 1, true])
+      compare([feb[34].m, feb[34].d, feb[34].inMonth], [2, 1, false])
+
+      // Aug 2026 (Aug 1 is Saturday) starting Saturday shrinks from 6 rows to 5.
+      const aug = L.monthGrid(2026, 7, 6)
+      compare(aug.length, 35)
+      compare([aug[0].m, aug[0].d, aug[0].inMonth], [7, 1, true])
+      compare([aug[30].m, aug[30].d, aug[30].inMonth], [7, 31, true])
+      compare([aug[34].m, aug[34].d, aug[34].inMonth], [8, 4, false])
+    }
+
     function test_event_label() {
         const now = new Date(2026, 9, 23, 14, 0)
         const ev = (a, b, allDay) => ({ start: a, end: b, allDay: allDay })
@@ -313,7 +355,16 @@ TestCase {
         compare(g({ updates: 7, show: Object.assign({}, all, { updates: true }) }).updates, 7)
         compare(g({ updates: -1, show: Object.assign({}, all, { updates: true }) }).updates, 0)
         compare(g({ show: { events: true, battery: true, time: false, weather: false } }).kind, "clock")
-        compare(g({ show: { events: true, battery: false, time: false, weather: false } }).kind, "none")    }
+        compare(g({ show: { events: true, battery: false, time: false, weather: false } }).kind, "none")
+
+        // Date is off by default; when enabled it passes the Date through and keeps the clock glance active on its own.
+        compare(clock.showDate, false)
+        compare(clock.date, null)
+        const withDate = g({ show: Object.assign({}, all, { date: true }) })
+        compare(withDate.showDate, true)
+        compare(withDate.date.getTime(), now.getTime())
+        compare(g({ show: { events: true, battery: false, time: false, date: true, weather: false } }).kind, "clock")
+    }   
 
     function test_device_label() {
         compare(L.deviceLabel("Ryzen HD Audio Controller Speaker", "Speaker"), "Speaker")
@@ -940,7 +991,10 @@ TestCase {
         compare(L.holidayCountry("auto", "en_US.UTF-8", "ZZ"), "usa")
         compare(L.holidayCountry("usa", "en_US", "ID"), "usa")
         compare(L.holidayLabel("indian"), "India")
-        compare(L.holidayUrl("indian"), "https://calendar.google.com/calendar/ical/en.indian%23holiday%40group.v.calendar.google.com/public/basic.ics")
+        compare(L.holidayCountry("auto", "it_IT.UTF-8"), "italian")
+        compare(L.holidayCountry("auto", "en_US.UTF-8", "IT"), "italian")
+        compare(L.holidayLabel("italian"), "Italy")
+        compare(L.holidayUrl("italian"), "https://calendar.google.com/calendar/ical/en.italian%23holiday%40group.v.calendar.google.com/public/basic.ics")
         compare(L.holidayUrl(""), "")
         const evs = [{ title: "Diwali", note: "Public holiday", start: new Date(2026, 10, 8) }, { title: "Karva Chauth", note: "Observance", start: new Date(2026, 9, 29) }]
         const all = L.holidayEvents(evs, true)
@@ -963,6 +1017,24 @@ TestCase {
         compare(L.batteryTooltip(100, "Full", -1), "100% · Fully charged")
         compare(L.batteryTooltip(100, "Not charging", -1), "100% · Fully charged")
         compare(L.batteryTooltip(80, "Not charging", -1), "80% · Plugged in, not charging")
+    }
+
+    function test_drop_shape() {
+        const full = { w: 200, h: 32, r: 12 }
+        compare(L.dropShape(0, full, 32).h, 0)
+        const end = L.dropShape(1, full, 32)
+        compare([end.w, end.h, end.r], [200, 32, 12])
+        // Before it spreads it is a drop: narrow and stretched taller than the island.
+        const bead = L.dropShape(0.45, full, 32)
+        verify(bead.w < 32)
+        verify(bead.h > 32)
+        // Leaving from the open panel, the drop is as small as ever.
+        verify(L.dropShape(0.45, { w: 860, h: 420, r: 30 }, 32).h < 50)
+        // The corners never outgrow the shape, or the outline would fold over itself.
+        for (let t = 0; t <= 1; t += 0.05) {
+            const s = L.dropShape(t, full, 32)
+            verify(s.r <= Math.min(s.w, s.h) / 2 + 0.001, "t " + t)
+        }
     }
 
     function test_pill_menu() {

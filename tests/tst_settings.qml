@@ -200,6 +200,15 @@ TestCase {
         compare(prefs.style.coverTint, true)
     }
 
+    function test_animation_length() {
+        const { prefs, win } = make()
+        const row = findChild(win.contentItem, "dropSlider")
+        compare(row.value, 560)
+        row.moved(900)
+        compare(prefs.behaviour.dropMs, 900)
+        compare(row.value, 900)
+    }
+
     function test_mode_settings() {
         const { prefs, win } = make()
         win.page = 0
@@ -269,6 +278,25 @@ TestCase {
         prefs.calendar.holidays = "usa"
         compare(findChild(win.contentItem, "observances").enabled, true)
         prefs.calendar.holidays = "auto"
+    }
+
+    function test_week_start_settings() {
+        const { prefs, win } = make()
+        win.page = 5
+        const picker = findChild(win.contentItem, "weekStart")
+        prefs.calendar.weekStart = "auto"
+        compare(picker.currentValue, "auto")
+        verify(picker.currentText.startsWith("Automatic ("))
+        prefs.calendar.weekStart = "monday"
+        compare(picker.currentValue, "monday")
+        compare(picker.currentText, "Monday")
+        prefs.calendar.weekStart = "sunday"
+        compare(picker.currentValue, "sunday")
+        compare(picker.currentText, "Sunday")
+        prefs.calendar.weekStart = "saturday"
+        compare(picker.currentValue, "saturday")
+        compare(picker.currentText, "Saturday")
+        prefs.calendar.weekStart = "auto"
     }
 
     function test_prayer_settings() {

@@ -12,13 +12,13 @@ QtObject {
         style: { look: "notch", accent: "#0a84ff", coverTint: false, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1, systemIcons: false, glass: false, glassTint: 50, systemFont: false,
                  appliedTheme: "default", textColor: "", dimTextColor: "", cardColor: "", buttonColor: "", background: "" },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 },
-        behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
+        behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, dropMs: 560, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
         prayer: { enabled: false, method: "auto", adzan: false, adjust: [0, 0, 0, 0, 0] },
         quickButtons: { battery: true, volume: true, wifi: true, bluetooth: true, dnd: true, awake: true, screenshot: true, lock: true, shutdown: false, reboot: false},
         panel: { time: true, date: true, hour12: false },
         show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true, internet: true, disk: true, events: true, quakes: true, vpn: true, memory: true, heat: true },
-        idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, animateOnHoverOnly: true },
+        idle: { mode: "glances", events: true, battery: true, time: true, date: false, dateFormat: "ddd d MMM", weather: true, updates: false, todo: true, animateOnHoverOnly: true },
         history: { save: true, days: 7, system: true, apps: true, others: true, off: [] },
         fullScreen: { levels: true, jobs: true, privacy: true, devices: true, power: true, allNotifications: false, urgent: [], prayer: true }
     })
@@ -84,8 +84,13 @@ QtObject {
         property var lyricSourcesOff: prefs.defaults.behaviour.lyricSourcesOff
         // Pause music when headphones or Bluetooth audio go away, so it doesn't move to the speakers.
         property bool pauseOnUnplug: prefs.defaults.behaviour.pauseOnUnplug
+        // How long the island's drop animation takes when Meta+Shift+N shows it (hiding takes three
+        // quarters of it); 0 is instant.
+        property int dropMs: prefs.defaults.behaviour.dropMs
         // The first-run tour has been seen or skipped.
         property bool tourSeen: false
+        // Hidden with Meta+Shift+N until shown again, restarts included; reset leaves it alone.
+        property bool hidden: false
     }
 
     // Calendar links are not part of reset: they are the user's data, not a look.
@@ -99,6 +104,8 @@ QtObject {
         property string holidays: "auto"
         // Festivals and religious days, besides public holidays.
         property bool observances: true
+        // "auto" (from the system locale), or a key from L.WEEK_STARTS.
+        property string weekStart: "auto"
     }
 
     // An empty city means: find the location from the internet connection.
@@ -167,6 +174,8 @@ QtObject {
         property bool events: prefs.defaults.idle.events
         property bool battery: prefs.defaults.idle.battery
         property bool time: prefs.defaults.idle.time
+        property bool date: prefs.defaults.idle.date
+        property string dateFormat: prefs.defaults.idle.dateFormat
         property bool weather: prefs.defaults.idle.weather
         property bool updates: prefs.defaults.idle.updates
         property bool todo: prefs.defaults.idle.todo

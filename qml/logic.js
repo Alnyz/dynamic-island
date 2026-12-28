@@ -210,13 +210,16 @@ function formatTime(us) {
     return h > 0 ? h + ":" + String(m).padStart(2, "0") + ":" + s : m + ":" + s
 }
 
-// Whole weeks from the Sunday on or before the 1st, only as many as the month needs.
-function monthGrid(year, month0) {
+// Whole weeks from the chosen start day (0 = Sunday .. 6 = Saturday) on or before the 1st,
+// only as many as the month needs.
+function monthGrid(year, month0, weekStart) {
+    const startDay = normalizeWeekStart(weekStart)
     const first = new Date(year, month0, 1)
-    const start = new Date(year, month0, 1 - first.getDay())
+    const lead = (first.getDay() - startDay + 7) % 7
+    const start = new Date(year, month0, 1 - lead)
     const cells = []
     const days = new Date(year, month0 + 1, 0).getDate()
-    const count = Math.ceil((first.getDay() + days) / 7) * 7
+    const count = Math.ceil((lead + days) / 7) * 7
     for (let i = 0; i < count; ++i) {
         const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)
         cells.push({ y: d.getFullYear(), m: d.getMonth(), d: d.getDate(), inMonth: d.getMonth() === month0 })
@@ -262,13 +265,13 @@ var HOLIDAY_COUNTRIES = [
     { key: "uk", label: "United Kingdom", region: "GB" }, { key: "canadian", label: "Canada", region: "CA" },
     { key: "australian", label: "Australia", region: "AU" }, { key: "new_zealand", label: "New Zealand", region: "NZ" },
     { key: "irish", label: "Ireland", region: "IE" }, { key: "german", label: "Germany", region: "DE" },
-    { key: "french", label: "France", region: "FR" }, { key: "japanese", label: "Japan", region: "JP" },
-    { key: "china", label: "China", region: "CN" }, { key: "singapore", label: "Singapore", region: "SG" },
-    { key: "malaysia", label: "Malaysia", region: "MY" }, { key: "indonesian", label: "Indonesia", region: "ID" },
-    { key: "philippines", label: "Philippines", region: "PH" }, { key: "ae", label: "United Arab Emirates", region: "AE" },
-    { key: "pk", label: "Pakistan", region: "PK" }, { key: "bd", label: "Bangladesh", region: "BD" },
-    { key: "lk", label: "Sri Lanka", region: "LK" }, { key: "np", label: "Nepal", region: "NP" },
-    { key: "sa", label: "South Africa", region: "ZA" }
+    { key: "french", label: "France", region: "FR" }, {key: "italian", label: "Italy", region: "IT"},
+    { key: "japanese", label: "Japan", region: "JP" }, { key: "china", label: "China", region: "CN" }, 
+    { key: "singapore", label: "Singapore", region: "SG" }, { key: "malaysia", label: "Malaysia", region: "MY" }, 
+    { key: "indonesian", label: "Indonesia", region: "ID" }, { key: "philippines", label: "Philippines", region: "PH" }, 
+    { key: "ae", label: "United Arab Emirates", region: "AE" }, { key: "pk", label: "Pakistan", region: "PK" }, 
+    { key: "bd", label: "Bangladesh", region: "BD" }, { key: "lk", label: "Sri Lanka", region: "LK" }, 
+    { key: "np", label: "Nepal", region: "NP" }, { key: "sa", label: "South Africa", region: "ZA" }
 ]
 
 // The holiday calendar to show: pref is a country key, "" for none, or "auto" to go by the
@@ -312,7 +315,7 @@ function mergeEvents(a, b) {
     return (a || []).concat(b || []).sort((x, y) => new Date(x.start) - new Date(y.start))
 }
 
-var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 // "Today", "Tomorrow", "Yesterday", or "Thu 12 Nov" for any other day.
 function dayName(date, now) {
@@ -324,7 +327,7 @@ function dayName(date, now) {
         return "Tomorrow"
     if (days === -1)
         return "Yesterday"
-    return WEEKDAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()]
+    return WEEKDAYS[d.getDay()].slice(0, 3) + " " + d.getDate() + " " + MONTHS[d.getMonth()]
 }
 
 // "Today · 45 min"; without the day (a picked day's list has it in its heading) just "45 min".
@@ -338,6 +341,39 @@ function eventDetail(ev, now, withoutDay) {
     const m = mins % 60
     const length = h > 0 ? h + " h" + (m > 0 ? " " + m + " min" : "") : m + " min"
     return withoutDay ? length : day + " · " + length
+}
+
+
+var WEEK_STARTS = [
+    { key: "sunday", label: "Sunday", day: 0 },
+    { key: "monday", label: "Monday", day: 1 },
+    { key: "saturday", label: "Saturday", day: 6 },
+]
+
+function normalizeWeekStart(weekStart) {
+    return Number.isInteger(weekStart) && weekStart >= 0 && weekStart <= 6 ? weekStart : 0
+}
+
+// Resolves a calendar.weekStart pref ("auto", "sunday", "monday", "saturday") and
+// Qt.locale().firstDayOfWeek (1 = Monday .. 7 = Sunday) to a JS day index (0..6).
+function weekStartDay(pref, localeFirstDay) {
+    const match = WEEK_STARTS.find(w => w.key === pref)
+    if (match)
+        return match.day
+    const n = Number(localeFirstDay)
+    return Number.isInteger(n) && n >= 1 && n <= 7 ? n % 7 : 0
+}
+
+function weekStartLabel(day) {
+    return WEEKDAYS[day] || WEEKDAYS[0]
+}
+
+function weekdayHeaders(weekStart) {
+    const startDay = normalizeWeekStart(weekStart)
+    const out = []
+    for (let i = 0; i < 7; ++i)
+        out.push(WEEKDAYS[(startDay + i) % 7][0])
+    return out
 }
 
 // Countdowns round up, so 4:59.9 still reads 5:00 and 0:00 only shows at the end.
@@ -427,13 +463,14 @@ function idleGlance(o) {
     if (o.show.todo !== false && o.todo && o.todo.text)
         return { kind: "todo", id: o.todo.id, title: o.todo.text, detail: "" }
     const showTime = !!o.show.time
+    const showDate = !!o.show.date
     const showWeather = !!o.show.weather && !isNaN(o.temperature)
     const showBattery = !!o.show.battery && o.battery >= 0
-    if (!showTime && !showWeather && !showBattery)
+    if (!showTime && !showDate && !showWeather && !showBattery)
         return { kind: "none" }
     const time = clockTime(o.now, o.hour12)
     const updates = o.show.updates && o.updates > 0 ? o.updates : 0
-    return { kind: "clock", time: time, showTime: showTime, showWeather: showWeather, showBattery: showBattery, updates: updates }
+    return {kind: "clock", time: time,date: showDate ? o.now : null,showTime: showTime,showDate: showDate,showWeather: showWeather,showBattery: showBattery,updates: updates}
 }
 
 // Prayer methods: the sun's angle below the horizon for Subuh and Isya, and the minutes each
@@ -821,6 +858,31 @@ function glassAlpha(tint, height) {
     // Squared, as the eye notices the first bit of tint on clear glass far more than the last.
     const bottom = 0.85 * Math.pow(Math.max(0, Math.min(100, tint)) / 100, 2)
     return 1 - (1 - bottom) * clear
+}
+
+// The island as a drop while it hides or shows. t runs from 0, gone into the top edge, to 1, its
+// own shape (full: { w, h, r }): a drop stretches down out of the edge, then spreads with a small
+// wobble. Played backwards it gathers into the drop and is drawn up again. The drop is sized by
+// barHeight, so it stays small when full is the open panel.
+function dropShape(t, full, barHeight) {
+    // The share of t spent forming the drop, and its size next to the closed pill's height.
+    const split = 0.45
+    const bead = { w: barHeight * 0.7, h: barHeight * 1.35 }
+    let w, h, k = 0
+    if (t < split) {
+        const out = 1 - Math.pow(1 - t / split, 3)
+        w = bead.w * (0.4 + 0.6 * out)
+        h = bead.h * out
+    } else {
+        k = (t - split) / (1 - split)
+        // A spring that overshoots a little, eased in too, or the drop would jump wide at once.
+        const u = Math.pow(k, 1.6)
+        const spring = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2)
+        w = bead.w + (full.w - bead.w) * spring
+        h = bead.h + (full.h - bead.h) * spring
+    }
+    const round = Math.min(w, h) / 2
+    return { w: w, h: h, r: round + (Math.min(full.r, round) - round) * k }
 }
 
 // Rows of the right-click menu on the pill. s: { dnd, hidden }.
