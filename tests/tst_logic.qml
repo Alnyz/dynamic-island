@@ -940,7 +940,10 @@ TestCase {
         compare(L.holidayCountry("auto", "en_US.UTF-8", "ZZ"), "usa")
         compare(L.holidayCountry("usa", "en_US", "ID"), "usa")
         compare(L.holidayLabel("indian"), "India")
-        compare(L.holidayUrl("indian"), "https://calendar.google.com/calendar/ical/en.indian%23holiday%40group.v.calendar.google.com/public/basic.ics")
+        compare(L.holidayCountry("auto", "it_IT.UTF-8"), "italian")
+        compare(L.holidayCountry("auto", "en_US.UTF-8", "IT"), "italian")
+        compare(L.holidayLabel("italian"), "Italy")
+        compare(L.holidayUrl("italian"), "https://calendar.google.com/calendar/ical/en.italian%23holiday%40group.v.calendar.google.com/public/basic.ics")
         compare(L.holidayUrl(""), "")
         const evs = [{ title: "Diwali", note: "Public holiday", start: new Date(2026, 10, 8) }, { title: "Karva Chauth", note: "Observance", start: new Date(2026, 9, 29) }]
         const all = L.holidayEvents(evs, true)
