@@ -422,6 +422,20 @@ void SystemStatus::lock()
     QProcess::startDetached(QStringLiteral("loginctl"), {QStringLiteral("lock-session")});
 }
 
+void SystemStatus::shutdown()
+{
+    QDBusConnection::sessionBus().send(QDBusMessage::createMethodCall(
+        QStringLiteral("org.kde.LogoutPrompt"), QStringLiteral("/LogoutPrompt"),
+        QStringLiteral("org.kde.LogoutPrompt"), QStringLiteral("promptShutDown")));
+}
+
+void SystemStatus::reboot()
+{
+    QDBusConnection::sessionBus().send(QDBusMessage::createMethodCall(
+        QStringLiteral("org.kde.LogoutPrompt"), QStringLiteral("/LogoutPrompt"),
+        QStringLiteral("org.kde.LogoutPrompt"), QStringLiteral("promptReboot")));
+}
+
 int SystemStatus::diskUsedPercent() const
 {
     int most = 0;

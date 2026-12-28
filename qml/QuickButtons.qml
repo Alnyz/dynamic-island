@@ -7,8 +7,9 @@ Row {
     id: quick
 
     spacing: 4
-    // objectName suffixes ("volume", "wifi", ...) of buttons to leave out.
-    property var hidden: []
+    // Map of button keys ("battery", "volume", ...) to booleans.
+    property var buttons: ({})
+    readonly property var shown: L.quickButtonsShown(buttons)
     // Connected Bluetooth devices: the emptiest battery shows as a badge on the Bluetooth button.
     property var devices: []
     readonly property var btSummary: L.bluetoothSummary(devices)
@@ -16,7 +17,7 @@ Row {
     signal tabRequested(string tab)
 
     Rectangle {
-        visible: SystemStatus.battery >= 0 && !quick.hidden.includes("battery")
+        visible: SystemStatus.battery >= 0 && !!quick.buttons.battery //sus
         anchors.verticalCenter: parent.verticalCenter
         width: battRow.implicitWidth + 24
         height: 30
@@ -154,6 +155,18 @@ Row {
         iconName: "system-lock-screen-symbolic"
         onClicked: SystemStatus.lock()
     }
+    QuickButton {
+        objectName: "qb-reboot"
+        label: "Restart"
+        iconName: "system-reboot-symbolic"
+        onClicked: SystemStatus.reboot()
+    }
+    QuickButton {
+        objectName: "qb-shutdown"
+        label: "Shut down"
+        iconName: "system-shutdown-symbolic"
+        onClicked: SystemStatus.shutdown()
+    }
 
     component QuickButton: Rectangle {
         id: button
@@ -166,7 +179,7 @@ Row {
         signal rightClicked()
         signal scrolled(int delta)
 
-        visible: !quick.hidden.includes(objectName.slice(3))
+        visible: quick.shown.includes(objectName.slice(3))
         anchors.verticalCenter: parent.verticalCenter
         width: 30
         height: 30
