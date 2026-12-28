@@ -17,7 +17,7 @@ Row {
     signal tabRequested(string tab)
 
     Rectangle {
-        visible: SystemStatus.battery >= 0 && !!quick.buttons.battery //sus
+        visible: SystemStatus.battery >= 0 && !!quick.buttons.battery
         anchors.verticalCenter: parent.verticalCenter
         width: battRow.implicitWidth + 24
         height: 30

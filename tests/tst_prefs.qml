@@ -20,7 +20,7 @@ TestCase {
         a.shape.height = 36
         a.calendar.icsUrls = ["https://a.example/x.ics", "https://b.example/y.ics"]
         a.quickButtons.lock = false
-        a.quickButtons.shutdown = true                                 // +
+        a.quickButtons.shutdown = true
         a.calendar.weekStart = "monday"
         // Settings writes changes to the file after a short delay.
         wait(700)
@@ -29,8 +29,8 @@ TestCase {
         compare(L.toList(b.calendar.icsUrls), ["https://a.example/x.ics", "https://b.example/y.ics"])
         compare(b.calendar.weekStart, "monday")
         compare(b.quickButtons.lock, false)
-        compare(b.quickButtons.shutdown, true)                         // +
-        compare(b.quickButtons.reboot, false)                          // +
+        compare(b.quickButtons.shutdown, true)
+        compare(b.quickButtons.reboot, false)
     }
 
     Component {

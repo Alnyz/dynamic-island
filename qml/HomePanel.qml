@@ -339,11 +339,11 @@ Item {
         source: "QuickButtons.qml"
     }
     Binding {
-    target: quickSlot.item
-    property: "buttons"
-    value: panel.quickButtons
-    when: quickSlot.item !== null
-}
+        target: quickSlot.item
+        property: "buttons"
+        value: panel.quickButtons
+        when: quickSlot.item !== null
+    }
     Connections {
         target: quickSlot.item
         ignoreUnknownSignals: true

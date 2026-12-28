@@ -991,6 +991,7 @@ TestCase {
         compare(L.holidayCountry("auto", "en_US.UTF-8", "ZZ"), "usa")
         compare(L.holidayCountry("usa", "en_US", "ID"), "usa")
         compare(L.holidayLabel("indian"), "India")
+        compare(L.holidayUrl("indian"), "https://calendar.google.com/calendar/ical/en.indian%23holiday%40group.v.calendar.google.com/public/basic.ics")
         compare(L.holidayCountry("auto", "it_IT.UTF-8"), "italian")
         compare(L.holidayCountry("auto", "en_US.UTF-8", "IT"), "italian")
         compare(L.holidayLabel("italian"), "Italy")

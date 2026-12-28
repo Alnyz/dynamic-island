@@ -13,7 +13,7 @@ var QUICK_BUTTONS = [
     { key: "screenshot", label: "Screenshot", defaultOn: true, counts: true },
     { key: "lock", label: "Lock screen", defaultOn: true, counts: true },
     { key: "reboot", label: "Restart", defaultOn: false, counts: true },
-    { key: "shutdown", label: "Shutdown", defaultOn: false, counts: true }
+    { key: "shutdown", label: "Shut down", defaultOn: false, counts: true }
 ]
 
 // Returns the round action button keys to show (capped at QUICK_BUTTONS_MAX).
@@ -265,12 +265,12 @@ var HOLIDAY_COUNTRIES = [
     { key: "uk", label: "United Kingdom", region: "GB" }, { key: "canadian", label: "Canada", region: "CA" },
     { key: "australian", label: "Australia", region: "AU" }, { key: "new_zealand", label: "New Zealand", region: "NZ" },
     { key: "irish", label: "Ireland", region: "IE" }, { key: "german", label: "Germany", region: "DE" },
-    { key: "french", label: "France", region: "FR" }, {key: "italian", label: "Italy", region: "IT"},
-    { key: "japanese", label: "Japan", region: "JP" }, { key: "china", label: "China", region: "CN" }, 
-    { key: "singapore", label: "Singapore", region: "SG" }, { key: "malaysia", label: "Malaysia", region: "MY" }, 
-    { key: "indonesian", label: "Indonesia", region: "ID" }, { key: "philippines", label: "Philippines", region: "PH" }, 
-    { key: "ae", label: "United Arab Emirates", region: "AE" }, { key: "pk", label: "Pakistan", region: "PK" }, 
-    { key: "bd", label: "Bangladesh", region: "BD" }, { key: "lk", label: "Sri Lanka", region: "LK" }, 
+    { key: "french", label: "France", region: "FR" }, { key: "italian", label: "Italy", region: "IT" },
+    { key: "japanese", label: "Japan", region: "JP" }, { key: "china", label: "China", region: "CN" },
+    { key: "singapore", label: "Singapore", region: "SG" }, { key: "malaysia", label: "Malaysia", region: "MY" },
+    { key: "indonesian", label: "Indonesia", region: "ID" }, { key: "philippines", label: "Philippines", region: "PH" },
+    { key: "ae", label: "United Arab Emirates", region: "AE" }, { key: "pk", label: "Pakistan", region: "PK" },
+    { key: "bd", label: "Bangladesh", region: "BD" }, { key: "lk", label: "Sri Lanka", region: "LK" },
     { key: "np", label: "Nepal", region: "NP" }, { key: "sa", label: "South Africa", region: "ZA" }
 ]
 
@@ -470,7 +470,7 @@ function idleGlance(o) {
         return { kind: "none" }
     const time = clockTime(o.now, o.hour12)
     const updates = o.show.updates && o.updates > 0 ? o.updates : 0
-    return {kind: "clock", time: time,date: showDate ? o.now : null,showTime: showTime,showDate: showDate,showWeather: showWeather,showBattery: showBattery,updates: updates}
+    return { kind: "clock", time: time, date: showDate ? o.now : null, showTime: showTime, showDate: showDate, showWeather: showWeather, showBattery: showBattery, updates: updates }
 }
 
 // Prayer methods: the sun's angle below the horizon for Subuh and Isya, and the minutes each

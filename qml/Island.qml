@@ -172,14 +172,14 @@ Item {
     readonly property int clockRowWidth: {
         const items = (glance.showTime ? 1 : 0) + (glance.showDate ? 1 : 0)
                     + (glance.showWeather ? 1 : 0) + (glance.updates > 0 ? 1 : 0)
-        const seps = Math.max(0, items - 1) * 15 // spacing 7 + linea 1 + spacing 7
+        const seps = Math.max(0, items - 1) * 15 // 7 spacing + 1 line + 7 spacing
         return (glance.showTime ? Math.ceil(glanceTime.implicitWidth) : 0)
             + (glance.showDate ? Math.ceil(glanceDate.implicitWidth) : 0)
-            + (glance.showWeather ? 21 + Math.ceil(glanceWeather.implicitWidth) : 0) // icona 14 + spacing 7
+            + (glance.showWeather ? 21 + Math.ceil(glanceWeather.implicitWidth) : 0) // 14 icon + 7 spacing
             + (glance.updates > 0 ? 21 + Math.ceil(updatesCount.implicitWidth) : 0)
             + seps
             + (glance.showBattery ? 24 : 0)
-            + 32 // 16px di respiro per lato per non toccare gli angoli arrotondati
+            + 32 // 16 each side, clear of the rounded corners
     }
     function refreshGlance() { glanceTick++ }
     signal settingsRequested()
