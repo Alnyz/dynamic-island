@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../qml"
+import "../qml/logic.js" as L
 
 Item {
     id: stage
@@ -19,6 +20,11 @@ Item {
             TimerModel { id: model; now: () => stage.t }
             TimerTab { id: tab; anchors.fill: parent; timer: model }
         }
+    }
+
+    Component {
+        id: pillComp
+        Pill { text: "Start"; primary: true; palette.accent: "#ff9e64"; palette.windowText: "#fff1e0" }
     }
 
     TestCase {
@@ -47,6 +53,27 @@ Item {
             mouseClick(findChild(h.tab, "timerReset"))
             compare(h.model.pomodoro, false)
             compare(label.visible, false)
+        }
+
+        // Times to pick sit above the buttons that start; Pause then takes Start's row, so nothing jumps.
+        function test_actions_have_their_own_row() {
+            const h = make()
+            const at = name => { const i = findChild(h.tab, name); return i.mapToItem(h.tab, 0, 0).y }
+            const start = findChild(h.tab, "timerStart")
+            verify(at("timerStart") >= at("preset-5") + findChild(h.tab, "preset-5").height)
+            compare(at("pomodoroStart"), at("timerStart"))
+            compare(findChild(h.tab, "pomodoroStart").height, start.height)
+            const y = at("timerStart")
+            mouseClick(start)
+            waitForItemPolished(findChild(h.tab, "timerToggle").parent)
+            compare(at("timerToggle"), y)
+        }
+
+        function test_main_button_is_readable_on_a_pale_accent() {
+            const pill = createTemporaryObject(pillComp, stage)
+            verify(L.contrastRatio(pill.ink, pill.palette.accent) >= 4.5)
+            pill.palette.accent = "#0a84ff"
+            compare(pill.ink, pill.palette.windowText)
         }
 
         function test_preset_sets_without_starting() {

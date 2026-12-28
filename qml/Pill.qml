@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC
+import "logic.js" as L
 
 Rectangle {
     id: pill
@@ -11,7 +12,10 @@ Rectangle {
     property bool selected: false
     signal clicked()
 
-    readonly property color ink: selected ? palette.window : palette.windowText
+    // On a pale accent the theme's light text would be lost, so the main button turns to dark text.
+    readonly property color ink: selected ? palette.window
+        : primary && L.contrastRatio(palette.windowText, palette.accent) < 3 ? (L.wantsDarkText(palette.accent) ? "#111113" : "#ffffff")
+        : palette.windowText
 
     height: 40
     width: text === "" ? height : content.implicitWidth + (height > 32 ? 36 : 26)

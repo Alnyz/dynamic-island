@@ -61,47 +61,58 @@ Item {
 
         Item { width: 1; height: 18 }
 
+        // The times to pick, or the Pomodoro phase while one runs: one height, so the buttons below stay put.
+        Item {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: presets.width
+            height: 30
+            Row {
+                id: presets
+                visible: !tab.active
+                spacing: 6
+                Repeater {
+                    model: [1, 3, 5, 10, 15, 25, 45, 60]
+                    delegate: Pill {
+                        required property int modelData
+                        required property int index
+                        objectName: "preset-" + modelData
+                        height: 30
+                        text: index === 7 ? modelData + " min" : String(modelData)
+                        selected: tab.setMinutes === modelData
+                        onClicked: tab.setMinutes = modelData
+                    }
+                }
+            }
+            Text {
+                objectName: "pomodoroPhase"
+                visible: tab.active && tab.timer.pomodoro === true
+                anchors.centerIn: parent
+                text: !tab.timer.pomodoro ? "" : (tab.timer.phase === "work" ? "Focus" : tab.timer.phase === "longBreak" ? "Long break" : "Break") + " · round " + tab.timer.round
+                color: tab.timer.phase === "work" ? "#ff6b5a" : "#30d158"
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+            }
+        }
+
+        Item { width: 1; height: 16 }
+
         Row {
             visible: !tab.active
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 6
-            Repeater {
-                model: [1, 3, 5, 10, 15, 25, 45, 60]
-                delegate: Pill {
-                    required property int modelData
-                    required property int index
-                    objectName: "preset-" + modelData
-                    height: 30
-                    text: index === 7 ? modelData + " min" : String(modelData)
-                    selected: tab.setMinutes === modelData
-                    onClicked: tab.setMinutes = modelData
-                }
-            }
-            Item { width: 4; height: 1 }
+            spacing: 10
             Pill {
                 objectName: "timerStart"
+                iconName: "media-playback-start"
                 text: "Start"
                 primary: true
                 onClicked: tab.timer.start(tab.setMinutes)
             }
             Pill {
                 objectName: "pomodoroStart"
-                height: 30
                 text: "Pomodoro"
                 toolTip: "25 minutes of focus, then a 5 minute break; every fourth break is 15 minutes"
                 onClicked: tab.timer.startPomodoro()
             }
-        }
-
-        Text {
-            objectName: "pomodoroPhase"
-            visible: tab.active && tab.timer.pomodoro === true
-            anchors.horizontalCenter: parent.horizontalCenter
-            bottomPadding: 10
-            text: !tab.timer.pomodoro ? "" : (tab.timer.phase === "work" ? "Focus" : tab.timer.phase === "longBreak" ? "Long break" : "Break") + " · round " + tab.timer.round
-            color: tab.timer.phase === "work" ? "#ff6b5a" : "#30d158"
-            font.pixelSize: 13
-            font.weight: Font.DemiBold
         }
 
         Row {
