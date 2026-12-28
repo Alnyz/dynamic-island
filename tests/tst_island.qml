@@ -741,6 +741,82 @@ Item {
             tryCompare(island, "height", 32)
         }
 
+        function test_gone_draws_up_and_drops_back() {
+            const { island } = make(null)
+            tryCompare(island, "height", 32)
+            const width = island.width
+            island.dropAnimated = true
+            island.gone = true
+            compare(island.mode, "drop")
+            tryCompare(island, "drop", 0)
+            compare(island.height, 0)
+            island.gone = false
+            tryCompare(island, "mode", "idle")
+            compare(island.height, 32)
+            compare(island.width, width)
+        }
+
+        function test_no_animation_length_is_instant() {
+            const { island } = make(null)
+            island.dropAnimated = true
+            island.dropMs = 0
+            island.gone = true
+            tryCompare(island, "drop", 0, 100)
+        }
+
+        function test_gone_at_startup_does_not_animate() {
+            const { island } = make(null)
+            island.gone = true
+            compare(island.drop, 0)
+        }
+
+        function test_opening_cuts_the_drop_short() {
+            const { island } = make(null)
+            island.gone = true
+            island.dropAnimated = true
+            island.gone = false
+            island.toggleFromKeyboard()
+            compare(island.mode, "open")
+        }
+
+        function test_hiding_starts_from_the_size_it_has() {
+            const { island } = make(null)
+            island.toggleFromKeyboard()
+            tryCompare(island, "width", 860)
+            island.dropAnimated = true
+            island.dropMs = 2000
+            island.gone = true
+            island.open = false
+            // A few frames in, it has only just started to shrink.
+            wait(80)
+            verify(island.width > 700, "width " + island.width)
+            tryCompare(island, "drop", 0, 3000)
+        }
+
+        function test_click_while_hiding_opens_nothing() {
+            const { island } = make(null)
+            tryCompare(island, "height", 32)
+            island.dropAnimated = true
+            island.dropMs = 2000
+            island.gone = true
+            mouseClick(island, island.width / 2, 8)
+            compare(island.open, false)
+            mouseClick(island, island.width / 2, 8, Qt.RightButton)
+            compare(island.menuOpen, false)
+        }
+
+        function test_pill_drops_with_its_own_corners() {
+            const { island } = make(null)
+            island.pill = true
+            const shape = findChild(island, "islandShape")
+            tryCompare(shape, "r", 16)
+            island.dropAnimated = true
+            island.dropMs = 2000
+            island.gone = true
+            wait(80)
+            compare(Math.round(shape.r), 16)
+        }
+
         function test_tour_steps_through_and_finishes() {
             const { island } = make({})
             let finished = 0

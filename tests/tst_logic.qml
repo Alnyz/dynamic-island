@@ -1019,6 +1019,24 @@ TestCase {
         compare(L.batteryTooltip(80, "Not charging", -1), "80% · Plugged in, not charging")
     }
 
+    function test_drop_shape() {
+        const full = { w: 200, h: 32, r: 12 }
+        compare(L.dropShape(0, full, 32).h, 0)
+        const end = L.dropShape(1, full, 32)
+        compare([end.w, end.h, end.r], [200, 32, 12])
+        // Before it spreads it is a drop: narrow and stretched taller than the island.
+        const bead = L.dropShape(0.45, full, 32)
+        verify(bead.w < 32)
+        verify(bead.h > 32)
+        // Leaving from the open panel, the drop is as small as ever.
+        verify(L.dropShape(0.45, { w: 860, h: 420, r: 30 }, 32).h < 50)
+        // The corners never outgrow the shape, or the outline would fold over itself.
+        for (let t = 0; t <= 1; t += 0.05) {
+            const s = L.dropShape(t, full, 32)
+            verify(s.r <= Math.min(s.w, s.h) / 2 + 0.001, "t " + t)
+        }
+    }
+
     function test_pill_menu() {
         const plain = L.pillMenu({ dnd: false, hidden: false }).map(r => r.key)
         compare(plain, ["dnd-hour", "timers", "hide-hour", "settings"])

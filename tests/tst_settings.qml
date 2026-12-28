@@ -200,6 +200,15 @@ TestCase {
         compare(prefs.style.coverTint, true)
     }
 
+    function test_animation_length() {
+        const { prefs, win } = make()
+        const row = findChild(win.contentItem, "dropSlider")
+        compare(row.value, 560)
+        row.moved(900)
+        compare(prefs.behaviour.dropMs, 900)
+        compare(row.value, 900)
+    }
+
     function test_mode_settings() {
         const { prefs, win } = make()
         win.page = 0

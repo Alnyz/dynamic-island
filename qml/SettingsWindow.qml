@@ -555,6 +555,13 @@ QQC.ApplicationWindow {
                         value: win.prefs.behaviour.pausedMinutes
                         onMoved: v => win.prefs.behaviour.pausedMinutes = v
                     }
+                    SliderRow {
+                        objectName: "dropSlider"
+                        Kirigami.FormData.label: "Hide and show animation:"
+                        from: 0; to: 2000; suffix: " ms"
+                        value: win.prefs.behaviour.dropMs
+                        onMoved: v => win.prefs.behaviour.dropMs = v
+                    }
                     QQC.CheckBox {
                         Kirigami.FormData.label: "Headphones:"
                         text: "Pause music when headphones or Bluetooth audio disconnect"
