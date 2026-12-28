@@ -613,6 +613,7 @@ Window {
         lyrics: lyricsSource
         holidays: holidaySource
         observances: prefs.calendar.observances
+        weekStart: L.weekStartDay(prefs.calendar.weekStart, Qt.locale().firstDayOfWeek)
         onTodoDone: id => todoStore.setDone(id, true)
         history: history
         newNotifications: history.newCount

@@ -271,6 +271,25 @@ TestCase {
         prefs.calendar.holidays = "auto"
     }
 
+    function test_week_start_settings() {
+        const { prefs, win } = make()
+        win.page = 5
+        const picker = findChild(win.contentItem, "weekStart")
+        prefs.calendar.weekStart = "auto"
+        compare(picker.currentValue, "auto")
+        verify(picker.currentText.startsWith("Automatic ("))
+        prefs.calendar.weekStart = "monday"
+        compare(picker.currentValue, "monday")
+        compare(picker.currentText, "Monday")
+        prefs.calendar.weekStart = "sunday"
+        compare(picker.currentValue, "sunday")
+        compare(picker.currentText, "Sunday")
+        prefs.calendar.weekStart = "saturday"
+        compare(picker.currentValue, "saturday")
+        compare(picker.currentText, "Saturday")
+        prefs.calendar.weekStart = "auto"
+    }
+
     function test_prayer_settings() {
         const { prefs, win } = make()
         win.prayerPlace = { lat: -6.18, lon: 106.63, country: "ID" }

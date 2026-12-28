@@ -909,6 +909,17 @@ QQC.ApplicationWindow {
                         checked: win.prefs.calendar.observances
                         onToggled: win.prefs.calendar.observances = checked
                     }
+                    QQC.ComboBox {
+                        objectName: "weekStart"
+                        Kirigami.FormData.label: "Week starts on:"
+                        textRole: "label"
+                        valueRole: "key"
+                        readonly property int autoDay: L.weekStartDay("auto", Qt.locale().firstDayOfWeek)
+                        model: [{ key: "auto", label: "Automatic (" + L.weekStartLabel(autoDay) + ")" }]
+                               .concat(L.WEEK_STARTS.map(w => ({ key: w.key, label: w.label })))
+                        currentIndex: Math.max(0, model.findIndex(m => m.key === win.prefs.calendar.weekStart))
+                        onActivated: win.prefs.calendar.weekStart = currentValue
+                    }
                     SliderRow {
                         Kirigami.FormData.label: "Check for changes every:"
                         from: 5; to: 120; suffix: " min"

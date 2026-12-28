@@ -19,12 +19,14 @@ TestCase {
         const a = createTemporaryObject(prefsComp, tc)
         a.shape.height = 36
         a.calendar.icsUrls = ["https://a.example/x.ics", "https://b.example/y.ics"]
+        a.calendar.weekStart = "monday"
         a.quickButtons.hidden = ["lock"]
         // Settings writes changes to the file after a short delay.
         wait(700)
         const b = createTemporaryObject(prefsComp, tc)
         compare(b.shape.height, 36)
         compare(L.toList(b.calendar.icsUrls), ["https://a.example/x.ics", "https://b.example/y.ics"])
+        compare(b.calendar.weekStart, "monday")
         compare(L.toList(b.quickButtons.hidden), ["lock"])
     }
 

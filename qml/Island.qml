@@ -93,6 +93,7 @@ Item {
     // Holiday calendar (CalendarSource) for the panel's calendar and Up next.
     property var holidays: null
     property bool observances: true
+    property int weekStart: 0
     // Ticks a task off from the idle pill.
     signal todoDone(string id)
     // NotificationHistory for the Notifications tab, and its new count for the tab's badge.
@@ -1560,6 +1561,7 @@ Item {
             lyrics: island.lyrics
             holidays: island.holidays
             observances: island.observances
+            weekStart: island.weekStart
             history: island.history
             newNotifications: island.newNotifications
             onNotificationsLeft: island.notificationsLeft()

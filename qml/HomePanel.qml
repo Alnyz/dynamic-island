@@ -20,6 +20,7 @@ Item {
     property var lyrics: null
     property var holidays: null
     property bool observances: true
+    property int weekStart: 0
     // The cover the pill's cover lands on: the Home card's or the Music tab's, or null.
     function coverTarget() {
         if (tab === "home")
@@ -419,6 +420,7 @@ Item {
                     calendar: panel.calendar
                     holidays: panel.holidays
                     observances: panel.observances
+                    weekStart: panel.weekStart
                     onDayPicked: day => upNext.day = day
                 }
             }

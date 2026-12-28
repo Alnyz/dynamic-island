@@ -98,6 +98,8 @@ QtObject {
         property string holidays: "auto"
         // Festivals and religious days, besides public holidays.
         property bool observances: true
+        // "auto" (from the system locale), or a key from L.WEEK_STARTS.
+        property string weekStart: "auto"
     }
 
     // An empty city means: find the location from the internet connection.
