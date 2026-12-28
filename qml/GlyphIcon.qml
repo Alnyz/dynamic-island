@@ -42,6 +42,8 @@ Kirigami.Icon {
         "overflow-menu",
         "pin-symbolic",
         "system-lock-screen-symbolic",
+        "system-reboot-symbolic",
+        "system-shutdown-symbolic",
         "system-suspend-inhibited",
         "utilities-system-monitor-symbolic",
         "view-list-symbolic",
