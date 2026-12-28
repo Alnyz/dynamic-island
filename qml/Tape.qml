@@ -12,6 +12,11 @@ Item {
     readonly property int pxPerMinute: 64
     signal picked(int minutes)
 
+    // How visible a mark at x is: the outer fifth on each side fades out.
+    function fade(x) {
+        return Math.max(0, Math.min(1, Math.min(x, width - x) / (width * 0.2)))
+    }
+
     implicitWidth: 640
     implicitHeight: 56
     clip: true
@@ -20,6 +25,7 @@ Item {
         // Only the minutes in view are built.
         model: Math.ceil(tape.width / tape.pxPerMinute) + 3
         delegate: Item {
+            id: mark
             required property int index
             readonly property int minute: Math.floor(tape.minutes - tape.width / 2 / tape.pxPerMinute) + index - 1
             visible: minute >= 0
@@ -27,7 +33,7 @@ Item {
             width: tape.pxPerMinute
             height: tape.height
 
-            Rectangle { width: 2; height: 24; radius: 1; x: -1; color: palette.mid }
+            Rectangle { width: 2; height: 24; radius: 1; x: -1; color: palette.mid; opacity: tape.fade(mark.x) }
             Repeater {
                 model: 3
                 delegate: Rectangle {
@@ -36,40 +42,19 @@ Item {
                     width: 1
                     height: 12
                     color: palette.dark
+                    opacity: tape.fade(mark.x + x)
                 }
             }
             Text {
                 x: -width / 2
                 y: 30
                 text: parent.minute
+                opacity: tape.fade(mark.x)
                 color: palette.placeholderText
                 font.pixelSize: 11
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
             }
-        }
-    }
-
-    // Fade the ends into the panel. On glass there is no one colour to fade to.
-    Rectangle {
-        visible: palette.base.a === 1
-        width: tape.width * 0.2
-        height: tape.height
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: palette.window }
-            GradientStop { position: 1; color: "transparent" }
-        }
-    }
-    Rectangle {
-        visible: palette.base.a === 1
-        anchors.right: parent.right
-        width: tape.width * 0.2
-        height: tape.height
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 1; color: palette.window }
         }
     }
 

@@ -56,6 +56,18 @@ Item {
             compare(h.model.running, false)
         }
 
+        // The marks fade themselves: anything painted over the ends shows on a picture or a see-through island.
+        function test_tape_ends_fade_out() {
+            const h = make()
+            const tape = findChild(h.tab, "tape")
+            compare(tape.fade(0), 0)
+            compare(tape.fade(tape.width), 0)
+            compare(tape.fade(tape.width / 2), 1)
+            verify(tape.fade(20) > 0 && tape.fade(20) < tape.fade(60))
+            for (const c of tape.children)
+                verify(!c.gradient, "nothing is painted over the ends")
+        }
+
         function test_scroll_on_tape_changes_minutes() {
             const h = make()
             const tape = findChild(h.tab, "tape")
