@@ -47,6 +47,8 @@ Column {
                 color: palette.alternateBase
                 radius: 6
                 border.color: taskInput.activeFocus ? palette.accent : palette.dark
+                // Thinner than this, the sides come out uneven when the screen is scaled to 125% or 150%.
+                border.width: 1.5
                 z: -1
             }
             Text {
@@ -113,6 +115,7 @@ Column {
                 radius: 4
                 color: row.modelData.done ? palette.accent : "transparent"
                 border.color: palette.accent
+                border.width: 1.5
                 anchors.verticalCenter: parent.verticalCenter
 
                 Text {
