@@ -12,7 +12,7 @@ QtObject {
         style: { look: "notch", accent: "#0a84ff", coverTint: false, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1, systemIcons: false, glass: false, glassTint: 50, systemFont: false,
                  appliedTheme: "default", textColor: "", dimTextColor: "", cardColor: "", buttonColor: "", background: "" },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 },
-        behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, dropMs: 560, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
+        behaviour: { screen: "", cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, dropMs: 560, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
         prayer: { enabled: false, method: "auto", adzan: false, adjust: [0, 0, 0, 0, 0] },
         quickButtons: { battery: true, volume: true, wifi: true, bluetooth: true, dnd: true, awake: true, screenshot: true, lock: true, shutdown: false, reboot: false },
@@ -72,6 +72,8 @@ QtObject {
     property Settings behaviour: Settings {
         location: prefs.location
         category: "behaviour"
+        // The name of the monitor the island is on (DP-1, say), or "" for automatic.
+        property string screen: prefs.defaults.behaviour.screen
         property int cycleSeconds: prefs.defaults.behaviour.cycleSeconds
         property int swipeHoldSeconds: prefs.defaults.behaviour.swipeHoldSeconds
         property int pausedMinutes: prefs.defaults.behaviour.pausedMinutes

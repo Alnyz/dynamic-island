@@ -141,7 +141,7 @@ The panel has buttons for battery, volume, Wi-Fi, Bluetooth (with a badge for a 
 
 ## Settings
 
-Open Settings with the gear button in the panel. It covers themes, style and accent colour, sizes, a 12-hour clock, behaviour, which alerts to show, the idle pill, calendars, weather, quick buttons and quick links.
+Open Settings with the gear button in the panel. It covers themes, style and accent colour, sizes, a 12-hour clock, which monitor it shows on, behaviour, which alerts to show, the idle pill, calendars, weather, quick buttons and quick links.
 
 ### Themes
 

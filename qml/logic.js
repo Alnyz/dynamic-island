@@ -344,6 +344,11 @@ function eventDetail(ev, now, withoutDay) {
 }
 
 
+// The screen to show the island on: the picked one, or the first while that is unplugged or none is picked.
+function pickScreen(names, picked) {
+    return names.includes(picked) ? picked : names[0] || ""
+}
+
 var WEEK_STARTS = [
     { key: "sunday", label: "Sunday", day: 0 },
     { key: "monday", label: "Monday", day: 1 },

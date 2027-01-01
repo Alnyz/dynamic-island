@@ -197,6 +197,13 @@ TestCase {
         compare([g[41].m, g[41].d, g[41].inMonth], [8, 5, false])
     }
 
+    function test_pick_screen() {
+      compare(L.pickScreen(["eDP-1", "DP-1"], ""), "eDP-1")
+      compare(L.pickScreen(["eDP-1", "DP-1"], "DP-1"), "DP-1")
+      compare(L.pickScreen(["eDP-1"], "DP-1"), "eDP-1")
+      compare(L.pickScreen([], "DP-1"), "")
+    }
+
     function test_week_start() {
       compare(L.weekStartDay("auto", 1), 1)
       compare(L.weekStartDay("auto", 7), 0)

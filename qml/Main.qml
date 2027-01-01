@@ -176,6 +176,26 @@ Window {
         updateInputRegion()
     }
 
+    // By name, since Qt reuses its screen objects when monitors come and go.
+    readonly property string wantedScreen: L.pickScreen(Array.from(Qt.application.screens, s => s.name), prefs.behaviour.screen)
+    onWantedScreenChanged: moveToScreen()
+    // main.cpp shows the window first, once it is set up as a layer.
+    property bool shownOnce: false
+    onVisibleChanged: if (visible) shownOnce = true
+    // A layer stays on the screen it was shown on, so it is hidden and shown again. That also brings
+    // it back after its monitor was unplugged, which closes it.
+    function moveToScreen() {
+        const target = Array.from(Qt.application.screens).find(s => s.name === wantedScreen)
+        if (!target)
+            return
+        visible = false
+        screen = target
+        if (shownOnce) {
+            visible = !away
+            updateInputRegion()
+        }
+    }
+
     function alert(a, ms) {
         if (hidden)
             return false

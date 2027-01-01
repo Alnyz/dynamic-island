@@ -538,6 +538,22 @@ QQC.ApplicationWindow {
                 title: "Behaviour"
                 Kirigami.FormLayout {
                     Layout.fillWidth: true
+                    QQC.ComboBox {
+                        objectName: "screenPicker"
+                        Kirigami.FormData.label: "Show on:"
+                        textRole: "label"
+                        valueRole: "key"
+                        readonly property string picked: win.prefs.behaviour.screen
+                        readonly property var choices: {
+                            const list = Array.from(Qt.application.screens, s => ({ key: s.name, label: s.manufacturer ? s.name + " (" + s.manufacturer + ")" : s.name }))
+                            if (picked && !list.some(s => s.key === picked))
+                                list.push({ key: picked, label: picked + " (not connected)" })
+                            return [{ key: "", label: "Automatic" }].concat(list)
+                        }
+                        model: choices
+                        currentIndex: Math.max(0, choices.findIndex(c => c.key === picked))
+                        onActivated: win.prefs.behaviour.screen = currentValue
+                    }
                     SliderRow {
                         Kirigami.FormData.label: "Switch music and timer every:"
                         from: 3; to: 30; suffix: " s"

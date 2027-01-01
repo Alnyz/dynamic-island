@@ -299,6 +299,19 @@ TestCase {
         prefs.calendar.weekStart = "auto"
     }
 
+    function test_screen_picker() {
+        const { prefs, win } = make()
+        win.page = 2
+        const picker = findChild(win.contentItem, "screenPicker")
+        verify(picker)
+        compare(picker.currentText, "Automatic")
+        prefs.behaviour.screen = "GONE-1"
+        compare(picker.currentValue, "GONE-1")
+        compare(picker.currentText, "GONE-1 (not connected)")
+        prefs.behaviour.screen = ""
+        compare(picker.currentText, "Automatic")
+    }
+
     function test_prayer_settings() {
         const { prefs, win } = make()
         win.prayerPlace = { lat: -6.18, lon: 106.63, country: "ID" }

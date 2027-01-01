@@ -49,6 +49,10 @@ int main(int argc, char *argv[])
     layer->setExclusiveZone(-1);
     layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
     layer->setMargins({0, 0, 0, 0});
+    // Creating the window moves it to the monitor at 0,0, so put it back on the one the QML picked.
+    QScreen *screen = window->screen();
+    window->create();
+    window->setScreen(screen);
     // Hidden at login, or in Plasma's edit mode, it stays unshown until the QML shows it.
     if (!window->property("away").toBool())
         window->show();
